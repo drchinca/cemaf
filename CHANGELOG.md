@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Claude client (`cemaf.llm.anthropic`): `temperature` is sent only when the caller sets it, so current Claude
+  models, which refuse a non-default sampling value, accept the default config (CEMAF-020).
+- Claude client: an `LLMConfig.response_schema` now becomes Anthropic structured output (`output_config.format`,
+  JSON schema with enums kept), so a reply is bound to the schema as on Gemini (CEMAF-020).
+
+### Added
+
+- `AnthropicLLMClient.count_request`: the exact preflight count of the request `complete` would send, schema
+  included, so `preflight_request` works with Claude (CEMAF-020).
+
 ## [4.2.0] - 2026-11-26
 
 Knowledge ontologies (SPEC-27). An ontology declares the classes, properties

@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import Any, cast
 
 from cemaf.core.types import LLMProvider, TokenCount
+from cemaf.llm.preflight import ProviderPreflightError, RequestTokenCount
 from cemaf.llm.protocols import (
     CompletionResult,
     LLMConfig,
@@ -51,21 +52,7 @@ class AnthropicLLMClient:
         cfg = config_override or self._config
         system_msg, api_messages = _convert_messages(messages=messages)
 
-        kwargs: dict[str, Any] = {
-            "model": cfg.model,
-            "max_tokens": cfg.max_tokens,
-            "temperature": cfg.temperature,
-            "messages": api_messages or [{"role": "user", "content": ""}],
-        }
-        if system_msg:
-            kwargs["system"] = system_msg
-        if tools:
-            kwargs["tools"] = [t.to_anthropic_format() for t in tools]
-        if cfg.cache_control:
-            # extra_body also supports SDK versions predating automatic caching.
-            kwargs["extra_body"] = {"cache_control": cfg.cache_control}
-        if cfg.stop_sequences:
-            kwargs["stop_sequences"] = list(cfg.stop_sequences)
+        kwargs = _request_kwargs(cfg=cfg, system_msg=system_msg, api_messages=api_messages, tools=tools)
 
         start = time.monotonic()
         try:
@@ -127,20 +114,7 @@ class AnthropicLLMClient:
         cfg = config_override or self._config
         system_msg, api_messages = _convert_messages(messages=messages)
 
-        kwargs: dict[str, Any] = {
-            "model": cfg.model,
-            "max_tokens": cfg.max_tokens,
-            "temperature": cfg.temperature,
-            "messages": api_messages or [{"role": "user", "content": ""}],
-        }
-        if system_msg:
-            kwargs["system"] = system_msg
-        if tools:
-            kwargs["tools"] = [t.to_anthropic_format() for t in tools]
-        if cfg.cache_control:
-            kwargs["extra_body"] = {"cache_control": cfg.cache_control}
-        if cfg.stop_sequences:
-            kwargs["stop_sequences"] = list(cfg.stop_sequences)
+        kwargs = _request_kwargs(cfg=cfg, system_msg=system_msg, api_messages=api_messages, tools=tools)
 
         stream_message = cast(Any, self._client.messages.stream)
         async with stream_message(**kwargs) as stream:
@@ -261,6 +235,109 @@ class AnthropicLLMClient:
         count_tokens = cast(Any, self._client.messages.count_tokens)
         response = await count_tokens(**kwargs)
         return TokenCount(response.input_tokens)
+
+    async def count_request(
+        self,
+        *,
+        messages: list[Message],
+        tools: list[ToolDefinition],
+        config: LLMConfig,
+    ) -> RequestTokenCount:
+        """Exact input tokens of the request `complete` would send, schema included (preflight counter)."""
+        system_msg, api_messages = _convert_messages(messages=messages)
+        sent = _request_kwargs(cfg=config, system_msg=system_msg, api_messages=api_messages, tools=tools)
+        kwargs = {
+            key: sent[key] for key in ("model", "messages", "system", "tools", "extra_body") if key in sent
+        }
+        count_tokens = cast(Any, self._client.messages.count_tokens)
+        try:
+            response = await count_tokens(**kwargs)
+        except Exception as exc:
+            status_code = getattr(exc, "status_code", None)
+            raise ProviderPreflightError(provider="anthropic", status_code=status_code) from None
+        return RequestTokenCount(
+            input_tokens=int(response.input_tokens),
+            method=_COUNT_METHOD,
+            counter_version=_COUNTER_VERSION,
+            exact=True,
+        )
+
+
+_COUNT_METHOD = "anthropic.messages.count_tokens"
+_COUNTER_VERSION = "anthropic-count-tokens-v1"
+_SCHEMA_TYPES = {
+    "OBJECT": "object",
+    "STRING": "string",
+    "INTEGER": "integer",
+    "NUMBER": "number",
+    "BOOLEAN": "boolean",
+    "ARRAY": "array",
+}
+
+
+def _request_kwargs(
+    *,
+    cfg: LLMConfig,
+    system_msg: str | list[dict[str, Any]] | None,
+    api_messages: list[dict[str, Any]],
+    tools: list[ToolDefinition] | None,
+) -> dict[str, Any]:
+    """The Messages API arguments for one request, shared by complete, stream and count_request.
+
+    Sampling is sent only when the caller set it: current Claude models refuse a non-default
+    temperature, so an unset field must stay off the wire. A response schema becomes Anthropic
+    structured output (``output_config.format``), so a reply is bound to it as on Gemini.
+    """
+    kwargs: dict[str, Any] = {
+        "model": cfg.model,
+        "max_tokens": cfg.max_tokens,
+        "messages": api_messages or [{"role": "user", "content": ""}],
+    }
+    if "temperature" in cfg.model_fields_set:
+        kwargs["temperature"] = cfg.temperature
+    if system_msg:
+        kwargs["system"] = system_msg
+    if tools:
+        kwargs["tools"] = [t.to_anthropic_format() for t in tools]
+    extra_body: dict[str, Any] = {}
+    if cfg.cache_control:
+        # extra_body also supports SDK versions predating automatic caching.
+        extra_body["cache_control"] = cfg.cache_control
+    if cfg.response_schema is not None:
+        # extra_body keeps this working on SDK versions without an output_config argument.
+        extra_body["output_config"] = {
+            "format": {"type": "json_schema", "schema": json_schema(schema=cfg.response_schema)}
+        }
+    if extra_body:
+        kwargs["extra_body"] = extra_body
+    if cfg.stop_sequences:
+        kwargs["stop_sequences"] = list(cfg.stop_sequences)
+    return kwargs
+
+
+def json_schema(*, schema: Any) -> Any:
+    """A Gemini-style response schema (``"type": "OBJECT"``) as the JSON schema Claude accepts.
+
+    Type names are lowercased, enums and descriptions are kept, and every object lists all its
+    properties as required with no others allowed, which Anthropic structured output requires.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    out: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "type" and isinstance(value, str):
+            out[key] = _SCHEMA_TYPES.get(value, value.lower())
+        elif key == "properties" and isinstance(value, dict):
+            out[key] = {name: json_schema(schema=prop) for name, prop in value.items()}
+        elif key == "items":
+            out[key] = json_schema(schema=value)
+        else:
+            out[key] = value
+    if out.get("type") == "object":
+        properties = out.get("properties", {})
+        out["required"] = list(properties) if isinstance(properties, dict) else []
+        out["additionalProperties"] = False
+    return out
 
 
 def _convert_messages(
