@@ -60,6 +60,17 @@ _GEMINI_ERROR_FINISH_REASONS = {
 }
 
 
+#: Vertex AI's global endpoint has no region prefix; every other location does.
+VERTEX_GLOBAL_LOCATION = "global"
+
+
+def vertex_host(*, location: str) -> str:
+    """The Vertex AI API host for a location: ``aiplatform.googleapis.com`` for ``global``, else regional."""
+    if location == VERTEX_GLOBAL_LOCATION:
+        return "aiplatform.googleapis.com"
+    return f"{location}-aiplatform.googleapis.com"
+
+
 class GeminiClient:
     """LLM client for Google Gemini (AI Studio & Vertex AI) APIs."""
 
@@ -185,7 +196,7 @@ class GeminiClient:
                     "Content-Type": "application/json",
                     "x-goog-api-key": self._api_key,
                 }
-                url = f"https://{location}-aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/publishers/google/models/{cfg.model}:{action}"
+                url = f"https://{vertex_host(location=location)}/v1/projects/{project}/locations/{location}/publishers/google/models/{cfg.model}:{action}"
                 if action == "streamGenerateContent":
                     url += "?alt=sse"
                 return url, headers
@@ -201,7 +212,7 @@ class GeminiClient:
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {token}",
             }
-            url = f"https://{location}-aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/publishers/google/models/{cfg.model}:{action}"
+            url = f"https://{vertex_host(location=location)}/v1/projects/{project}/locations/{location}/publishers/google/models/{cfg.model}:{action}"
             if action == "streamGenerateContent":
                 url += "?alt=sse"
             return url, headers

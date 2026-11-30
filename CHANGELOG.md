@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude client: an `LLMConfig.response_schema` now becomes Anthropic structured output (`output_config.format`,
   JSON schema with enums kept), so a reply is bound to the schema as on Gemini (CEMAF-020).
 
+- Vertex AI client (`cemaf.llm.gemini`): the `global` location now calls `aiplatform.googleapis.com`; it built
+  `global-aiplatform.googleapis.com`, which answers 404, so no model served only from `global` was reachable
+  (CEMAF-020). Model-agnostic: the host depends on the location, never on the model.
+
 ### Added
 
 - `AnthropicLLMClient.count_request`: the exact preflight count of the request `complete` would send, schema

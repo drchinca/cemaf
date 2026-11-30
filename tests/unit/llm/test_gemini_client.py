@@ -748,6 +748,19 @@ class TestVertexGemini:
         assert "locations/europe-west3" in url
         assert headers["Authorization"] == "Bearer fake-token"
 
+    def test_vertex_global_location_uses_the_unprefixed_host(self) -> None:
+        client = GeminiClient(
+            use_vertex=True,
+            gcp_project="my-gcp-project",
+            location="global",
+            access_token="fake-token",
+        )
+        url, _ = client._get_request_details(action="generateContent", cfg=client.config)
+        assert url.startswith(
+            "https://aiplatform.googleapis.com/v1/projects/my-gcp-project/locations/global/"
+        )
+        assert "global-aiplatform" not in url
+
     def test_vertex_streaming_url_generation(self) -> None:
         client = GeminiClient(
             use_vertex=True,
