@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `GCSArtifactRegistry` (`cemaf.persistence.gcs_artifacts`): immutable artifact snapshots in a Google Cloud Storage
+  bucket, next to `SQLiteArtifactRegistry`. Content-addressed keys (`<prefix>/<tenant>/<artifact>/<version>/<sha256>`),
+  `gs://` locators, the `ArtifactRef` kept as object metadata so `head` never downloads, create-only uploads so the
+  same content twice is idempotent and different content for a pinned revision is refused, and `resolve` verifies size
+  and digest (`ArtifactIntegrityError`). Access follows bucket IAM: the store serves only `reader_id`, the identity
+  behind the injected client's credentials, and has no `set_access`. The bucket client is injected; `connect()` opens
+  one with application-default credentials. New optional extra `gcs` (`google-cloud-storage`), imported on use
+  (CEMAF-020).
 - `LLMConfig.thinking_budget` caps reasoning tokens per call. The Gemini/Vertex client sends it as
   `generationConfig.thinkingConfig.thinkingBudget` on generation and on `countTokens`; `None` keeps the provider
   default and other backends ignore it (CEMAF-013, folded into CEMAF-020). A reply that thinks past its output limit

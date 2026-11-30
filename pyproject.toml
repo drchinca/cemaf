@@ -171,6 +171,9 @@ postgres = ["asyncpg>=0.30", "pgvector>=0.3"]
 # Redis session store
 redis = ["redis>=5.0"]
 
+# Google Cloud Storage artifact store (persistence.gcs_artifacts)
+gcs = ["google-cloud-storage>=2.18"]
+
 # Security layer: Ed25519 audit signing
 security = ["cryptography>=42.0"]
 
@@ -191,6 +194,7 @@ all = [
     "asyncpg>=0.30",
     "pgvector>=0.3",
     "redis>=5.0",
+    "google-cloud-storage>=2.18",
     "cryptography>=42.0",
     "pyyaml>=6.0",
     "prometheus-client>=0.20",
@@ -298,6 +302,8 @@ module = [
     "opentelemetry.*",
     "httpx",
     "httpx.*",
+    "google.cloud",
+    "google.cloud.*",
 ]
 ignore_missing_imports = true
 
