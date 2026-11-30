@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LLMConfig.thinking_budget` caps reasoning tokens per call. The Gemini/Vertex client sends it as
+  `generationConfig.thinkingConfig.thinkingBudget` on generation and on `countTokens`; `None` keeps the provider
+  default and other backends ignore it (CEMAF-013, folded into CEMAF-020). A reply that thinks past its output limit
+  is cut off; capping the thinking keeps room for the answer.
 - `AnthropicLLMClient.count_request`: the exact preflight count of the request `complete` would send, schema
   included, so `preflight_request` works with Claude (CEMAF-020).
 

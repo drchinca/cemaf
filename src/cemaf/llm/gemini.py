@@ -654,6 +654,8 @@ def _generation_config(config: LLMConfig) -> dict[str, Any]:
         generation_config["responseMimeType"] = config.response_mime_type
     if config.response_schema is not None:
         generation_config["responseSchema"] = config.response_schema
+    if config.thinking_budget is not None:
+        generation_config["thinkingConfig"] = {"thinkingBudget": config.thinking_budget}
     return generation_config
 
 
