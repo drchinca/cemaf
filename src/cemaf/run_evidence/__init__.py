@@ -29,6 +29,13 @@ from cemaf.run_evidence.pack import (
     RunEvidencePack,
     UnknownSource,
 )
+from cemaf.run_evidence.verify import (
+    Finding,
+    FindingName,
+    FindingStatus,
+    VerificationReport,
+    verify_run_evidence,
+)
 
 __all__ = [
     "FORMAT_VERSION",
@@ -42,6 +49,9 @@ __all__ = [
     "Coverage",
     "DuplicateRecord",
     "Ed25519PackSigner",
+    "Finding",
+    "FindingName",
+    "FindingStatus",
     "IncompleteRunEvidence",
     "MalformedRunEvidence",
     "PackSignature",
@@ -52,6 +62,8 @@ __all__ = [
     "SealedPack",
     "SourceRecord",
     "UnknownSource",
+    "VerificationReport",
     "key_fingerprint",
     "pre_authentication_encoding",
+    "verify_run_evidence",
 ]
