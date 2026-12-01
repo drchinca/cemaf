@@ -15,7 +15,8 @@ public key.
 It shows what happened and what was checked. It does not show that the output
 is correct.
 
-The full definition, field rules, findings and threat model are in
+The predicate is described field by field in [predicate.md](predicate.md), and
+the term itself in [What Run Evidence Is](../definition.md). The full definition, field rules, findings and threat model are in
 [SPEC-29: Run Evidence](../../specs/SPEC-29-run-evidence.md). v0.x may change
 between minor versions; each version keeps its own address.
 

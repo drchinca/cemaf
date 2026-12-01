@@ -713,7 +713,7 @@ protocols, and search tools.
 - [Persistence](docs/persistence.md)
 - [Observability](docs/observability.md)
 - [Citation Tracking](docs/citation.md) - Source attribution
-- [Run Evidence](docs/run-evidence.md) - One signed file per run, checkable offline with a public key
+- [Run Evidence](docs/run-evidence.md) - One signed file per run, checkable offline with a public key ([what the term means](docs/run-evidence/definition.md))
 - [MCP Integration](docs/mcp.md) - Model Context Protocol
 - [Blueprint](docs/blueprint.md) - Semantic blueprints for content generation
 - [Moderation](docs/moderation.md) - Guardrails and content safety

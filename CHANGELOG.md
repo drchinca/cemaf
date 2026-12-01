@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dependencies), written from SPEC-29. It passes the 28 conformance vectors that do not need RFC 3161, and a test
   requires it to report the same findings as the Python verifier on 750 mutated packs. Vectors now carry a
   `requires` list (CEMAF-035).
+- Run evidence is defined in `docs/run-evidence/definition.md` (six testable properties and what the record does
+  not show), and its predicate is written up in the layout in-toto uses, in
+  `docs/run-evidence/v0.1/predicate.md` (CEMAF-036).
 
 ### Changed
 
