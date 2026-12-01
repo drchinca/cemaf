@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fail, and nothing about the content is reported as verified unless the signature verified (CEMAF-025).
 - `cemaf evidence verify PACK --public-key KEY [--source ID=FILE] [--output FILE] [--json]`: the same check from
   the command line; exit 0 trusted, 1 not trusted, 2 a file could not be read (CEMAF-027).
+- `cemaf.run_evidence.from_run`: `add_tracked_citations` binds the citations a `CitationTracker` holds to the bytes
+  that were retrieved (`retrieved_content`), and `record_gate_results` records the outcome of the gates you name
+  for a node: a rejection, a pass, or not run (CEMAF-027).
+- `Citation.source_digest`: the SHA-256 of the retrieved content, filled by `Citation.from_search_result`
+  (CEMAF-027).
 
 ### Changed
 

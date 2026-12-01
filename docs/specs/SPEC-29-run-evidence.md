@@ -1,7 +1,7 @@
 ---
 title: Run Evidence
 spec_id: SPEC-29
-status: Draft
+status: Implemented
 last_reviewed: 2026-12-01
 owner: drchinca
 parent: none
@@ -172,13 +172,16 @@ record with an id already in use raises `DuplicateRecord`.
 ```bash
 cemaf evidence verify PACK --public-key KEYFILE [--source SOURCE_ID=FILE ...] [--output FILE] [--json]
 # exit 0: the report is trusted (the signature verified and no finding failed)
-# exit 1: at least one finding failed
-# exit 2: the pack file or the key file could not be read
+# exit 1: the report is not trusted; this includes a pack file whose content is not a pack
+# exit 2: a named file could not be read from disk, or an argument is malformed
 ```
 
 `KEYFILE` holds the 32 raw public key bytes or their base64. `--source` names
-the file holding the bytes of one source record and may be repeated. `--json`
-prints the format version, `trusted` and every finding by name.
+the file holding the bytes of one source record and may be repeated; it is
+split at its last `=`, so a source id may contain `=` and a file name may not.
+Naming the same source id twice is an error. `--json` prints the format
+version, `trusted` and every finding by name. With exit 2 the reason goes to
+standard error and nothing is printed to standard output.
 
 ### 2.4 Findings
 
@@ -205,10 +208,41 @@ A supplied key that is not a canonical Ed25519 point, or whose order divides 8,
 fails the `signature` finding: under such a key a signature can be forged for
 any message, so it proves nothing.
 
-### 2.5 Citation digest
+### 2.5 From a CEMAF run (`cemaf.run_evidence.from_run`)
+
+```python
+def retrieved_content(*, results: Iterable[SearchResult]) -> dict[str, bytes]: ...
+    # document id -> the retrieved content as UTF-8 bytes
+def add_tracked_citations(*, pack: RunEvidencePack, citations: Iterable[Citation],
+                          source_content: Mapping[str, bytes]) -> tuple[CitationRecord, ...]: ...
+def record_gate_results(*, pack: RunEvidencePack, node_result: NodeResult, gate_ids: Sequence[str],
+                        subject: bytes | None = None) -> tuple[CheckRecord, ...]: ...
+```
+
+Nothing is inferred:
+
+- A source is the bytes the caller retrieved, never a citation's `quote`. A
+  quote that occurs in those bytes becomes a span; an empty or unmatched quote
+  binds the citation to the source digest alone.
+- `add_tracked_citations` raises `MissingSourceContent` when bytes for a cited
+  source were not supplied, `SourceContentChanged` when they differ from the
+  citation's `source_digest` or from a source already in the pack, and
+  `DuplicateRecord` for a repeated citation id. It adds nothing unless every
+  citation can be added.
+- `record_gate_results` records gates only under ids the caller names. A gate
+  rejection is one `fail` under the rejecting gate's id, bound to the rejected
+  output. A node that succeeded passed every gate in its pipeline, so each
+  named gate is a `pass`. A node that failed for another reason records each
+  named gate as `not_run`. Other keys in the node's interceptor metadata are
+  never read as gates.
+
+These functions import the rest of CEMAF; the builder and the verifier do not.
+
+### 2.6 Citation digest
 
 `Citation` gains `source_digest: str | None` (SHA-256 hex of the retrieved
-content, UTF-8). `Citation.from_search_result` fills it. It equals the digest
+content, UTF-8). `Citation.from_search_result` fills it; citations built
+without retrieved content leave it `None`. It equals the digest
 `add_source` records when the same text is passed as UTF-8 bytes with no
 normalisation in between.
 
@@ -418,4 +452,4 @@ not supplied is `not_checked`.
   the real `CitationTracker` and `GateEvalInterceptor` produces a pack; the pack
   is written to disk, verified through the real command line in a subprocess,
   then tampered and verified again. Real Ed25519 keys, no mocks.
-- **Examples**: a plain-loop example under `examples/` covered by `test_examples_smoke.py`.
+- **Examples**: `examples/run_evidence_plain_loop.py`, covered by `test_examples_smoke.py`.

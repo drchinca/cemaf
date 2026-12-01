@@ -87,6 +87,7 @@ already owns it:
 | Cost caps and operator visibility | `observability`, `BudgetGuard`, `RunLogger`, metrics |
 | Run events and subscribers | `events` |
 | Deterministic replay/debugging | `replay` |
+| A signed record of a run that others can check offline | `run_evidence` |
 | Concurrent context write coordination | `collision` |
 | Council decisions and agent selection | `council`, auction `AgentSelector` |
 | Learned reusable prompts/templates | `blueprint`, blueprint harvest, scoped promotion |
