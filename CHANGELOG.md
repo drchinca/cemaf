@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for a node: a rejection, a pass, or not run (CEMAF-027).
 - `Citation.source_digest`: the SHA-256 of the retrieved content, filled by `Citation.from_search_result`
   (CEMAF-027).
+- Run evidence conformance vectors (`docs/run-evidence/v0.1/vectors.json`): 27 packs with the findings any
+  verifier must report, so an implementation in another language can show it agrees (CEMAF-029).
 
 ### Changed
 

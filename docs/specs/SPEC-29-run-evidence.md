@@ -453,3 +453,6 @@ not supplied is `not_checked`.
   is written to disk, verified through the real command line in a subprocess,
   then tampered and verified again. Real Ed25519 keys, no mocks.
 - **Examples**: `examples/run_evidence_plain_loop.py`, covered by `test_examples_smoke.py`.
+- **Conformance vectors** (`docs/run-evidence/v0.1/vectors.json`): 27 cases with hand-written expected
+  findings, checked against the verifier by `tests/unit/run_evidence/test_vectors.py`, which also fails when
+  the file is not what `build_vectors.py` writes.
