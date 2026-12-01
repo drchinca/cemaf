@@ -270,6 +270,12 @@ class LLMConfig(BaseModel):
     response_mime_type: str | None = None
     response_schema: JSON | None = None
 
+    # Reasoning tokens the model may spend before answering, billed as output.
+    # None keeps the provider's default; 0 turns thinking off where the model
+    # allows it; -1 lets the provider decide. Supporting backends (Gemini/Vertex)
+    # send it; others ignore it.
+    thinking_budget: int | None = Field(default=None, ge=-1)
+
     # Prompt-caching: top-level cache_control for automatic caching or default TTL breakpoint.
     cache_control: JSON | None = None
 

@@ -509,3 +509,133 @@ class TestStructuredCachingMessages:
         assert messages[0]["content"][-1]["cache_control"] == {"type": "ephemeral"}
         assert messages[1]["content"][0]["content"] == [{"type": "text", "text": "Result"}]
         assert messages[1]["content"][0]["cache_control"] == {"type": "ephemeral"}
+
+
+class TestCurrentClaudeRequests:
+    """What current Claude models accept: no unset sampling, schema-bound replies, exact preflight."""
+
+    _SCHEMA = {
+        "type": "OBJECT",
+        "properties": {
+            "indicator_id": {"type": "STRING", "enum": ["IND-A", "IND-B"]},
+            "friction_index": {"type": "INTEGER"},
+            "rationale": {"type": "STRING"},
+        },
+        "required": ["indicator_id", "friction_index"],
+    }
+
+    @staticmethod
+    def _client() -> AnthropicLLMClient:
+        with patch.dict("sys.modules", {"anthropic": MagicMock()}):
+            return AnthropicLLMClient(api_key="test-key", model="claude-sonnet-5-5")
+
+    @pytest.mark.asyncio
+    async def test_temperature_is_sent_only_when_the_caller_sets_it(self) -> None:
+        from cemaf.llm.protocols import LLMConfig
+
+        client = self._client()
+        client._client.messages.create = AsyncMock(return_value=_make_response())
+
+        await client.complete(messages=[Message.user("Hi")])
+        unset = client._client.messages.create.call_args[1]
+        await client.complete(
+            messages=[Message.user("Hi")], config_override=LLMConfig(model="m", temperature=0.2)
+        )
+        explicit = client._client.messages.create.call_args[1]
+
+        assert "temperature" not in unset
+        assert explicit["temperature"] == 0.2
+
+    @pytest.mark.asyncio
+    async def test_a_response_schema_binds_the_reply_and_keeps_the_enum(self) -> None:
+        from cemaf.llm.protocols import LLMConfig
+
+        client = self._client()
+        client._client.messages.create = AsyncMock(
+            return_value=_make_response(
+                content_blocks=[
+                    _make_text_block(text='{"indicator_id":"IND-A","friction_index":3,"rationale":"x"}')
+                ]
+            )
+        )
+        cfg = client.config.model_copy(
+            update={
+                "model": "claude-sonnet-5-5",
+                "response_mime_type": "application/json",
+                "response_schema": self._SCHEMA,
+                "cache_control": {"type": "ephemeral"},
+            }
+        )
+
+        result = await client.complete(messages=[Message.user("Pick one")], config_override=cfg)
+
+        sent = client._client.messages.create.call_args[1]
+        assert "temperature" not in sent
+        assert sent["extra_body"]["cache_control"] == {"type": "ephemeral"}
+        assert sent["extra_body"]["output_config"] == {
+            "format": {
+                "type": "json_schema",
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "indicator_id": {"type": "string", "enum": ["IND-A", "IND-B"]},
+                        "friction_index": {"type": "integer"},
+                        "rationale": {"type": "string"},
+                    },
+                    "required": ["indicator_id", "friction_index", "rationale"],
+                    "additionalProperties": False,
+                },
+            }
+        }
+        assert result.content == '{"indicator_id":"IND-A","friction_index":3,"rationale":"x"}'
+        assert isinstance(LLMConfig, type)
+
+    @pytest.mark.asyncio
+    async def test_a_reply_cut_off_at_max_tokens_reads_as_partial_length(self) -> None:
+        client = self._client()
+        client._client.messages.create = AsyncMock(
+            return_value=_make_response(stop_reason="max_tokens", output_tokens=2048)
+        )
+
+        result = await client.complete(messages=[Message.user("Hi")])
+
+        assert result.finish_reason is FinishReason.PARTIAL_LENGTH
+
+    @pytest.mark.asyncio
+    async def test_count_request_counts_exactly_what_complete_would_send(self) -> None:
+        from cemaf.llm.preflight import RequestTokenCounter
+
+        client = self._client()
+        client._client.messages.count_tokens = AsyncMock(return_value=SimpleNamespace(input_tokens=1234))
+        cfg = client.config.model_copy(update={"response_schema": self._SCHEMA})
+
+        counted = await client.count_request(
+            messages=[Message.system("Rules"), Message.user("Pick one")], tools=[], config=cfg
+        )
+
+        assert isinstance(client, RequestTokenCounter)
+        assert counted.input_tokens == 1234 and counted.exact is True
+        sent = client._client.messages.count_tokens.call_args[1]
+        assert sent["model"] == "claude-sonnet-5-5"
+        assert sent["system"] == "Rules"
+        assert "max_tokens" not in sent and "temperature" not in sent
+        assert sent["extra_body"]["output_config"]["format"]["schema"]["properties"]["indicator_id"][
+            "enum"
+        ] == [
+            "IND-A",
+            "IND-B",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_a_failed_count_raises_the_preflight_error_without_the_response_body(self) -> None:
+        from cemaf.llm.preflight import ProviderPreflightError
+
+        client = self._client()
+        failure = RuntimeError("secret body")
+        failure.status_code = 429  # type: ignore[attr-defined]
+        client._client.messages.count_tokens = AsyncMock(side_effect=failure)
+
+        with pytest.raises(ProviderPreflightError, match="HTTP 429") as raised:
+            await client.count_request(messages=[Message.user("x")], tools=[], config=client.config)
+
+        assert "secret body" not in str(raised.value)
