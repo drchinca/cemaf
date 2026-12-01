@@ -175,7 +175,7 @@ NodeEvalBinding(
 )
 ```
 
-The payoff isn't "CEMAF makes 2+2 cheap." It's that a pipeline containing both `2+2` and an LLM-backed SQL generator **pays appropriately for each**: the trivial node doesn't subsidize the expensive node's infra cost. Any framework can be written to do the same. In our own benchmark the pull DAG used 56.5% fewer tokens than a model-at-every-step loop and exactly matched a hand-optimized loop, with no paid-provider savings measured yet ([adoption evidence](docs/adoption-evidence.md)).
+The payoff isn't "CEMAF makes 2+2 cheap." It's that a pipeline containing both `2+2` and an LLM-backed SQL generator **pays appropriately for each**: the trivial node doesn't subsidize the expensive node's infra cost. Any framework can be written to do the same, and a hand-optimized loop spends the same tokens. What CEMAF gives you is that separation as the default shape; it is not a measured cost saving over a well-built loop.
 
 This is a different way to build software. We treat context as a compiled, auditable asset with provenance — not a prompt you glue together. We treat agents as typed units of work with declared contracts — not opaque turns on a chatty loop. The rails that keep it honest (typed node types, opt-in `RuntimeServices`, pattern-bound evals, OBSERVE vs GATE, immutable `Context` + `ContextPatch`) are the framework; the framework isn't a collection of helpers you remember to use.
 
