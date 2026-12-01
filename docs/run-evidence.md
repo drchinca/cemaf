@@ -5,8 +5,9 @@ your public key. It records which bytes the run was given, which of those
 bytes each citation points to, and which checks you recorded.
 
 It shows what happened and what was checked. It does not show that the output
-is correct. The contract, field rules and threat model are in
-[SPEC-29](specs/SPEC-29-run-evidence.md).
+is correct. [What Run Evidence Is](run-evidence/definition.md) defines the term
+and its six testable properties; the contract, field rules and threat model are
+in [SPEC-29](specs/SPEC-29-run-evidence.md).
 
 ## Build a pack
 
