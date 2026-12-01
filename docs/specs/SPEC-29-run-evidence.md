@@ -68,9 +68,12 @@ The signature covers the DSSE pre-authentication encoding
 `"DSSEv1 " + len(type) + " " + type + " " + len(payload) + " " + payload`, where
 both lengths are ASCII decimal byte counts and `payload` is the **raw decoded
 bytes**, not the base64 text. A verifier never re-serialises the statement.
-Base64 is the standard alphabet with padding. `keyid` is the SHA-256 hex of the
-32 raw Ed25519 public key bytes (not a DER encoding). v0.1 packs carry exactly
-one signature.
+As DSSE requires, a reader accepts the standard or the URL-safe base64
+alphabet; it also requires padding and rejects stray trailing bits, so one
+byte string has one accepted spelling per alphabet. The builder writes the
+standard alphabet. `keyid` is optional in DSSE; the builder writes the SHA-256
+hex of the 32 raw Ed25519 public key bytes (not a DER encoding). v0.1 packs
+carry exactly one signature.
 
 Statement payload:
 
@@ -80,7 +83,7 @@ Statement payload:
   "subject": [{"name": "run-output", "digest": {"sha256": "<hex>"}}],
   "predicateType": "https://github.com/drchinca/cemaf/tree/main/docs/run-evidence/v0.1",
   "predicate": {
-    "run": {"run_id": "str", "sealed_at": "RFC 3339 UTC ending in Z", "emitter": {"name": "str", "version": "str"}},
+    "run": {"run_id": "str", "sealed_at": "RFC 3339 UTC, whole seconds, ending in Z", "emitter": {"name": "str", "version": "str"}},
     "sources": [{"source_id": "str", "digest": {"sha256": "<hex>"}, "size_bytes": 0, "locator": "str", "media_type": "str"}],
     "citations": [{"citation_id": "str", "source_id": "str", "source_digest": {"sha256": "<hex>"},
                    "span": {"start": 0, "end": 0}, "quote_digest": {"sha256": "<hex>"}}],
@@ -99,13 +102,13 @@ Field rules:
   `0 <= start < end <= size_bytes`. Offsets count bytes, never characters.
 - `source_id`, `citation_id` and `check_id` are each unique within a pack.
 - `coverage` requires `0 <= cited <= total`.
-- `detail` and `locator` are at most 512 characters.
+- Every string is at most 512 characters and every integer is at most 2^53 - 1.
 - Signed fields hold strings, integers, booleans, null, arrays and objects
   only: no floats. The statement is written once as UTF-8 JSON with sorted keys
   and no insignificant whitespace.
 
 Reading rules: a reader rejects duplicate object keys, `NaN`, `Infinity`, floats,
-booleans where an integer is expected, and invalid UTF-8. Following in-toto, it
+booleans where an integer is expected, invalid UTF-8 and lone surrogates. Following in-toto, it
 ignores fields it does not know in the envelope and at the top of the
 statement. Inside a predicate whose `predicateType` it recognises, an unknown
 or missing field is an error. A `predicateType` it does not recognise makes the
@@ -139,7 +142,8 @@ class RunEvidencePack:
     def set_coverage(self, *, unit: str, total: int, cited: int) -> None: ...
     def set_output(self, *, content: bytes) -> None: ...
     def seal(self, *, signer: PackSigner, sealed_at: datetime) -> SealedPack: ...
-        # raises IncompleteRunEvidence when no output was set
+        # raises IncompleteRunEvidence when no output was set, and MalformedRunEvidence
+        # when the pack it wrote would not read back (seal() reads its own statement)
 
 class SealedPack:
     def to_json(self) -> bytes: ...
@@ -180,10 +184,10 @@ prints the format version, `trusted` and every finding by name.
 
 | Finding | `verified` when | `failed` when | `not_checked` when |
 |---|---|---|---|
-| `signature` | there is exactly one signature, it verifies under the supplied key, and `keyid` is that key's fingerprint | any of those does not hold | no key was supplied |
+| `signature` | the supplied key is a usable Ed25519 key, there is exactly one signature, it verifies under that key, and a `keyid`, when present, is that key's fingerprint | any of those does not hold | no key was supplied |
 | `statement` | the payload is a well-formed v0.1 statement | a field is missing, mistyped, duplicated or out of range, or the predicate type is not recognised | never |
 | `citation_binding` | every citation names a recorded source with the same digest and an in-range span | any does not | the pack has no citations, or the signature did not verify |
-| `source_bytes` | bytes were supplied for every source, each matches its digest and size, and the bytes at each span hash to `quote_digest` | any supplied bytes do not match | bytes for some source were not supplied, or the signature did not verify |
+| `source_bytes` | bytes were supplied for every source, each matches its digest and size, and the bytes at each span hash to `quote_digest` | any supplied bytes do not match, or bytes are supplied under a source id the pack does not record | bytes for some source were not supplied, or the signature did not verify |
 | `output` | the supplied output hashes to the subject digest | it does not | no output was supplied, or the signature did not verify |
 | `recorded_checks` | never | never | always: verdicts, coverage and `sealed_at` are claims by the emitter and are not re-run |
 | `anchor` | never in v0.1 | never in v0.1 | always: v0.1 has no external timestamp |
@@ -194,7 +198,12 @@ verified: without it, anyone could have written the payload. For
 are missing (failed outranks not_checked, which outranks verified). Two source
 records may have identical bytes; each is checked against the bytes supplied
 under its own `source_id`. `keyid` is not covered by the signature; requiring
-it to match the supplied key is an extra check against a mislabelled pack.
+a present `keyid` to match the supplied key is an extra check against a
+mislabelled pack.
+
+A supplied key that is not a canonical Ed25519 point, or whose order divides 8,
+fails the `signature` finding: under such a key a signature can be forged for
+any message, so it proves nothing.
 
 ### 2.5 Citation digest
 
@@ -206,10 +215,10 @@ normalisation in between.
 ## 3. Invariants (DbC)
 
 1. `THE verifier SHALL NOT read, require or accept a private key.`
-2. `THE modules cemaf.run_evidence.format, .reading, .envelope and .verify SHALL import only the standard library and cryptography`, so the verifier can ship on its own.
+2. `THE modules cemaf.run_evidence.format, .reading, .envelope and .verify SHALL import only the standard library, cryptography and each other`, so they can be lifted into a package of their own. Shipped inside `cemaf`, importing them still loads the `cemaf` package.
 3. `IF any byte of the payload or the signature changes after sealing, THEN the signature finding SHALL be failed.`
 4. `IF a record is removed from, added to or reordered in a sealed pack, THEN the signature finding SHALL be failed` (the signature covers the whole statement).
-5. `IF the keyid in the envelope is not the fingerprint of the supplied public key, or the envelope does not hold exactly one signature, THEN the signature finding SHALL be failed.`
+5. `IF the supplied public key is weak, a keyid is present and is not that key's fingerprint, or the envelope does not hold exactly one signature, THEN the signature finding SHALL be failed.`
 6. `WHEN information needed for a finding is absent, THE verifier SHALL report not_checked`, never verified.
 7. `THE recorded_checks finding SHALL NOT be verified`: a recorded verdict is a claim by the emitter.
 8. `THE builder SHALL write only digests of the content, quote and subject bytes it is given`, never the bytes themselves.
@@ -307,7 +316,7 @@ Feature: Run evidence
 
 ### 4b. Example payloads and mutations (synthetic example)
 
-Shapes are the dataclasses in `src/cemaf/run_evidence/format.py:58`. A pack is
+Shapes are the dataclasses in `src/cemaf/run_evidence/format.py:47`. A pack is
 created once and never updated, so "stored before" is always "nothing".
 
 **Input** (builder calls):
@@ -366,6 +375,7 @@ to `not_checked`, `trusted` is `no`, and the exit code is 1.
 - Linking entries in the Postgres audit log (SPEC-23 stays as it is).
 - A hosted verification or retention service: CEMAF is a library.
 - Adapters for other agent frameworks; the builder is callable from any Python loop.
+- Publishing the verifier as a package of its own, installable without `cemaf`.
 
 ## 6. Dependencies
 

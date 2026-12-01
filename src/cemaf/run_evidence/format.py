@@ -19,6 +19,7 @@ SUBJECT_NAME: Final[str] = "run-output"
 DIGEST_ALGORITHM: Final[str] = "sha256"
 DEFAULT_MEDIA_TYPE: Final[str] = "text/plain; charset=utf-8"
 MAX_FREE_TEXT_LENGTH: Final[int] = 512
+MAX_SAFE_INTEGER: Final[int] = 2**53 - 1
 
 
 class MalformedRunEvidence(ValueError):
@@ -174,15 +175,17 @@ class RunEvidence:
 
 
 def load_json_strictly(*, data: bytes) -> Any:
-    """Parse JSON, rejecting invalid UTF-8, duplicate keys, floats, NaN and Infinity."""
+    """Parse JSON, rejecting invalid UTF-8, lone surrogates, duplicate keys, floats, NaN and Infinity."""
     try:
         text = data.decode("utf-8", errors="strict")
-        return json.loads(
+        value = json.loads(
             text,
             object_pairs_hook=_reject_duplicate_keys,
             parse_float=_reject_number,
             parse_constant=_reject_number,
         )
+        _reject_lone_surrogates(value=value)
+        return value
     except MalformedRunEvidence:
         raise
     except (UnicodeDecodeError, ValueError, RecursionError) as error:
@@ -196,6 +199,23 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise MalformedRunEvidence(f"duplicate key {key!r}")
         result[key] = value
     return result
+
+
+def _reject_lone_surrogates(*, value: Any) -> None:
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise MalformedRunEvidence(
+                "a string holds a lone surrogate and cannot be written as UTF-8"
+            ) from error
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _reject_lone_surrogates(value=key)
+            _reject_lone_surrogates(value=item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_lone_surrogates(value=item)
 
 
 def _reject_number(text: str) -> Any:

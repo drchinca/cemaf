@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cemaf.run_evidence` (SPEC-29): `RunEvidencePack` records the digests of the sources a run was given, the byte
   span each citation points to and the verdicts of the checks you ran, then `seal(signer=)` signs them into one
   file (an in-toto statement in a DSSE envelope, Ed25519). The pack holds digests, never content (CEMAF-024).
+- Run evidence packs are read strictly (SPEC-29): `read_statement` refuses duplicate keys, floats, lone
+  surrogates, unknown or missing predicate fields, repeated ids, out-of-range spans and timestamps that are not a
+  real UTC second. The envelope refuses base64 with stray bits and public keys that are invalid or small-order,
+  under which any signature could be forged. `seal()` reads its own statement back before signing (CEMAF-026).
 
 ### Changed
 
