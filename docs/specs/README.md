@@ -106,10 +106,11 @@ dependency chain above.
 |---|---|---|---|
 | [SPEC-27](SPEC-27-knowledge-ontologies.md) | Knowledge Ontologies | SPEC-02, SPEC-07 | declared classes, properties and relations for a knowledge base; advisory validation on KG writes; typed queries; `cemaf-self` ontology |
 
-## Evidence (SPEC-29, SPEC-30)
+## Evidence (SPEC-29, SPEC-30, SPEC-31)
 
 | ID | Title | Depends on | Owns |
 |---|---|---|---|
+| [SPEC-31](SPEC-31-standalone-verifier.md) | Standalone Run Evidence Verifier | SPEC-29, SPEC-30 | the verifier as a package of its own: Python 3.11+, `cryptography` only, generated from `cemaf.run_evidence` and checked against the vectors |
 | [SPEC-30](SPEC-30-run-evidence-timestamps.md) | Run Evidence Timestamps | SPEC-29 | RFC 3161 timestamps over a pack's signature; the `TimestampAuthority` port; the `anchor` finding |
 | [SPEC-29](SPEC-29-run-evidence.md) | Run Evidence | SPEC-23 | one signed file per run, checkable offline with a public key: source digests, citation-to-source binding, recorded checks; `cemaf evidence verify` |
 

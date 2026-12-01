@@ -101,6 +101,40 @@ jobs:
       - name: Check coverage threshold
         run: uv run pytest tests/unit --cov=src/cemaf --cov-fail-under=80 -q --no-header
 
+  standalone-verifier:
+    name: Standalone Verifier (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install ${{ matrix.python }}
+
+      - name: Build the standalone verifier package
+        run: uv run --no-project --python ${{ matrix.python }} python standalone/run-evidence-verifier/build_package.py --out build/run-evidence-verifier
+
+      - name: Install it into a clean environment without CEMAF
+        run: |
+          uv venv --python ${{ matrix.python }} build/verifier-env
+          uv pip install --python build/verifier-env/bin/python "build/run-evidence-verifier[timestamp]"
+
+      - name: Run every conformance vector
+        working-directory: build
+        run: verifier-env/bin/python -I ../standalone/run-evidence-verifier/check_vectors.py ../docs/run-evidence/v0.1/vectors.json
+
+      - name: Run the installed command
+        working-directory: build
+        run: verifier-env/bin/run-evidence verify --help
+
   context-provenance-engineering:
     name: Context & Provenance Engineering Gate
     runs-on: ubuntu-latest

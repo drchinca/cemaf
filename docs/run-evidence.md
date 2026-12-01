@@ -137,6 +137,22 @@ key. Adding a timestamp does not change the signature. Without certificates the
 `anchor` finding stays `not_checked`; a timestamp is never trusted on the
 certificates it carries itself.
 
+## Checking a pack without CEMAF
+
+The verifier also builds as a package of its own, for Python 3.11 and later
+with `cryptography` as its only dependency ([SPEC-31](specs/SPEC-31-standalone-verifier.md)):
+
+```bash
+python standalone/run-evidence-verifier/build_package.py --out build/run-evidence-verifier
+pip install build/run-evidence-verifier
+run-evidence verify run.evidence.json --public-key signer.pub
+```
+
+It takes the same arguments and gives the same findings and exit codes as
+`cemaf evidence verify`. It is generated from the same source files and checked
+against every conformance vector on Python 3.11, 3.12 and 3.13 in CI. It is not
+published to a package index yet.
+
 ## Writing another verifier
 
 The format is not tied to CEMAF. The [predicate page](run-evidence/v0.1/README.md)
