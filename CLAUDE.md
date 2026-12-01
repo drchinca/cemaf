@@ -62,7 +62,7 @@ CEMAF is a **protocol-first, multi-agent orchestration framework** for context e
 | SPEC-25 Recorded LLM replay | 🟢 | A captured Ollama call replays through the real adapter in CI |
 | SPEC-26 Honest offline embeddings | 🟢 | Non-semantic embedders are named for what they do and warn once |
 | SPEC-27 Knowledge ontologies | 🟢 | Model, YAML/JSON loading, advisory `OntologyKnowledgeGraph`, `CEMAF_SELF_ONTOLOGY`; agent use of ontologies is SPEC-28 |
-| SPEC-29 Run evidence | 🟢 | Build, sign and verify a pack offline with only the public key; `cemaf evidence verify`; bridge from `CitationTracker` and gate results. Recorded verdicts are the emitter's claims; no run produces a pack unless the application builds one |
+| SPEC-29 Run evidence | 🟢 | Build, sign and verify a pack offline with only the public key; `cemaf evidence verify`; bridge from `CitationTracker` and gate results. Recorded verdicts are the emitter's claims; no run produces a pack unless the application builds one. A second verifier in JavaScript (`standalone/run-evidence-verifier-js`), written from the spec, passes the 28 vectors that do not need RFC 3161 |
 | SPEC-30 Run evidence timestamps | 🟢 | RFC 3161 timestamp over a pack's signature, checked under certificates the caller supplies (`anchor` finding); `cemaf evidence timestamp` and `verify --timestamp-certificates`; tested on a response captured from a real authority. Needs the `timestamp` extra; no transparency log |
 | SPEC-31 Standalone verifier | 🟢 | `standalone/run-evidence-verifier/build_package.py` generates a package (Python 3.11+, `cryptography` only) from the verifier modules; CI installs it without CEMAF on 3.11, 3.12 and 3.13 and runs every vector. Not published to any index |
 

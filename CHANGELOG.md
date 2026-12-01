@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `run-evidence-verifier` project (Python 3.11+, `cryptography` only) from the verifier modules, with a
   `run-evidence` command. CI installs it without CEMAF on Python 3.11, 3.12 and 3.13 and runs every conformance
   vector (CEMAF-033).
+- A second run evidence verifier in JavaScript (`standalone/run-evidence-verifier-js`, Node 20+, no
+  dependencies), written from SPEC-29. It passes the 28 conformance vectors that do not need RFC 3161, and a test
+  requires it to report the same findings as the Python verifier on 750 mutated packs. Vectors now carry a
+  `requires` list (CEMAF-035).
 
 ### Changed
 
