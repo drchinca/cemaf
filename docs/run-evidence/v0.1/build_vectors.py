@@ -47,6 +47,7 @@ OTHER_TIMESTAMP = base64.b64decode(RECORDED_TIMESTAMP["other_response_base64"])
 AUTHORITY_CERTIFICATES: str = RECORDED_TIMESTAMP["certificates_pem"]
 ONE_DAY_SECONDS = 86_400
 ONE_HOUR_SECONDS = 3_600
+RFC3161_SUPPORT = "rfc3161"
 
 SOURCES = {
     "doc-a": b"The cap is 40 units per day.",
@@ -96,6 +97,7 @@ class Vector:
         return {
             "name": self.name,
             "description": self.description,
+            "requires": [RFC3161_SUPPORT] if self.timestamp_certificates is not None else [],
             "pack_base64": _b64(self.pack),
             "given": {
                 "public_key_hex": None if self.public_key is None else self.public_key.hex(),

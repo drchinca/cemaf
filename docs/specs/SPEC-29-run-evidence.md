@@ -457,3 +457,6 @@ not supplied is `not_checked`.
 - **Conformance vectors** (`docs/run-evidence/v0.1/vectors.json`): 34 cases with hand-written expected
   findings, checked against the verifier by `tests/unit/run_evidence/test_vectors.py`, which also fails when
   the file is not what `build_vectors.py` writes.
+- **Second implementation** (`standalone/run-evidence-verifier-js/verify.mjs`): a JavaScript verifier written
+  from this spec. `tests/integration/test_second_verifier.py` runs it on the vectors and compares it with the
+  Python verifier on 750 mutated packs; CI runs the vectors on Node 20 and 22.

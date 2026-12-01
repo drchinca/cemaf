@@ -135,6 +135,24 @@ jobs:
         working-directory: build
         run: verifier-env/bin/run-evidence verify --help
 
+  second-verifier:
+    name: Second Verifier, JavaScript (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run the conformance vectors against the JavaScript verifier
+        run: node standalone/run-evidence-verifier-js/check_vectors.mjs docs/run-evidence/v0.1/vectors.json
+
   context-provenance-engineering:
     name: Context & Provenance Engineering Gate
     runs-on: ubuntu-latest

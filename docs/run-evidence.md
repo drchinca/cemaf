@@ -158,7 +158,8 @@ published to a package index yet.
 
 The format is not tied to CEMAF. The [predicate page](run-evidence/v0.1/README.md)
 describes the published conformance vectors: 34 packs with the findings every
-verifier must report.
+verifier must report. A second verifier in JavaScript,
+written from the spec, already passes the ones that do not need timestamps.
 
 ## Example
 

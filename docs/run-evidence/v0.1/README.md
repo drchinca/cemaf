@@ -39,6 +39,19 @@ for each vector:
     require report.findings == expected.findings
 ```
 
+A vector whose `requires` list holds `rfc3161` needs timestamp support
+(SPEC-30); a verifier without it skips those and reports that it did.
+
+Two verifiers pass the vectors today, built separately:
+
+| Verifier | Language | Vectors |
+|---|---|---|
+| `cemaf.run_evidence` (also packaged as `run-evidence-verifier`) | Python 3.11+ | all 34 |
+| [`standalone/run-evidence-verifier-js`](../../../standalone/run-evidence-verifier-js/verify.mjs) | JavaScript, Node 20+, no dependencies | the 28 that do not need RFC 3161 |
+
+The JavaScript one was written from the spec, not from the Python code. A test
+also feeds both several hundred mutated packs and requires identical findings.
+
 The expectations are written by hand in [`build_vectors.py`](build_vectors.py),
 not computed from CEMAF's verifier, so the vectors check it too. The cases
 cover a valid pack with all, some and none of the optional inputs, packs
