@@ -234,6 +234,12 @@ HOW: dict[str, str] = {
         "same registry to debug why a node took the path it did. "
         "Different from persistence: replay rewinds the *event stream*."
     ),
+    "run_evidence": (
+        "RunEvidencePack.add_source()/cite()/record_check()/set_output(), then "
+        "seal(signer=) writes one signed file for the run: source digests, the "
+        "byte span each citation points to, and the verdicts you recorded. "
+        "Callable from any Python loop; the pack holds digests, never content."
+    ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "
         "create_resilient_client() composes all three around an LLMClient; "
@@ -339,6 +345,7 @@ DESCRIPTIONS: dict[str, str] = {
     "persistence": "Run and entity persistence",
     "properties": "Sticky always/sometimes/reachable/unreachable test properties",
     "replay": "Execution replay and debugging",
+    "run_evidence": "One signed file per run, checkable offline with a public key (SPEC-29)",
     "resilience": "Retry, circuit breaker, rate limiter",
     "retrieval": "VectorStore and EmbeddingProvider protocols",
     "datasources": "Read-only enterprise connector protocol + registry (SPEC-02)",

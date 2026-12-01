@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cemaf.run_evidence` (SPEC-29): `RunEvidencePack` records the digests of the sources a run was given, the byte
+  span each citation points to and the verdicts of the checks you ran, then `seal(signer=)` signs them into one
+  file (an in-toto statement in a DSSE envelope, Ed25519). The pack holds digests, never content (CEMAF-024).
+
 ### Changed
 
 - README, `docs/replay.md` and the Postgres audit log docstrings now state what the code does: the citation gate
   checks that a cited source was retrieved (not that it supports the sentence), audit signatures detect an edited
   entry but not a deleted one, replay re-applies recorded context changes without re-issuing model calls, the
-  event stream needs an `EventBus`, and the cost comparison cites the measured benchmark (CEMAF-022).
+  event stream needs an `EventBus`, and the cost comparison no longer claims a saving over a hand-optimized loop (CEMAF-022).
 
 ## [4.3.0] - 2026-12-01
 
