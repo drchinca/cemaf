@@ -241,7 +241,8 @@ HOW: dict[str, str] = {
         "Callable from any Python loop; the pack holds digests, never content. "
         "verify_run_evidence(pack=, public_key=) checks it offline and reports "
         "each finding as verified, failed or not_checked; `cemaf evidence verify` "
-        "does the same on files."
+        "does the same on files. cemaf.run_evidence.from_run fills a pack from a "
+        "CitationTracker and from gate results."
     ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "
