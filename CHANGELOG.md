@@ -13,7 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   checks that a cited source was retrieved (not that it supports the sentence), audit signatures detect an edited
   entry but not a deleted one, replay re-applies recorded context changes without re-issuing model calls, the
   event stream needs an `EventBus`, and the cost comparison cites the measured benchmark (CEMAF-022).
-- PyPI classifier is `Development Status :: 4 - Beta` (was `5 - Production/Stable`) (CEMAF-022).
 
 ## [4.3.0] - 2026-12-01
 
