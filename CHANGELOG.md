@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README, `docs/replay.md` and the Postgres audit log docstrings now state what the code does: the citation gate
+  checks that a cited source was retrieved (not that it supports the sentence), audit signatures detect an edited
+  entry but not a deleted one, replay re-applies recorded context changes without re-issuing model calls, the
+  event stream needs an `EventBus`, and the cost comparison cites the measured benchmark (CEMAF-022).
+
 ## [4.3.0] - 2026-12-01
 
 Model-agnostic fixes found while benchmarking several models through CEMAF, a Gemini thinking budget, and a

@@ -57,7 +57,7 @@ CEMAF is a **protocol-first, multi-agent orchestration framework** for context e
 | SPEC-20 Node resolver chain | 🟢 | Custom node kinds via `RuntimeServices.node_resolvers` |
 | SPEC-21 Checkpoint resume outcomes | 🟢 | Resume keeps failed nodes failed; unique run ids; checkpoints on cancel/halt |
 | SPEC-22 Supplied services are used | 🟢 | A supplied moderation pipeline is on by default |
-| SPEC-23 Postgres audit log | 🟢 | Tested on real Postgres in CI; signed-chain tamper detection |
+| SPEC-23 Postgres audit log | 🟢 | Tested on real Postgres in CI; per-entry signatures detect an edited row, not a deleted one |
 | SPEC-24 Durable event bus | 🟢 | Redis fan-out per subscriber, redelivery, dead-letter stream; tested on real Redis |
 | SPEC-25 Recorded LLM replay | 🟢 | A captured Ollama call replays through the real adapter in CI |
 | SPEC-26 Honest offline embeddings | 🟢 | Non-semantic embedders are named for what they do and warn once |
