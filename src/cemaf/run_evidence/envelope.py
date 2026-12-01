@@ -18,6 +18,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from cemaf.run_evidence.format import MalformedRunEvidence, load_json_strictly, sha256_hex
 
 ED25519_KEY_LENGTH: Final[int] = 32
+_FIELD_PRIME: Final[int] = 2**255 - 19
+_CURVE_D: Final[int] = (-121665 * pow(121666, -1, _FIELD_PRIME)) % _FIELD_PRIME
+_SQRT_MINUS_ONE: Final[int] = pow(2, (_FIELD_PRIME - 1) // 4, _FIELD_PRIME)
+_SIGN_BIT: Final[int] = 1 << 255
+_COFACTOR_DOUBLINGS: Final[int] = 3
+_URL_SAFE_ALPHABET: Final[bytes] = b"-_"
 _DSSE_PREFIX: Final[bytes] = b"DSSEv1"
 
 
@@ -124,12 +130,11 @@ class SealedPack:
             raise MalformedRunEvidence("envelope needs a payloadType string and a signatures array")
         signatures: list[PackSignature] = []
         for raw in raw_signatures:
-            if not isinstance(raw, dict) or not isinstance(raw.get("keyid"), str):
-                raise MalformedRunEvidence("each signature needs a keyid string and a sig")
+            key_id = raw.get("keyid", "") if isinstance(raw, dict) else None
+            if not isinstance(raw, dict) or not isinstance(key_id, str):
+                raise MalformedRunEvidence("each signature is an object with a sig and an optional keyid")
             signatures.append(
-                PackSignature(
-                    key_id=raw["keyid"], signature=_decode_base64(value=raw.get("sig"), where="sig")
-                )
+                PackSignature(key_id=key_id, signature=_decode_base64(value=raw.get("sig"), where="sig"))
             )
         return cls(
             payload_type=payload_type,
@@ -149,23 +154,62 @@ def signature_problem(*, pack: SealedPack, public_key: bytes) -> str | None:
     """Say why the pack's signature does not hold under this public key, or None when it does."""
     if len(public_key) != ED25519_KEY_LENGTH:
         return f"public key is {len(public_key)} bytes, expected {ED25519_KEY_LENGTH}"
+    if is_weak_public_key(public_key=public_key):
+        return "public key is not a usable Ed25519 key (invalid, non-canonical or small-order)"
     if len(pack.signatures) != 1:
         return f"envelope holds {len(pack.signatures)} signatures, expected exactly one"
     signature = pack.signatures[0]
-    if signature.key_id != key_fingerprint(public_key=public_key):
+    if signature.key_id and signature.key_id != key_fingerprint(public_key=public_key):
         return "keyid is not the fingerprint of the supplied public key"
     message = pre_authentication_encoding(payload_type=pack.payload_type, payload=pack.payload)
     try:
         Ed25519PublicKey.from_public_bytes(public_key).verify(signature.signature, message)
-    except InvalidSignature:
+    except (InvalidSignature, ValueError):
         return "signature does not verify"
     return None
+
+
+def is_weak_public_key(*, public_key: bytes) -> bool:
+    """True for bytes that are not a canonical Ed25519 point, or a point whose order divides 8.
+
+    Under a small-order key a signature can be forged for any message, so such a key proves nothing.
+    """
+    encoded = int.from_bytes(public_key, "little")
+    y = encoded & (_SIGN_BIT - 1)
+    if y >= _FIELD_PRIME:
+        return True
+    numerator = (y * y - 1) % _FIELD_PRIME
+    denominator = (_CURVE_D * y * y + 1) % _FIELD_PRIME
+    x_squared = numerator * pow(denominator, -1, _FIELD_PRIME) % _FIELD_PRIME
+    x = pow(x_squared, (_FIELD_PRIME + 3) // 8, _FIELD_PRIME)
+    if (x * x - x_squared) % _FIELD_PRIME:
+        x = x * _SQRT_MINUS_ONE % _FIELD_PRIME
+    if (x * x - x_squared) % _FIELD_PRIME:
+        return True
+    if x == 0 and encoded & _SIGN_BIT:
+        return True
+    point = (x, y)
+    for _ in range(_COFACTOR_DOUBLINGS):
+        point = _double(point=point)
+    return point == (0, 1)
+
+
+def _double(*, point: tuple[int, int]) -> tuple[int, int]:
+    x, y = point
+    product = _CURVE_D * x * x * y * y % _FIELD_PRIME
+    doubled_x = 2 * x * y * pow(1 + product, -1, _FIELD_PRIME) % _FIELD_PRIME
+    doubled_y = (y * y + x * x) * pow(1 - product, -1, _FIELD_PRIME) % _FIELD_PRIME
+    return doubled_x, doubled_y
 
 
 def _decode_base64(*, value: object, where: str) -> bytes:
     if not isinstance(value, str):
         raise MalformedRunEvidence(f"envelope {where} is not a base64 string")
-    try:
-        return base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError) as error:
-        raise MalformedRunEvidence(f"envelope {where} is not standard base64") from error
+    for alphabet, encode in ((None, base64.b64encode), (_URL_SAFE_ALPHABET, base64.urlsafe_b64encode)):
+        try:
+            decoded = base64.b64decode(value, altchars=alphabet, validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        if encode(decoded).decode("ascii") == value:
+            return decoded
+    raise MalformedRunEvidence(f"envelope {where} is not canonical padded base64 (standard or URL-safe)")

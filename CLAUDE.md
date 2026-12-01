@@ -343,7 +343,7 @@ return Result.fail(error="Rate limit exceeded")
 | `persistence` | Run/entity persistence | `entities.py`, `protocols.py` |
 | `cache` | Result caching with TTL | `base.py`, `protocols.py` |
 | `replay` | Execution replay and debugging | `base.py`, `protocols.py` |
-| `run_evidence` (SPEC-29) | One signed file per run: source digests, citation-to-source byte spans, recorded check verdicts, in an in-toto statement inside a DSSE envelope. The pack holds digests, never content | `pack.py`, `format.py`, `envelope.py` |
+| `run_evidence` (SPEC-29) | One signed file per run: source digests, citation-to-source byte spans, recorded check verdicts, in an in-toto statement inside a DSSE envelope. The pack holds digests, never content | `pack.py`, `format.py`, `reading.py`, `envelope.py` |
 | `ingestion` | Data ingestion pipelines | `base.py`, `protocols.py` |
 
 ### Self-Hosting Layer (CEMAF introspects itself)

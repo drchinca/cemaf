@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -161,3 +161,50 @@ def test_sealing_without_an_output_is_refused() -> None:
 def test_sealing_with_a_time_that_has_no_zone_is_refused() -> None:
     with pytest.raises(ValueError, match="time zone"):
         sample_pack().seal(signer=sample_signer(), sealed_at=datetime(2026, 12, 1))  # noqa: DTZ001
+
+
+def test_coverage_refuses_booleans_and_impossible_counts() -> None:
+    pack = sample_pack()
+
+    with pytest.raises(ValueError, match="0 <= cited <= total"):
+        pack.set_coverage(unit="sentence", total=True, cited=True)
+    with pytest.raises(ValueError, match="0 <= cited <= total"):
+        pack.set_coverage(unit="sentence", total=1, cited=2)
+
+
+@pytest.mark.parametrize("run_id", ["\ud800", "x" * 513])
+def test_a_pack_its_own_reader_would_reject_is_refused_at_seal(run_id: str) -> None:
+    pack = RunEvidencePack(run_id=run_id, emitter_name="plain-loop", emitter_version="0.1")
+    pack.set_output(content=OUTPUT)
+
+    with pytest.raises(MalformedRunEvidence):
+        pack.seal(signer=sample_signer(), sealed_at=SEALED_AT)
+
+
+@pytest.mark.parametrize("total", [2**53, 10**5000], ids=["above-2-to-the-53", "five-thousand-digits"])
+def test_a_count_too_large_to_read_back_is_refused_at_seal(total: int) -> None:
+    pack = sample_pack()
+    pack.set_coverage(unit="sentence", total=total, cited=1)
+
+    with pytest.raises(MalformedRunEvidence):
+        pack.seal(signer=sample_signer(), sealed_at=SEALED_AT)
+
+
+def test_sealing_at_a_time_outside_the_supported_range_is_refused() -> None:
+    earliest = datetime(1, 1, 1, tzinfo=timezone(timedelta(hours=5)))
+
+    with pytest.raises(ValueError, match="outside the supported range"):
+        sample_pack().seal(signer=sample_signer(), sealed_at=earliest)
+
+
+def test_a_year_below_one_thousand_is_written_with_four_digits() -> None:
+    sealed = sample_pack().seal(signer=sample_signer(), sealed_at=datetime(987, 6, 5, 4, 3, 2, tzinfo=UTC))
+
+    assert json.loads(sealed.payload)["predicate"]["run"]["sealed_at"] == "0987-06-05T04:03:02Z"
+
+
+def test_an_added_source_can_be_looked_up() -> None:
+    pack = sample_pack()
+
+    assert pack.source(source_id="doc-a").size_bytes == len(SOURCE_A)
+    assert pack.source(source_id="doc-z") is None

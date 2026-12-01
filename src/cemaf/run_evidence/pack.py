@@ -15,12 +15,17 @@ from cemaf.run_evidence.format import (
     CheckVerdict,
     CitationRecord,
     Coverage,
+    MalformedRunEvidence,
     RunEvidence,
     SourceRecord,
     sha256_hex,
 )
+from cemaf.run_evidence.reading import read_statement
 
-_SEALED_AT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+_SEALED_AT_FORMAT = (
+    "{moment.year:04d}-{moment.month:02d}-{moment.day:02d}"
+    "T{moment.hour:02d}:{moment.minute:02d}:{moment.second:02d}Z"
+)
 
 
 class UnknownSource(LookupError):
@@ -76,6 +81,10 @@ class RunEvidencePack:
         self._source_content[source_id] = content
         return record
 
+    def source(self, *, source_id: str) -> SourceRecord | None:
+        """Return the record of an added source, or None."""
+        return self._sources.get(source_id)
+
     def cite(self, *, citation_id: str, source_id: str, quote: bytes | None = None) -> CitationRecord:
         """Bind a citation to an added source and, when a quote is given, to its first byte span."""
         if citation_id in self._citations:
@@ -130,8 +139,8 @@ class RunEvidencePack:
 
     def set_coverage(self, *, unit: str, total: int, cited: int) -> None:
         """Record how many units of the output carry a citation."""
-        if not 0 <= cited <= total:
-            raise ValueError("coverage needs 0 <= cited <= total")
+        if isinstance(total, bool) or isinstance(cited, bool) or not 0 <= cited <= total:
+            raise ValueError("coverage needs integers with 0 <= cited <= total")
         self._coverage = Coverage(unit=unit, total=total, cited=cited)
 
     def set_output(self, *, content: bytes) -> None:
@@ -139,14 +148,18 @@ class RunEvidencePack:
         self._output_digest = sha256_hex(content=content)
 
     def seal(self, *, signer: PackSigner, sealed_at: datetime) -> SealedPack:
-        """Write the statement once and sign those exact bytes."""
+        """Write the statement once, confirm it reads back, and sign those exact bytes."""
         if self._output_digest is None:
             raise IncompleteRunEvidence("set_output() must be called before seal()")
         if sealed_at.tzinfo is None:
             raise ValueError("sealed_at must carry a time zone")
+        try:
+            moment = sealed_at.astimezone(UTC)
+        except OverflowError as error:
+            raise ValueError("sealed_at is outside the supported range") from error
         evidence = RunEvidence(
             run_id=self._run_id,
-            sealed_at=sealed_at.astimezone(UTC).strftime(_SEALED_AT_FORMAT),
+            sealed_at=_SEALED_AT_FORMAT.format(moment=moment),
             emitter_name=self._emitter_name,
             emitter_version=self._emitter_version,
             output_digest=self._output_digest,
@@ -155,7 +168,12 @@ class RunEvidencePack:
             checks=tuple(self._checks.values()),
             coverage=self._coverage,
         )
-        return seal_statement(payload_type=PAYLOAD_TYPE, payload=evidence.to_statement_bytes(), signer=signer)
+        try:
+            payload = evidence.to_statement_bytes()
+        except (UnicodeEncodeError, ValueError) as error:
+            raise MalformedRunEvidence(f"the pack cannot be written: {error}") from error
+        read_statement(payload=payload)
+        return seal_statement(payload_type=PAYLOAD_TYPE, payload=payload, signer=signer)
 
 
 def _require_short(*, text: str, name: str) -> None:
