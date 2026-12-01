@@ -206,7 +206,7 @@ normalisation in between.
 ## 3. Invariants (DbC)
 
 1. `THE verifier SHALL NOT read, require or accept a private key.`
-2. `THE modules cemaf.run_evidence.format, .envelope and .verify SHALL import only the standard library and cryptography`, so the verifier can ship on its own.
+2. `THE modules cemaf.run_evidence.format, .reading, .envelope and .verify SHALL import only the standard library and cryptography`, so the verifier can ship on its own.
 3. `IF any byte of the payload or the signature changes after sealing, THEN the signature finding SHALL be failed.`
 4. `IF a record is removed from, added to or reordered in a sealed pack, THEN the signature finding SHALL be failed` (the signature covers the whole statement).
 5. `IF the keyid in the envelope is not the fingerprint of the supplied public key, or the envelope does not hold exactly one signature, THEN the signature finding SHALL be failed.`
@@ -307,7 +307,7 @@ Feature: Run evidence
 
 ### 4b. Example payloads and mutations (synthetic example)
 
-Shapes are the dataclasses in `src/cemaf/run_evidence/format.py`. A pack is
+Shapes are the dataclasses in `src/cemaf/run_evidence/format.py:58`. A pack is
 created once and never updated, so "stored before" is always "nothing".
 
 **Input** (builder calls):
