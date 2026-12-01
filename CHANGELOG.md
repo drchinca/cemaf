@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-01
+
+Run evidence: one signed file per agent run that anyone can check offline with a public key, with third-party
+timestamps, 34 conformance vectors, a verifier that installs on its own for Python 3.11+, and a second verifier in
+JavaScript. README claims about citation, audit and replay now state what the code does.
+
 ### Added
 
 - `cemaf.run_evidence` (SPEC-29): `RunEvidencePack` records the digests of the sources a run was given, the byte
@@ -761,7 +767,8 @@ For complete documentation, see [README.md](README.md) and [docs/](docs/).
 
 ---
 
-[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.3.0...HEAD
+[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.0...HEAD
+[4.4.0]: https://github.com/drchinca/cemaf/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/drchinca/cemaf/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/drchinca/cemaf/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/drchinca/cemaf/compare/v4.0.0...v4.1.0
