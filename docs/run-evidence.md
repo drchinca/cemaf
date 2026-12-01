@@ -90,7 +90,8 @@ verified unless the signature verified.
 |---|---|
 | Was the pack edited, trimmed or extended after signing? | Detected. |
 | Do these source bytes match what the run used? | Detected when you supply the bytes. |
-| Did the key holder build a different pack and sign it again? | Detected when the pack is timestamped and you require the timestamp to be close to the run; see below. |
+| Did the key holder build a different pack and sign it again later? | Detected when the pack is timestamped and you require the timestamp to be close to the run; see below. |
+| Did the key holder timestamp several packs at once and show you one? | Not detected. Only a public transparency log would show the others. |
 | Did a recorded check really run? | Not detected. A verdict is the emitter's claim. |
 | Does the source support the sentence that cites it? | Out of scope. This is a record, not a judgement. |
 
