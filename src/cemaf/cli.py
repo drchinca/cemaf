@@ -86,28 +86,11 @@ def main() -> None:
 
     evidence_parser = subparsers.add_parser(
         "evidence",
-        help="Check a run evidence pack offline with only a public key (SPEC-29)",
+        help="Check a run evidence pack offline with only a public key, or timestamp one (SPEC-29, SPEC-30)",
     )
-    evidence_sub = evidence_parser.add_subparsers(dest="evidence_command")
-    evidence_verify = evidence_sub.add_parser(
-        "verify",
-        help="Verify a pack file: exit 0 trusted, 1 not trusted, 2 a file could not be read",
-    )
-    evidence_verify.add_argument("pack", help="Run evidence pack file (DSSE envelope JSON)")
-    evidence_verify.add_argument(
-        "--public-key", required=True, help="File with the 32 raw Ed25519 public key bytes or their base64"
-    )
-    evidence_verify.add_argument(
-        "--source",
-        action="append",
-        default=[],
-        metavar="SOURCE_ID=FILE",
-        help="Bytes of one recorded source, to check its digest and quoted spans (repeatable)",
-    )
-    evidence_verify.add_argument(
-        "--output", help="File with the run output, to check against the subject digest"
-    )
-    evidence_verify.add_argument("--json", action="store_true", help="Print the report as JSON")
+    from cemaf.run_evidence.command import add_evidence_commands, run_evidence_command
+
+    add_evidence_commands(parser=evidence_parser)
 
     args = parser.parse_args()
 
@@ -148,40 +131,15 @@ def main() -> None:
         else:
             bp_parser.print_help()
     elif args.command == "evidence":
-        if getattr(args, "evidence_command", None) == "verify":
-            _evidence_verify(
-                pack=args.pack,
-                public_key=args.public_key,
-                sources=args.source,
-                output=args.output,
-                as_json=args.json,
-            )
-        else:
+        exit_code = run_evidence_command(arguments=args)
+        if exit_code is None:
             evidence_parser.print_help()
+        else:
+            import sys
+
+            sys.exit(exit_code)
     else:
         parser.print_help()
-
-
-def _evidence_verify(
-    *, pack: str, public_key: str, sources: list[str], output: str | None, as_json: bool
-) -> None:
-    """Verify a run evidence pack file and exit with the verdict."""
-    import sys
-    from pathlib import Path
-
-    from cemaf.run_evidence.command import ExitCode, verify_pack_file
-
-    exit_code, text = verify_pack_file(
-        pack_path=Path(pack),
-        public_key_path=Path(public_key),
-        source_arguments=sources,
-        output_path=None if output is None else Path(output),
-        as_json=as_json,
-    )
-    stream = sys.stderr if exit_code is ExitCode.UNREADABLE else sys.stdout
-    encoding = stream.encoding or "utf-8"
-    print(text.encode(encoding, errors="backslashreplace").decode(encoding), file=stream)
-    sys.exit(int(exit_code))
 
 
 def _docs_export_okf(*, output: str, repo_root: str | None) -> None:

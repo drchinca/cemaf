@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from cemaf.run_evidence import (
@@ -14,6 +15,7 @@ from cemaf.run_evidence import (
     RunEvidencePack,
     SealedPack,
 )
+from cemaf.run_evidence.timestamp import RecordedTimestampAuthority, add_timestamp
 
 SOURCE_A = b"The cap is 40 units per day."
 SOURCE_B = b"Requests above the cap need written approval."
@@ -66,3 +68,41 @@ def rebuild_with_payload(*, sealed: bytes, payload: bytes) -> bytes:
 
 def statement_json(sealed: bytes) -> dict[str, Any]:
     return json.loads(SealedPack.from_json(data=sealed).payload)
+
+
+RECORDED_TIMESTAMP: dict[str, Any] = json.loads(
+    (Path(__file__).parent / "fixtures" / "recorded_timestamp.json").read_text(encoding="utf-8")
+)
+RESPONSE = base64.b64decode(RECORDED_TIMESTAMP["response_base64"])
+OTHER_RESPONSE = base64.b64decode(RECORDED_TIMESTAMP["other_response_base64"])
+CERTIFICATES = RECORDED_TIMESTAMP["certificates_pem"].encode("ascii")
+SIGNATURE = bytes.fromhex(RECORDED_TIMESTAMP["signature_hex"])
+LIVE_AUTHORITY_URL = RECORDED_TIMESTAMP["authority_url"]
+
+
+def pack_the_authority_timestamped() -> SealedPack:
+    """Rebuild the fixed pack whose signature the recorded timestamp covers."""
+    pack = RunEvidencePack(run_id="run-0001", emitter_name="conformance", emitter_version="0.1")
+    pack.add_source(source_id="doc-a", content=SOURCE_A, locator="kb://doc-a")
+    pack.add_source(source_id="doc-b", content=SOURCE_B, locator="kb://doc-b")
+    pack.cite(citation_id="c1", source_id="doc-a", quote=b"40 units")
+    pack.cite(citation_id="c2", source_id="doc-b", quote=b"written approval")
+    pack.record_check(
+        check_id="g1",
+        kind=CheckKind.GATE,
+        verdict=CheckVerdict.PASS,
+        checker_name="citation_membership",
+        checker_version="1",
+        subject=OUTPUT,
+    )
+    pack.set_coverage(unit="sentence", total=2, cited=2)
+    pack.set_output(content=OUTPUT)
+    sealed = pack.seal(signer=sample_signer(), sealed_at=SEALED_AT)
+    assert sealed.signatures[0].signature == SIGNATURE
+    return sealed
+
+
+def anchored_pack() -> SealedPack:
+    return add_timestamp(
+        pack=pack_the_authority_timestamped(), authority=RecordedTimestampAuthority(response=RESPONSE)
+    )

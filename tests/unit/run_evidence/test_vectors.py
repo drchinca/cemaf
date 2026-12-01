@@ -6,6 +6,7 @@ import base64
 import importlib.util
 import json
 import sys
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,8 @@ def _decode(value: str | None) -> bytes | None:
 def test_a_published_vector_gets_exactly_its_expected_findings(vector: dict[str, Any]) -> None:
     given = vector["given"]
     sources = given["sources_base64"]
+    certificates = given["timestamp_certificates_pem"]
+    delay = given["max_timestamp_delay_seconds"]
 
     report = verify_run_evidence(
         pack=base64.b64decode(vector["pack_base64"], validate=True),
@@ -34,6 +37,8 @@ def test_a_published_vector_gets_exactly_its_expected_findings(vector: dict[str,
         if sources is None
         else {source_id: _decode(text) for source_id, text in sources.items()},
         output=_decode(given["output_base64"]),
+        timestamp_certificates=None if certificates is None else certificates.encode("ascii"),
+        max_timestamp_delay=None if delay is None else timedelta(seconds=delay),
     )
 
     findings = {finding.check.value: finding.status.value for finding in report.findings}
@@ -43,7 +48,7 @@ def test_a_published_vector_gets_exactly_its_expected_findings(vector: dict[str,
 
 def test_the_vectors_cover_every_finding_in_every_status_it_can_take() -> None:
     seen = {(name, status) for vector in _VECTORS for name, status in vector["expected"]["findings"].items()}
-    always_not_checked = {FindingName.RECORDED_CHECKS.value, FindingName.ANCHOR.value}
+    always_not_checked = {FindingName.RECORDED_CHECKS.value}
 
     for name in FindingName:
         if name.value in always_not_checked:
