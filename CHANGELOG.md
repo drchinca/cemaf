@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cemaf evidence timestamp PACK --authority URL [--out FILE]` adds a timestamp from the command line, and
   `cemaf evidence verify` gains `--timestamp-certificates` and `--max-timestamp-delay`. The conformance vectors
   grow to 34 with seven timestamp cases built on a timestamp recorded from a real authority (CEMAF-032).
+- Standalone verifier (SPEC-31): `standalone/run-evidence-verifier/build_package.py` writes an installable
+  `run-evidence-verifier` project (Python 3.11+, `cryptography` only) from the verifier modules, with a
+  `run-evidence` command. CI installs it without CEMAF on Python 3.11, 3.12 and 3.13 and runs every conformance
+  vector (CEMAF-033).
 
 ### Changed
 

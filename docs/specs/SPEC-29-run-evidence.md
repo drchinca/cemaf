@@ -409,7 +409,7 @@ to `not_checked`, `trusted` is `no`, and the exit code is 1.
 - Linking entries in the Postgres audit log (SPEC-23 stays as it is).
 - A hosted verification or retention service: CEMAF is a library.
 - Adapters for other agent frameworks; the builder is callable from any Python loop.
-- Publishing the verifier as a package of its own, installable without `cemaf`.
+- Publishing the standalone verifier ([SPEC-31](SPEC-31-standalone-verifier.md)) to a package index.
 
 ## 6. Dependencies
 
