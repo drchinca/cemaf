@@ -55,7 +55,7 @@ Document decisions that:
 
 ### Proposed
 
-- None currently
+- [2026-12-01: Run evidence as a profile of in-toto and DSSE](#2026-12-01-run-evidence-as-a-profile-of-in-toto-and-dsse)
 
 ### Deprecated
 
@@ -64,6 +64,41 @@ Document decisions that:
 ---
 
 ## Full Decision History
+
+### 2026-12-01: Run evidence as a profile of in-toto and DSSE
+
+**Date:** 2026-12-01
+**DRI:** @drchinca
+**Status:** Proposed
+
+**Context:**
+Audit entries are signed one at a time, so a deleted entry goes unnoticed, and checking them needs the database and the private key. Citations carry no digest of their source. Nothing lets a third party check a run without trusting us. Signed agent logs are also being standardised elsewhere, so a format of our own would be one more incompatible one.
+
+**Decision:**
+Each run can be sealed into one file: an in-toto Statement inside a DSSE (Dead Simple Signing Envelope), signed with Ed25519 and checked offline with only the public key ([SPEC-29](../specs/SPEC-29-run-evidence.md)). The pack holds digests, not content. The verifier reports each check as verified, failed or not checked, and imports nothing from the rest of CEMAF.
+
+**Why:**
+- Existing envelope and statement shapes mean existing tooling can read a pack, and a copy of the idea strengthens the same standard.
+- One signature over the whole statement catches edits, removals and reordering without a database hash chain.
+- "Not checked" as a first-class result keeps a missing input from reading as a pass.
+- A verifier with no CEMAF imports can ship on its own and run where CEMAF's Python floor does not.
+
+**Alternatives Considered:**
+1. Link entries in the Postgres audit log → needs a sequencer for concurrent writers and still needs the database to verify.
+2. Our own JSON container with a detached signature → simpler, but a new format nobody else reads.
+3. COSE and SCITT receipts → closer to the transparency-log work, but heavier to implement; revisit when adding external timestamps.
+
+**Community Feedback:**
+None yet.
+
+**Reversible:** Yes while the format is v0.x; packs name their version in `predicateType`.
+
+**Impact:**
+- The key holder can still build and sign a different pack. Closing that needs an external timestamp, which v0.1 does not have.
+- Recorded check verdicts are the emitter's claims. The verifier does not re-run them.
+- Source content stays with the emitter, so a third party needs the bytes to check a citation span.
+
+---
 
 ### 2026-01-04: Simplify Templates for Alpha
 
