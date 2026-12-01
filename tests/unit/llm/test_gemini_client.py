@@ -11,6 +11,7 @@ from cemaf.core.types import FinishReason, LLMProvider, TokenCount
 from cemaf.llm.gemini import GeminiClient, _messages_to_gemini, _tool_to_gemini
 from cemaf.llm.protocols import (
     LLMClient,
+    LLMConfig,
     Message,
     ToolDefinition,
 )
@@ -316,6 +317,42 @@ class TestComplete:
         gen_config = mock_client.post.call_args.kwargs["json"]["generationConfig"]
         assert gen_config["responseMimeType"] == "application/json"
         assert gen_config["responseSchema"] == schema
+        assert "thinkingConfig" not in gen_config
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("budget", [0, 512, -1])
+    async def test_thinking_budget_reaches_generation_and_count_payloads(self, budget: int) -> None:
+        client = GeminiClient(api_key="test-key", model="gemini-2.5-flash")
+        cfg = client.config.model_copy(update={"max_tokens": 256, "thinking_budget": budget})
+
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            "candidates": [{"content": {"parts": [{"text": "ok"}]}, "finishReason": "STOP"}],
+            "usageMetadata": {"promptTokenCount": 3, "candidatesTokenCount": 1, "totalTokenCount": 4},
+            "totalTokens": 3,
+        }
+
+        with patch("cemaf.llm.gemini.httpx") as mock_httpx:
+            mock_client = AsyncMock()
+            mock_client.post = AsyncMock(return_value=mock_response)
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_httpx.AsyncClient.return_value = mock_client
+
+            result = await client.complete(messages=[Message.user(content="hi")], config_override=cfg)
+            count = await client.count_request(messages=[Message.user(content="hi")], tools=[], config=cfg)
+
+        assert result.success
+        assert count.exact
+        sent, counted = (call.kwargs["json"] for call in mock_client.post.call_args_list)
+        assert sent["generationConfig"]["thinkingConfig"] == {"thinkingBudget": budget}
+        assert sent["generationConfig"]["maxOutputTokens"] == 256
+        assert counted["generateContentRequest"]["generationConfig"] == sent["generationConfig"]
+
+    def test_thinking_budget_below_minus_one_is_refused(self) -> None:
+        with pytest.raises(ValueError):
+            LLMConfig(thinking_budget=-2)
 
     @pytest.mark.asyncio
     async def test_api_error(self) -> None:
@@ -747,6 +784,19 @@ class TestVertexGemini:
         assert "projects/my-gcp-project" in url
         assert "locations/europe-west3" in url
         assert headers["Authorization"] == "Bearer fake-token"
+
+    def test_vertex_global_location_uses_the_unprefixed_host(self) -> None:
+        client = GeminiClient(
+            use_vertex=True,
+            gcp_project="my-gcp-project",
+            location="global",
+            access_token="fake-token",
+        )
+        url, _ = client._get_request_details(action="generateContent", cfg=client.config)
+        assert url.startswith(
+            "https://aiplatform.googleapis.com/v1/projects/my-gcp-project/locations/global/"
+        )
+        assert "global-aiplatform" not in url
 
     def test_vertex_streaming_url_generation(self) -> None:
         client = GeminiClient(

@@ -155,6 +155,17 @@ config = LLMConfig(
 result = await llm.complete(messages=messages, config_override=config)
 ```
 
+`thinking_budget` caps the reasoning tokens a model may spend before it answers.
+They are billed as output. `None` (the default) keeps the provider's own
+setting, `0` turns thinking off where the model allows it, and `-1` lets the
+provider decide. Gemini and Vertex send it as
+`generationConfig.thinkingConfig.thinkingBudget`, in both the generation and
+the `countTokens` request; other backends ignore it.
+
+```python
+cfg = llm.config.model_copy(update={"max_tokens": 512, "thinking_budget": 0})
+```
+
 ## OpenAI
 
 Use `openai` for the native OpenAI Responses API:

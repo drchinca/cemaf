@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Claude client (`cemaf.llm.anthropic`): `temperature` is sent only when the caller sets it, so current Claude
+  models, which refuse a non-default sampling value, accept the default config (CEMAF-020).
+- Claude client: an `LLMConfig.response_schema` now becomes Anthropic structured output (`output_config.format`,
+  JSON schema with enums kept), so a reply is bound to the schema as on Gemini (CEMAF-020).
+
+- Vertex AI client (`cemaf.llm.gemini`): the `global` location now calls `aiplatform.googleapis.com`; it built
+  `global-aiplatform.googleapis.com`, which answers 404, so no model served only from `global` was reachable
+  (CEMAF-020). Model-agnostic: the host depends on the location, never on the model.
+
+### Added
+
+- `GCSArtifactRegistry` (`cemaf.persistence.gcs_artifacts`): immutable artifact snapshots in a Google Cloud Storage
+  bucket, next to `SQLiteArtifactRegistry`. Content-addressed keys (`<prefix>/<tenant>/<artifact>/<version>/<sha256>`),
+  `gs://` locators, the `ArtifactRef` kept as object metadata so `head` never downloads, create-only uploads so the
+  same content twice is idempotent and different content for a pinned revision is refused, and `resolve` verifies size
+  and digest (`ArtifactIntegrityError`). Access follows bucket IAM: the store serves only `reader_id`, the identity
+  behind the injected client's credentials, and has no `set_access`. The bucket client is injected; `connect()` opens
+  one with application-default credentials. New optional extra `gcs` (`google-cloud-storage`), imported on use
+  (CEMAF-020).
+- `SQLiteArtifactRegistry.put` takes a `media_type`, as the GCS store does, so one caller can write to either;
+  the media type is part of the immutable revision (CEMAF-020).
+- `LLMConfig.thinking_budget` caps reasoning tokens per call. The Gemini/Vertex client sends it as
+  `generationConfig.thinkingConfig.thinkingBudget` on generation and on `countTokens`; `None` keeps the provider
+  default and other backends ignore it (CEMAF-013, folded into CEMAF-020). A reply that thinks past its output limit
+  is cut off; capping the thinking keeps room for the answer.
+- `AnthropicLLMClient.count_request`: the exact preflight count of the request `complete` would send, schema
+  included, so `preflight_request` works with Claude (CEMAF-020).
+
 ## [4.2.0] - 2026-11-26
 
 Knowledge ontologies (SPEC-27). An ontology declares the classes, properties

@@ -88,6 +88,7 @@ class SQLiteArtifactRegistry:
         version: str,
         content: bytes,
         security_level: SecurityLevel = SecurityLevel.INTERNAL,
+        media_type: str = "text/plain; charset=utf-8",
     ) -> ArtifactRef:
         if len(content) > self.max_artifact_bytes:
             raise ValueError("Artifact exceeds the local adapter byte limit")
@@ -99,6 +100,7 @@ class SQLiteArtifactRegistry:
             locator=f"sqlite:sha256:{digest.digest}",
             digest=digest,
             logical_bytes=len(content),
+            media_type=media_type,
             security_level=security_level,
         )
         with self._connect() as db:
@@ -109,7 +111,11 @@ class SQLiteArtifactRegistry:
             ).fetchone()
             if row is not None:
                 existing = ArtifactRef.model_validate_json(row[0])
-                if bytes(row[1]) != content or existing.security_level != security_level:
+                if (
+                    bytes(row[1]) != content
+                    or existing.security_level != security_level
+                    or existing.media_type != media_type
+                ):
                     raise ArtifactIntegrityError("An immutable revision cannot be replaced")
                 return existing
             db.execute(
