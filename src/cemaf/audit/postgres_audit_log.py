@@ -4,7 +4,9 @@ PostgreSQL-backed AuditLog with Ed25519 signature storage.
 The log only ever INSERTs and SELECTs, but this module does not revoke UPDATE or
 DELETE — grant the application role INSERT + SELECT only to make the table
 append-only at the database level. With a signing registry, ``verify_chain``
-detects any row edited after it was written. The table is not partitioned.
+detects any row edited after it was written. Entries are signed one by one and
+do not reference each other, so a deleted, reordered or missing row is not
+detected. The table is not partitioned.
 
 Requires ``asyncpg`` (``pip install 'cemaf[postgres]'``).
 """
@@ -31,7 +33,8 @@ class PostgresAuditLog:
 
     If *signing_registry* is provided every appended entry is signed before
     insertion, and the signature columns are populated.  The ``verify_chain``
-    method can be used to audit an entire run's entries offline.
+    method checks the signature of every stored entry of a run; it needs the
+    database and the signing registry.
 
     Args:
         dsn:              asyncpg-compatible DSN, e.g.

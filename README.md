@@ -58,7 +58,7 @@ compact directory catalogs and load selected documents into each turn.
    ↑ every read/write a wire · every patch carries source + reason + run_id
 ```
 
-CEMAF treats every agent decision and every context byte as a **first-class structured event**. One `executor.run(dag)` emits a typed stream — `dag.started`, `task.started`, `context.conflict(steer, hold, risk)`, `task.completed` carrying the council verdict and tally, the auction winner and score, and gate recovery attempts, `citation.added`, `eval.completed(overall_score, results)`, `dag.completed`. **Glass-box by default**, not by configuration.
+CEMAF treats every agent decision and every context byte as a **first-class structured event**. One `executor.run(dag)` emits a typed stream — `dag.started`, `task.started`, `context.conflict(steer, hold, risk)`, `task.completed` carrying the council verdict and tally, the auction winner and score, and gate recovery attempts, `citation.added`, `eval.completed(overall_score, results)`, `dag.completed`. The stream is emitted when you supply an `EventBus` (and a `RunLogger` to keep it); without them the run is silent.
 
 ### Framework contracts and specifications
 
@@ -69,7 +69,7 @@ readiness and wider adoption require measured evidence.
 |---|---|---|
 | "How do I keep agents from blowing the token budget?" | `Context` is immutable, compiled per-turn under a `TokenBudget` with priority selection. Every byte has provenance. | [SPEC-00](docs/specs/SPEC-00-enterprise-context-brain.md) |
 | "How do I keep confidential context out of a low-clearance prompt?" | Every `ContextPatch` carries a `SecurityLevel` (PUBLIC/INTERNAL/CONFIDENTIAL); `PriorityContextCompiler` gates sources above the caller's clearance *before* selection, recording each drop in `metadata["security_excluded"]`. Default INTERNAL → backward-compatible. | [SPEC-11](docs/specs/SPEC-11-context-security-classification.md) |
-| "How do I prove an LLM output is grounded?" | `CitationTracker` + `GateEvalInterceptor` enforce citation-membership: every claim must trace to a retrieved source, or the gate halts downstream. | [SPEC-05](docs/specs/SPEC-05-guardian-mesh.md) · [SPEC-01a](docs/specs/SPEC-01a-interceptor-spine.md) |
+| "How do I stop an output that cites a source it was never given?" | With a `GateEvalInterceptor` wired in, `CitationTracker` + `CitationMembershipEvaluator` halt downstream nodes when a citation points to a source that was not retrieved. This checks that the cited source exists, not that it supports the sentence; `ExactQuoteVerifier` covers verbatim quotes only, and paraphrases stay unverified. | [SPEC-05](docs/specs/SPEC-05-guardian-mesh.md) · [SPEC-01a](docs/specs/SPEC-01a-interceptor-spine.md) |
 | "How do I pick between 3 agents that could all do the job?" | Auction selection: agents bid by `fitness × (1 - load)`; ballot is preserved in `NodeResult.metadata` for audit. | [SPEC-09](docs/specs/SPEC-09-auction-agent-selection.md) |
 | "How do I get N agents to agree?" | Council node-kind: deliberative vote with pluggable `VoteAggregator` (majority / weighted / quorum / unanimous) and a persisted ballot trail. | [SPEC-10](docs/specs/SPEC-10-agent-council.md) |
 | "How do I stop two concurrent agents from clobbering the same context?" | `CollisionCoordinator`: TCAS-style risk over intended `ContextPatch` write paths (overlap + KG dependency + tree proximity, noisy-OR). At resolution level the lower-priority agent steers (defers), the higher holds — deterministic, surfaced as a `CONTEXT_CONFLICT` event. | [SPEC-12](docs/specs/SPEC-12-agent-collision-avoidance.md) |
@@ -150,7 +150,7 @@ Live-verified at HEAD on every CI run — every name above resolves against `src
 CEMAF is a protocol-first framework for **context engineering** in multi-agent AI systems. It owns the hard infrastructure problems — token budgeting, provenance, memory scoping, eval, moderation, resilience, self-hosting — while staying framework-agnostic. Use it standalone or drop modules into LangGraph / AutoGen / CrewAI.
 
 - **Protocol-first**: every integration point is a `@runtime_checkable` Protocol. Bring your own LLM, vector store, memory backend, embedding provider. Structural typing, no inheritance required.
-- **Immutable context with provenance**: `Context.apply(patch)` — every context change is an auditable `ContextPatch`. Replay, debug, and grade any past run deterministically.
+- **Immutable context with provenance**: `Context.apply(patch)` — every context change is an auditable `ContextPatch`. A recorded run's context changes can be re-applied and compared; replay does not re-issue model calls.
 - **Composition root**: `create_executor(services=RuntimeServices(...), config=ExecutorConfig(...))` wires 15+ optional services into one typed bundle. Request-scoped DI shape, no module-level singletons.
 - **Self-hosting meta-layer**: CEMAF uses CEMAF to introspect, audit, spec, and extend itself. One instruction becomes a runnable CEMAF-based app on disk.
 
@@ -175,7 +175,7 @@ NodeEvalBinding(
 )
 ```
 
-The payoff isn't "CEMAF makes 2+2 cheap." It's that a pipeline containing both `2+2` and an LLM-backed SQL generator **pays appropriately for each**. The trivial node doesn't subsidize the expensive node's infra cost. Message-bus frameworks can't easily express that — everything is an LLM turn against a shared rolling state, so the floor cost is the ceiling cost.
+The payoff isn't "CEMAF makes 2+2 cheap." It's that a pipeline containing both `2+2` and an LLM-backed SQL generator **pays appropriately for each**: the trivial node doesn't subsidize the expensive node's infra cost. Any framework can be written to do the same. In our own benchmark the pull DAG used 56.5% fewer tokens than a model-at-every-step loop and exactly matched a hand-optimized loop, with no paid-provider savings measured yet ([adoption evidence](docs/adoption-evidence.md)).
 
 This is a different way to build software. We treat context as a compiled, auditable asset with provenance — not a prompt you glue together. We treat agents as typed units of work with declared contracts — not opaque turns on a chatty loop. The rails that keep it honest (typed node types, opt-in `RuntimeServices`, pattern-bound evals, OBSERVE vs GATE, immutable `Context` + `ContextPatch`) are the framework; the framework isn't a collection of helpers you remember to use.
 
@@ -259,7 +259,7 @@ See **[docs/self-hosting.md](docs/self-hosting.md)** for the full meta catalog, 
 | **Context Growth** | Token limits blow up | Token budgeting + automatic summarization |
 | **Reliability** | Non-deterministic behavior | Patch-based provenance tracking |
 | **Cost** | Wasteful token usage | Smart context compilation |
-| **Reproducibility** | Can't replay/debug runs | Run recording + deterministic replay |
+| **Reproducibility** | Can't replay/debug runs | Run recording + replay of recorded context changes |
 | **Memory Leaks** | State bleeds between scopes | Strict memory boundaries with TTL |
 | **Content Safety** | Harmful outputs slip through | Pre/post-flight moderation gates + PII detection |
 | **Quality Drift** | Output quality degrades silently | Online eval pipeline with rolling monitors and halt gates |
@@ -344,7 +344,7 @@ The agentic AI ecosystem is commonly described as 8 layers — the same way a we
 | Stack layer | Standard-taxonomy examples | CEMAF module | What it actually does here |
 |---|---|---|---|
 | **1. Inference providers** | Groq, AWS Bedrock, Together AI, Fireworks | `llm/` | `LLMClient` Protocol + `llm_registry`; adapters for Groq/Bedrock/Together/HuggingFace/Gemini/Ollama behind one `LLMBackend` enum (see above) |
-| **2. AI dev & evaluation** | LangSmith, Arize Phoenix, Ragas, Deepchecks | `evals/`, `observability/`, `citation/` | `HierarchicalJudge` (deterministic → semantic → LLM-judge), `QualityPolice` rolling-window anomaly detection, OTel GenAI-shape spans, `CitationTracker` + `GateEvalInterceptor` enforcing citation-membership (Ragas' faithfulness check, but it actually blocks the DAG node) |
+| **2. AI dev & evaluation** | LangSmith, Arize Phoenix, Ragas, Deepchecks | `evals/`, `observability/`, `citation/` | `HierarchicalJudge` (deterministic → semantic → LLM-judge), `QualityPolice` rolling-window anomaly detection, OTel GenAI-shape spans, `CitationTracker` + `GateEvalInterceptor` blocking a DAG node whose citations point to sources that were not retrieved (a membership check, not a faithfulness score) |
 | **4. Agent frameworks** | LangChain/LangGraph, DSPy, LlamaIndex, AutoGen | `orchestration/`, `agents/` | `DAGExecutor` + `ContextNodeExecutor` — the planner/search/database/LLM loop from the standard diagram, but every step is a typed `Node` with provenance, not an implicit chain |
 | **5. Vector databases** | Pinecone, Qdrant, Weaviate, pgvector | `retrieval/` | `VectorStore` + `EmbeddingProvider` Protocols — CEMAF ships zero vendor SDKs here on purpose; bring Qdrant/pgvector/Pinecone behind the Protocol |
 | **7. Data ingestion** | Firecrawl, LlamaParse, Docling | `ingestion/` | Adapters (`ChunkAdapter` and friends) that turn raw data into token-budgeted `ContextSource` objects — CEMAF's ingestion is about the *context window*, not document parsing; pair it with Firecrawl/Docling upstream for PDF/HTML/OCR |
@@ -362,7 +362,7 @@ The standard diagram stops at "agent talks to memory, vector DB, and a model." P
 |---|---|---|
 | **Coordination** — who acts, and in what order | `council/`, `collision/`, `interceptors/`, `scheduler/`, `state/` | Deliberative voting ([SPEC-10](docs/specs/SPEC-10-agent-council.md)), TCAS-style write-conflict avoidance ([SPEC-12](docs/specs/SPEC-12-agent-collision-avoidance.md)), the PRE→execute→POST gate spine ([SPEC-01a](docs/specs/SPEC-01a-interceptor-spine.md)), cron/interval job scheduling, typed `StateMachine[StateT, EventT]` |
 | **Trust & governance** — is this output/tool/agent safe to rely on | `moderation/`, `validation/`, `security/`, `trust/` | Pre/post-flight content moderation gates, business-rule validation with repair suggestions, RBAC/ABAC + data masking + audit signing, `UNTRUSTED → SANDBOXED → TRUSTED` promotion for dynamically generated tools |
-| **Provenance & audit** — prove what happened, after the fact | `audit/`, `context/` (patches), `operator/`, `replay/` | Immutable audit trail with z-score anomaly detection, every context mutation as a typed `ContextPatch` with source+reason, `cemaf.session.v1` read-only run snapshots ([SPEC-14](docs/specs/SPEC-14-session-snapshot-contract.md)), deterministic replay of recorded runs |
+| **Provenance & audit** — reconstruct what happened, after the fact | `audit/`, `context/` (patches), `operator/`, `replay/` | Append-only audit trail with optional per-entry Ed25519 signatures (an edited entry is detected; a deleted one is not) and z-score anomaly detection, every context mutation as a typed `ContextPatch` with source+reason, `cemaf.session.v1` read-only run snapshots ([SPEC-14](docs/specs/SPEC-14-session-snapshot-contract.md)), replay of a recorded run's context changes |
 | **Cost & reliability substrate** — the plumbing every call rides on | `resilience/`, `cache/`, `persistence/`, `events/` | Retry/circuit-breaker/rate-limiter, TTL'd response caching, run/entity persistence Protocols, typed `EventBus` pub/sub every other module reports through |
 | **Self-improvement** — the framework gets better from its own runs | `meta/`, `knowledge/`, `improvement/`, `blueprint/`, `iteration/` | Self-hosting meta-agents that spec/scaffold/audit CEMAF itself, entity/relation knowledge graph backed by `MemoryManager`, execution-audit → strategy-memory feedback loop, harvested reusable `Blueprint`s ([SPEC-13](docs/specs/SPEC-13-scoped-blueprint-harvest.md)), failure-feedback re-attempt loop ([SPEC-08](docs/specs/SPEC-08-failure-feedback-loop.md)) |
 | **Capability primitives** — the building blocks agents compose | `tools/`, `skills/`, `sandbox/`, `catalog/`, `generation/`, `streaming/`, `rlm/` | Atomic stateless `Tool`s, stateful composable `Skill`s, confined subprocess execution for generated code, typed model/artifact discovery, generation Protocols (image/audio/video — BYO backend), SSE streaming, divide-and-conquer Recursive Language Model queries for near-infinite context |
@@ -534,7 +534,7 @@ See the [Integration Guide](docs/integration.md) for detailed patterns.
 ### Context Engineering
 - **Context Patches**: Track every context change with full provenance
 - **Token Budgeting**: Stay within limits with smart compilation (greedy, knapsack, optimal algorithms)
-- **Deterministic Replay**: Record and replay runs for debugging
+- **Replay**: Record a run and re-apply its context changes for debugging (model calls are not re-issued)
 - **Glass Box Audit**: Full provenance chain linking every LLM call to its context sources, citations, and costs
 - **Context Type Classification**: RESOURCE/MEMORY/SKILL behavioral semantics with per-type compaction rules
 - **Semantic Blueprints**: Structured content generation with Denis Rothman's blueprint pattern
@@ -553,7 +553,7 @@ See the [Integration Guide](docs/integration.md) for detailed patterns.
 - **Online Eval Pipeline**: Subscribe to execution events and run evaluators on node outputs in real-time
 - **Quality Police**: Rolling window quality monitor with anomaly detection and automatic halt gates
 - **Eval Tools & Agents**: RunEvalTool, CheckQualityTool, RecordScoreTool, QualityGuardAgent -- dogfooding the eval system as CEMAF tools
-- **GroundednessEvaluator**: deterministic n-gram overlap between output and retrieved context sources — catches hallucination without an LLM judge
+- **GroundednessEvaluator**: deterministic n-gram overlap between output and retrieved context sources — a cheap word-overlap signal, not a hallucination detector
 - **ToolUseSuccessEvaluator**: tool-call success rate × result-reference in output — detects silent tool-use failures
 
 ### LLM Integration
@@ -702,7 +702,7 @@ protocols, and search tools.
 
 ### Core Guides
 - [Context Management](docs/context.md) - Patches, provenance, budgeting
-- [Replay & Recording](docs/replay.md) - Deterministic replay
+- [Replay & Recording](docs/replay.md) - Replay of recorded context changes
 - [Tools, Skills, Agents](docs/tools.md) - Execution layer
 - [Integration Guide](docs/integration.md) - Framework integration patterns
 
