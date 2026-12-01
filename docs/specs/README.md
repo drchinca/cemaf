@@ -106,6 +106,12 @@ dependency chain above.
 |---|---|---|---|
 | [SPEC-27](SPEC-27-knowledge-ontologies.md) | Knowledge Ontologies | SPEC-02, SPEC-07 | declared classes, properties and relations for a knowledge base; advisory validation on KG writes; typed queries; `cemaf-self` ontology |
 
+## Evidence (SPEC-29)
+
+| ID | Title | Depends on | Owns |
+|---|---|---|---|
+| [SPEC-29](SPEC-29-run-evidence.md) | Run Evidence | SPEC-23 | one signed file per run, checkable offline with a public key: source digests, citation-to-source binding, recorded checks; `cemaf evidence verify` |
+
 ## Implementation order
 
 Specs depend in number order. PRs flat against `main`, one PR per spec — see
