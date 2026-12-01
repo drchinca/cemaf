@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   behind the injected client's credentials, and has no `set_access`. The bucket client is injected; `connect()` opens
   one with application-default credentials. New optional extra `gcs` (`google-cloud-storage`), imported on use
   (CEMAF-020).
+- `SQLiteArtifactRegistry.put` takes a `media_type`, as the GCS store does, so one caller can write to either;
+  the media type is part of the immutable revision (CEMAF-020).
 - `LLMConfig.thinking_budget` caps reasoning tokens per call. The Gemini/Vertex client sends it as
   `generationConfig.thinkingConfig.thinkingBudget` on generation and on `countTokens`; `None` keeps the provider
   default and other backends ignore it (CEMAF-013, folded into CEMAF-020). A reply that thinks past its output limit

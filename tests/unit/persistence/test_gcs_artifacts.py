@@ -13,6 +13,7 @@ from cemaf.persistence.artifacts import (
     ArtifactAccessDeniedError,
     ArtifactIntegrityError,
     ArtifactResolver,
+    SQLiteArtifactRegistry,
 )
 from cemaf.persistence.gcs_artifacts import REF_METADATA_KEY, GCSArtifactRegistry
 
@@ -243,3 +244,23 @@ async def test_oversized_content_is_refused_before_upload() -> None:
     with pytest.raises(ValueError, match="byte limit"):
         await store.put(artifact_id="cases", version="v1", content=b"abc")
     assert bucket.uploads == 0
+
+
+@pytest.mark.asyncio
+async def test_sqlite_and_gcs_stores_take_the_same_put_arguments(tmp_path) -> None:
+    local = SQLiteArtifactRegistry(path=tmp_path / "artifacts.sqlite", tenant_id=TENANT)
+    remote = _store(MemoryBucket(name=BUCKET))
+    arguments = {
+        "artifact_id": "cases",
+        "version": "v1",
+        "content": b"abc",
+        "media_type": "application/x-ndjson",
+    }
+
+    local_ref = await local.put(**arguments)
+    remote_ref = await remote.put(**arguments)
+
+    assert local_ref.media_type == remote_ref.media_type == "application/x-ndjson"
+    assert local_ref.digest == remote_ref.digest
+    with pytest.raises(ArtifactIntegrityError):
+        await local.put(artifact_id="cases", version="v1", content=b"abc", media_type="text/plain")
