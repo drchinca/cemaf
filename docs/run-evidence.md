@@ -97,6 +97,12 @@ verified unless the signature verified.
 A digest of a short or guessable source can be confirmed by guessing, so do not
 treat a digest as a secret.
 
+## Writing another verifier
+
+The format is not tied to CEMAF. The [predicate page](run-evidence/v0.1/README.md)
+describes the published conformance vectors: 27 packs with the findings every
+verifier must report.
+
 ## Example
 
 [`examples/run_evidence_plain_loop.py`](../examples/run_evidence_plain_loop.py)

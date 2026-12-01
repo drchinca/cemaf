@@ -18,3 +18,31 @@ is correct.
 The full definition, field rules, findings and threat model are in
 [SPEC-29: Run Evidence](../../specs/SPEC-29-run-evidence.md). v0.x may change
 between minor versions; each version keeps its own address.
+
+## Conformance vectors
+
+[`vectors.json`](vectors.json) holds one case per line: a pack, the inputs a
+verifier is given, and the findings it must report. A verifier written in any
+language conforms to v0.1 when, for every vector, `trusted` and all seven
+findings match.
+
+```text
+for each vector:
+    pack    = base64-decode(pack_base64)
+    key     = hex-decode(given.public_key_hex)          # null: supply no key
+    sources = base64-decode each of given.sources_base64  # null: supply none
+    output  = base64-decode(given.output_base64)         # null: supply none
+    report  = verify(pack, key, sources, output)
+    require report.trusted  == expected.trusted
+    require report.findings == expected.findings
+```
+
+The expectations are written by hand in [`build_vectors.py`](build_vectors.py),
+not computed from CEMAF's verifier, so the vectors check it too. The cases
+cover a valid pack with all, some and none of the optional inputs, packs
+changed after signing, wrong, mislabelled and small-order keys, envelopes that
+are not canonical, correctly signed statements that break a field rule, and
+swapped source or output bytes.
+
+Regenerate with `uv run python docs/run-evidence/v0.1/build_vectors.py`; the
+signing key is a fixed test key, so the file is reproducible byte for byte.
