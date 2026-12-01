@@ -63,9 +63,9 @@ CEMAF is a **protocol-first, multi-agent orchestration framework** for context e
 | SPEC-26 Honest offline embeddings | 🟢 | Non-semantic embedders are named for what they do and warn once |
 | SPEC-27 Knowledge ontologies | 🟢 | Model, YAML/JSON loading, advisory `OntologyKnowledgeGraph`, `CEMAF_SELF_ONTOLOGY`; agent use of ontologies is SPEC-28 |
 | SPEC-29 Run evidence | 🟢 | Build, sign and verify a pack offline with only the public key; `cemaf evidence verify`; bridge from `CitationTracker` and gate results. Recorded verdicts are the emitter's claims; no run produces a pack unless the application builds one |
-| SPEC-30 Run evidence timestamps | 🟡 | RFC 3161 timestamp over a pack's signature, checked under certificates the caller supplies (`anchor` finding); tested on a response captured from a real authority. No command-line support yet; needs the `timestamp` extra |
+| SPEC-30 Run evidence timestamps | 🟢 | RFC 3161 timestamp over a pack's signature, checked under certificates the caller supplies (`anchor` finding); `cemaf evidence timestamp` and `verify --timestamp-certificates`; tested on a response captured from a real authority. Needs the `timestamp` extra; no transparency log |
 
-CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs`, `blueprint` and `evidence verify` commands, not engine runs.
+CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs`, `blueprint` and `evidence` (`verify`, `timestamp`) commands, not engine runs.
 
 ### Layer 1: Base Framework (the engine)
 

@@ -26,12 +26,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for a node: a rejection, a pass, or not run (CEMAF-027).
 - `Citation.source_digest`: the SHA-256 of the retrieved content, filled by `Citation.from_search_result`
   (CEMAF-027).
-- Run evidence conformance vectors (`docs/run-evidence/v0.1/vectors.json`): 27 packs with the findings any
+- Run evidence conformance vectors (`docs/run-evidence/v0.1/vectors.json`): 34 packs with the findings any
   verifier must report, so an implementation in another language can show it agrees (CEMAF-029).
 - Run evidence timestamps (SPEC-30): `add_timestamp(pack=, authority=)` stores an RFC 3161 timestamp over the
   pack's signature, and `verify_run_evidence(timestamp_certificates=, max_timestamp_delay=)` reports it in the
   `anchor` finding, so a pack signed later cannot pass for one signed at the time of the run. Only a digest of the
   signature is sent to the authority. Needs the new `timestamp` extra (`rfc3161-client`) (CEMAF-030).
+- `cemaf evidence timestamp PACK --authority URL [--out FILE]` adds a timestamp from the command line, and
+  `cemaf evidence verify` gains `--timestamp-certificates` and `--max-timestamp-delay`. The conformance vectors
+  grow to 34 with seven timestamp cases built on a timestamp recorded from a real authority (CEMAF-032).
 
 ### Changed
 

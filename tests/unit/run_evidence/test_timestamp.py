@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import base64
 import json
 import os
 import threading
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
-from typing import Any
 
 import pytest
 from cryptography import x509
@@ -19,8 +16,6 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 from cemaf.run_evidence import (
-    CheckKind,
-    CheckVerdict,
     Ed25519PackSigner,
     FindingName,
     FindingStatus,
@@ -38,44 +33,19 @@ from cemaf.run_evidence.timestamp import (
     add_timestamp,
     read_timestamp,
 )
-from tests.unit.run_evidence.conftest import OUTPUT, SEALED_AT, SOURCE_A, SOURCE_B, sample_signer
-
-_RECORDED: dict[str, Any] = json.loads(
-    (Path(__file__).parent / "fixtures" / "recorded_timestamp.json").read_text(encoding="utf-8")
+from tests.unit.run_evidence.conftest import (
+    CERTIFICATES,
+    LIVE_AUTHORITY_URL,
+    OTHER_RESPONSE,
+    OUTPUT,
+    RECORDED_TIMESTAMP,
+    RESPONSE,
+    SEALED_AT,
+    SIGNATURE,
+    anchored_pack,
+    pack_the_authority_timestamped,
+    sample_signer,
 )
-RESPONSE = base64.b64decode(_RECORDED["response_base64"])
-OTHER_RESPONSE = base64.b64decode(_RECORDED["other_response_base64"])
-CERTIFICATES = _RECORDED["certificates_pem"].encode("ascii")
-SIGNATURE = bytes.fromhex(_RECORDED["signature_hex"])
-LIVE_AUTHORITY_URL = _RECORDED["authority_url"]
-
-
-def _pack_the_authority_timestamped() -> SealedPack:
-    """Rebuild the fixed pack whose signature the recorded timestamp covers."""
-    pack = RunEvidencePack(run_id="run-0001", emitter_name="conformance", emitter_version="0.1")
-    pack.add_source(source_id="doc-a", content=SOURCE_A, locator="kb://doc-a")
-    pack.add_source(source_id="doc-b", content=SOURCE_B, locator="kb://doc-b")
-    pack.cite(citation_id="c1", source_id="doc-a", quote=b"40 units")
-    pack.cite(citation_id="c2", source_id="doc-b", quote=b"written approval")
-    pack.record_check(
-        check_id="g1",
-        kind=CheckKind.GATE,
-        verdict=CheckVerdict.PASS,
-        checker_name="citation_membership",
-        checker_version="1",
-        subject=OUTPUT,
-    )
-    pack.set_coverage(unit="sentence", total=2, cited=2)
-    pack.set_output(content=OUTPUT)
-    sealed = pack.seal(signer=sample_signer(), sealed_at=SEALED_AT)
-    assert sealed.signatures[0].signature == SIGNATURE
-    return sealed
-
-
-def _anchored() -> SealedPack:
-    return add_timestamp(
-        pack=_pack_the_authority_timestamped(), authority=RecordedTimestampAuthority(response=RESPONSE)
-    )
 
 
 def _anchor(report: VerificationReport) -> tuple[FindingStatus, str]:
@@ -85,18 +55,20 @@ def _anchor(report: VerificationReport) -> tuple[FindingStatus, str]:
 
 def test_a_timestamped_pack_is_anchored_and_names_the_time_and_authority() -> None:
     report = verify_run_evidence(
-        pack=_anchored().to_json(), public_key=sample_signer().public_key, timestamp_certificates=CERTIFICATES
+        pack=anchored_pack().to_json(),
+        public_key=sample_signer().public_key,
+        timestamp_certificates=CERTIFICATES,
     )
 
     status, detail = _anchor(report)
     assert status is FindingStatus.VERIFIED
-    assert _RECORDED["captured_time"] in detail
-    assert _RECORDED["authority_subject"] in detail
+    assert RECORDED_TIMESTAMP["captured_time"] in detail
+    assert RECORDED_TIMESTAMP["authority_subject"] in detail
     assert report.trusted
 
 
 def test_without_certificates_the_timestamp_is_not_checked_and_the_pack_is_still_trusted() -> None:
-    report = verify_run_evidence(pack=_anchored().to_json(), public_key=sample_signer().public_key)
+    report = verify_run_evidence(pack=anchored_pack().to_json(), public_key=sample_signer().public_key)
 
     status, detail = _anchor(report)
     assert status is FindingStatus.NOT_CHECKED
@@ -106,7 +78,7 @@ def test_without_certificates_the_timestamp_is_not_checked_and_the_pack_is_still
 
 def test_a_pack_without_a_timestamp_reports_that_it_carries_none() -> None:
     report = verify_run_evidence(
-        pack=_pack_the_authority_timestamped().to_json(),
+        pack=pack_the_authority_timestamped().to_json(),
         public_key=sample_signer().public_key,
         timestamp_certificates=CERTIFICATES,
     )
@@ -116,7 +88,7 @@ def test_a_pack_without_a_timestamp_reports_that_it_carries_none() -> None:
 
 
 def test_a_timestamp_taken_for_another_signature_fails() -> None:
-    borrowed = replace(_pack_the_authority_timestamped(), timestamps=(OTHER_RESPONSE,))
+    borrowed = replace(pack_the_authority_timestamped(), timestamps=(OTHER_RESPONSE,))
 
     report = verify_run_evidence(
         pack=borrowed.to_json(), public_key=sample_signer().public_key, timestamp_certificates=CERTIFICATES
@@ -129,7 +101,7 @@ def test_a_timestamp_taken_for_another_signature_fails() -> None:
 
 
 def test_one_bad_timestamp_among_good_ones_fails() -> None:
-    both = replace(_anchored(), timestamps=(RESPONSE, OTHER_RESPONSE))
+    both = replace(anchored_pack(), timestamps=(RESPONSE, OTHER_RESPONSE))
 
     report = verify_run_evidence(
         pack=both.to_json(), public_key=sample_signer().public_key, timestamp_certificates=CERTIFICATES
@@ -156,7 +128,7 @@ def test_certificates_of_another_authority_fail() -> None:
     )
 
     report = verify_run_evidence(
-        pack=_anchored().to_json(),
+        pack=anchored_pack().to_json(),
         public_key=sample_signer().public_key,
         timestamp_certificates=other_root.public_bytes(serialization.Encoding.PEM),
     )
@@ -168,14 +140,16 @@ def test_certificates_of_another_authority_fail() -> None:
 @pytest.mark.parametrize("certificates", [b"not pem", b""])
 def test_certificates_that_are_not_pem_fail(certificates: bytes) -> None:
     report = verify_run_evidence(
-        pack=_anchored().to_json(), public_key=sample_signer().public_key, timestamp_certificates=certificates
+        pack=anchored_pack().to_json(),
+        public_key=sample_signer().public_key,
+        timestamp_certificates=certificates,
     )
 
     assert _anchor(report)[0] is FindingStatus.FAILED
 
 
 def test_a_late_timestamp_fails_only_when_a_delay_is_required() -> None:
-    anchored = _anchored().to_json()
+    anchored = anchored_pack().to_json()
     key = sample_signer().public_key
 
     within_a_day = verify_run_evidence(
@@ -216,7 +190,7 @@ def test_a_timestamp_that_predates_sealed_at_fails() -> None:
 
 
 def test_a_timestamp_is_never_verified_when_the_signature_is_not() -> None:
-    anchored = _anchored()
+    anchored = anchored_pack()
     forged = SealedPack(
         payload_type=anchored.payload_type,
         payload=anchored.payload + b" ",
@@ -233,7 +207,7 @@ def test_a_timestamp_is_never_verified_when_the_signature_is_not() -> None:
 
 
 def test_adding_a_timestamp_changes_nothing_that_was_signed() -> None:
-    sealed = _pack_the_authority_timestamped()
+    sealed = pack_the_authority_timestamped()
 
     anchored = add_timestamp(pack=sealed, authority=RecordedTimestampAuthority(response=RESPONSE))
 
@@ -260,7 +234,7 @@ def test_adding_a_timestamp_changes_nothing_that_was_signed() -> None:
     ids=["unavailable", "connection-error", "nothing-recorded", "answer-for-other-bytes", "junk-answer"],
 )
 def test_an_authority_that_fails_adds_nothing(authority: RecordedTimestampAuthority) -> None:
-    sealed = _pack_the_authority_timestamped()
+    sealed = pack_the_authority_timestamped()
 
     with pytest.raises(TimestampUnavailable):
         add_timestamp(pack=sealed, authority=authority)
@@ -271,7 +245,7 @@ def test_an_authority_that_fails_adds_nothing(authority: RecordedTimestampAuthor
 def test_reading_a_timestamp_states_its_time_and_refuses_other_bytes() -> None:
     reading = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=CERTIFICATES)
 
-    assert reading.time.strftime("%Y-%m-%dT%H:%M:%SZ") == _RECORDED["captured_time"]
+    assert reading.time.strftime("%Y-%m-%dT%H:%M:%SZ") == RECORDED_TIMESTAMP["captured_time"]
     with pytest.raises(TimestampRejected, match="does not cover"):
         read_timestamp(response=RESPONSE, message=SIGNATURE + b"x", certificates=CERTIFICATES)
     with pytest.raises(TimestampRejected, match="not a readable RFC 3161 response"):
@@ -283,7 +257,7 @@ def test_reading_a_timestamp_states_its_time_and_refuses_other_bytes() -> None:
     ['"timestamps":{}', '"timestamps":[1]', '"timestamps":[{"rfc3161":"not base64!"}]'],
 )
 def test_a_malformed_timestamps_field_makes_the_envelope_unreadable(envelope_timestamps: str) -> None:
-    sealed = _pack_the_authority_timestamped().to_json().decode("utf-8")
+    sealed = pack_the_authority_timestamped().to_json().decode("utf-8")
     spoiled = sealed[:-1] + "," + envelope_timestamps + "}"
 
     report = verify_run_evidence(pack=spoiled.encode("utf-8"), public_key=sample_signer().public_key)
@@ -292,7 +266,7 @@ def test_a_malformed_timestamps_field_makes_the_envelope_unreadable(envelope_tim
 
 
 def test_a_timestamp_of_an_unknown_kind_is_ignored() -> None:
-    sealed = _pack_the_authority_timestamped().to_json().decode("utf-8")
+    sealed = pack_the_authority_timestamped().to_json().decode("utf-8")
     future = sealed[:-1] + ',"timestamps":[{"some-future-kind":"abc"}]}'
 
     report = verify_run_evidence(
@@ -349,7 +323,7 @@ def test_the_authority_is_named_from_a_supplied_certificate_or_else_from_signed_
     with_leaf = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=CERTIFICATES)
     with_root_only = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=root_only)
 
-    assert with_leaf.authority == _RECORDED["authority_subject"]
+    assert with_leaf.authority == RECORDED_TIMESTAMP["authority_subject"]
     assert with_root_only.authority.startswith("certificate ")
     assert "issued by CN=sigstore-tsa-selfsigned" in with_root_only.authority
     assert with_root_only.time == with_leaf.time
@@ -358,14 +332,16 @@ def test_the_authority_is_named_from_a_supplied_certificate_or_else_from_signed_
 def test_a_certificate_repeated_in_the_supplied_bundle_changes_nothing() -> None:
     reading = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=CERTIFICATES + CERTIFICATES)
 
-    assert reading.authority == _RECORDED["authority_subject"]
+    assert reading.authority == RECORDED_TIMESTAMP["authority_subject"]
 
 
 def test_no_single_byte_change_to_a_timestamp_crashes_the_verifier_or_changes_what_it_states() -> None:
-    sealed = _pack_the_authority_timestamped()
+    sealed = pack_the_authority_timestamped()
     key = sample_signer().public_key
     genuine = _anchor(
-        verify_run_evidence(pack=_anchored().to_json(), public_key=key, timestamp_certificates=CERTIFICATES)
+        verify_run_evidence(
+            pack=anchored_pack().to_json(), public_key=key, timestamp_certificates=CERTIFICATES
+        )
     )[1]
 
     for index in range(len(RESPONSE)):
@@ -379,7 +355,7 @@ def test_no_single_byte_change_to_a_timestamp_crashes_the_verifier_or_changes_wh
 
 
 def test_more_timestamps_than_the_cap_make_the_envelope_unreadable() -> None:
-    crowded = replace(_pack_the_authority_timestamped(), timestamps=(RESPONSE,) * 9)
+    crowded = replace(pack_the_authority_timestamped(), timestamps=(RESPONSE,) * 9)
 
     report = verify_run_evidence(pack=crowded.to_json(), public_key=sample_signer().public_key)
 

@@ -33,6 +33,20 @@ from cemaf.run_evidence import (
 )
 
 VECTORS_FILE = Path(__file__).resolve().parent / "vectors.json"
+RECORDED_TIMESTAMP_FILE = (
+    Path(__file__).resolve().parents[3]
+    / "tests"
+    / "unit"
+    / "run_evidence"
+    / "fixtures"
+    / "recorded_timestamp.json"
+)
+RECORDED_TIMESTAMP = json.loads(RECORDED_TIMESTAMP_FILE.read_text(encoding="utf-8"))
+TIMESTAMP = base64.b64decode(RECORDED_TIMESTAMP["response_base64"])
+OTHER_TIMESTAMP = base64.b64decode(RECORDED_TIMESTAMP["other_response_base64"])
+AUTHORITY_CERTIFICATES: str = RECORDED_TIMESTAMP["certificates_pem"]
+ONE_DAY_SECONDS = 86_400
+ONE_HOUR_SECONDS = 3_600
 
 SOURCES = {
     "doc-a": b"The cap is 40 units per day.",
@@ -71,6 +85,8 @@ class Vector:
     public_key: bytes | None = SIGNER.public_key
     sources: dict[str, bytes] | None = None
     output: bytes | None = None
+    timestamp_certificates: str | None = None
+    max_timestamp_delay_seconds: int | None = None
 
     @property
     def trusted(self) -> bool:
@@ -87,6 +103,8 @@ class Vector:
                 if self.sources is None
                 else {source_id: _b64(content) for source_id, content in self.sources.items()},
                 "output_base64": None if self.output is None else _b64(self.output),
+                "timestamp_certificates_pem": self.timestamp_certificates,
+                "max_timestamp_delay_seconds": self.max_timestamp_delay_seconds,
             },
             "expected": {"trusted": self.trusted, "findings": self.findings},
         }
@@ -113,6 +131,16 @@ def _good_pack() -> SealedPack:
     pack.set_coverage(unit="sentence", total=2, cited=2)
     pack.set_output(content=OUTPUT)
     return pack.seal(signer=SIGNER, sealed_at=SEALED_AT)
+
+
+def _timestamped(*, pack: SealedPack, timestamp: bytes = TIMESTAMP) -> bytes:
+    """A pack carrying a timestamp recorded from a real authority."""
+    return SealedPack(
+        payload_type=pack.payload_type,
+        payload=pack.payload,
+        signatures=pack.signatures,
+        timestamps=(timestamp,),
+    ).to_json()
 
 
 def _signed(*, payload: bytes, signer: Ed25519PackSigner = SIGNER) -> bytes:
@@ -381,6 +409,68 @@ def build_vectors() -> list[Vector]:
             {**ALL_VERIFIED, "output": FAILED},
             sources=SOURCES,
             output=b"The daily cap is 90 units.",
+        ),
+        Vector(
+            "timestamped",
+            "A pack with a timestamp from a real authority, checked with that authority's certificates.",
+            _timestamped(pack=_good_pack()),
+            {**ALL_VERIFIED, "anchor": VERIFIED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            **everything,
+        ),
+        Vector(
+            "timestamped-within-a-day",
+            "The same pack with a limit of one day between sealing and the timestamp.",
+            _timestamped(pack=_good_pack()),
+            {**ALL_VERIFIED, "anchor": VERIFIED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            max_timestamp_delay_seconds=ONE_DAY_SECONDS,
+            **everything,
+        ),
+        Vector(
+            "timestamped-later-than-allowed",
+            "The same pack with a limit of one hour; the timestamp is about twenty hours after sealing.",
+            _timestamped(pack=_good_pack()),
+            {**ALL_VERIFIED, "anchor": FAILED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            max_timestamp_delay_seconds=ONE_HOUR_SECONDS,
+            **everything,
+        ),
+        Vector(
+            "timestamped-no-certificates",
+            "A timestamped pack checked without authority certificates: the timestamp is not_checked.",
+            _timestamped(pack=_good_pack()),
+            ALL_VERIFIED,
+            **everything,
+        ),
+        Vector(
+            "timestamp-of-another-signature",
+            "A pack carrying a real timestamp that was taken for a different signature.",
+            _timestamped(pack=_good_pack(), timestamp=OTHER_TIMESTAMP),
+            {**ALL_VERIFIED, "anchor": FAILED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            **everything,
+        ),
+        Vector(
+            "timestamp-is-not-a-timestamp",
+            "The timestamps field holds bytes that are not an RFC 3161 response.",
+            _timestamped(pack=_good_pack(), timestamp=b"not a timestamp"),
+            {**ALL_VERIFIED, "anchor": FAILED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            **everything,
+        ),
+        Vector(
+            "timestamped-then-edited",
+            "A timestamped pack whose payload was changed: a timestamp never rescues a bad signature.",
+            SealedPack(
+                payload_type=PAYLOAD_TYPE,
+                payload=_changed(lambda s: s[predicate]["checks"][0].__setitem__("verdict", "fail")),
+                signatures=_good_pack().signatures,
+                timestamps=(TIMESTAMP,),
+            ).to_json(),
+            {**ALL_VERIFIED, **BAD_SIGNATURE, "anchor": NOT_CHECKED},
+            timestamp_certificates=AUTHORITY_CERTIFICATES,
+            **everything,
         ),
     ]
 

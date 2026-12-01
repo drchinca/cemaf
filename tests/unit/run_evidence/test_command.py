@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,8 +12,18 @@ import pytest
 
 from cemaf.cli import main
 from cemaf.run_evidence import SealedPack
+from cemaf.run_evidence.command import main as evidence_main
 from cemaf.run_evidence.command import read_sources
-from tests.unit.run_evidence.conftest import OUTPUT, SOURCE_A, SOURCE_B, sample_sealed_bytes, sample_signer
+from tests.unit.run_evidence.conftest import (
+    CERTIFICATES,
+    OUTPUT,
+    RECORDED_TIMESTAMP,
+    SOURCE_A,
+    SOURCE_B,
+    anchored_pack,
+    sample_sealed_bytes,
+    sample_signer,
+)
 
 
 def _run(*, monkeypatch: pytest.MonkeyPatch, arguments: list[str]) -> int:
@@ -170,3 +181,144 @@ def test_a_pack_that_is_not_an_envelope_is_not_trusted_rather_than_unreadable(
 
     assert code == 1
     assert capsys.readouterr().out.splitlines()[0].split()[:2] == ["signature", "failed"]
+
+
+@pytest.fixture
+def anchored_file(tmp_path: Path) -> Path:
+    path = tmp_path / "anchored.evidence.json"
+    path.write_bytes(anchored_pack().to_json())
+    return path
+
+
+@pytest.fixture
+def certificates_file(tmp_path: Path) -> Path:
+    path = tmp_path / "authority.pem"
+    path.write_bytes(CERTIFICATES)
+    return path
+
+
+def test_timestamp_certificates_verify_the_anchor_on_the_command_line(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    anchored_file: Path,
+    key_file: Path,
+    certificates_file: Path,
+) -> None:
+    code = _run(
+        monkeypatch=monkeypatch,
+        arguments=[
+            str(anchored_file),
+            "--public-key",
+            str(key_file),
+            "--timestamp-certificates",
+            str(certificates_file),
+        ],
+    )
+
+    anchor = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("anchor"))
+    assert code == 0
+    assert anchor.split()[1] == "verified"
+    assert RECORDED_TIMESTAMP["captured_time"] in anchor
+
+
+def test_a_timestamp_later_than_the_allowed_delay_exits_one(
+    monkeypatch: pytest.MonkeyPatch, anchored_file: Path, key_file: Path, certificates_file: Path
+) -> None:
+    arguments = [
+        str(anchored_file),
+        "--public-key",
+        str(key_file),
+        "--timestamp-certificates",
+        str(certificates_file),
+    ]
+
+    assert _run(monkeypatch=monkeypatch, arguments=[*arguments, "--max-timestamp-delay", "86400"]) == 0
+    assert _run(monkeypatch=monkeypatch, arguments=[*arguments, "--max-timestamp-delay", "3600"]) == 1
+    assert _run(monkeypatch=monkeypatch, arguments=[*arguments, "--max-timestamp-delay", "-1"]) == 2
+
+
+def _run_timestamp(*, monkeypatch: pytest.MonkeyPatch, arguments: list[str]) -> int:
+    monkeypatch.setattr(sys, "argv", ["cemaf", "evidence", "timestamp", *arguments])
+    with pytest.raises(SystemExit) as exit_info:
+        main()
+    return int(exit_info.value.code)
+
+
+def test_an_unreachable_authority_exits_two_and_leaves_the_pack_file_untouched(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], pack_file: Path
+) -> None:
+    before = pack_file.read_bytes()
+
+    code = _run_timestamp(
+        monkeypatch=monkeypatch, arguments=[str(pack_file), "--authority", "http://127.0.0.1:9/timestamp"]
+    )
+
+    assert code == 2
+    assert "no timestamp was added" in capsys.readouterr().err
+    assert pack_file.read_bytes() == before
+
+
+@pytest.mark.parametrize("authority", ["file:///etc/passwd", "not a url"])
+def test_an_authority_that_is_not_an_http_address_exits_two(
+    monkeypatch: pytest.MonkeyPatch, pack_file: Path, authority: str
+) -> None:
+    assert _run_timestamp(monkeypatch=monkeypatch, arguments=[str(pack_file), "--authority", authority]) == 2
+
+
+def test_a_file_that_is_not_a_pack_cannot_be_timestamped(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    not_a_pack = tmp_path / "notes.json"
+    not_a_pack.write_bytes(b"{}")
+
+    code = _run_timestamp(
+        monkeypatch=monkeypatch, arguments=[str(not_a_pack), "--authority", "http://127.0.0.1:9/timestamp"]
+    )
+
+    assert code == 2
+    assert "is not usable" in capsys.readouterr().err
+
+
+def test_the_standalone_entry_point_verifies_and_returns_the_exit_code(
+    capsys: pytest.CaptureFixture[str], pack_file: Path, key_file: Path
+) -> None:
+    assert evidence_main(["verify", str(pack_file), "--public-key", str(key_file)]) == 0
+    assert capsys.readouterr().out.splitlines()[-1].split() == ["trusted", "yes"]
+    assert evidence_main([]) == 2
+
+
+@pytest.mark.skipif(
+    os.environ.get("CEMAF_LIVE_TIMESTAMP") != "1",
+    reason="set CEMAF_LIVE_TIMESTAMP=1 to call a public authority",
+)
+def test_the_timestamp_command_adds_a_timestamp_from_a_public_authority(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pack_file: Path, key_file: Path, certificates_file: Path
+) -> None:
+    out_file = tmp_path / "anchored.json"
+
+    code = _run_timestamp(
+        monkeypatch=monkeypatch,
+        arguments=[
+            str(pack_file),
+            "--authority",
+            RECORDED_TIMESTAMP["authority_url"],
+            "--out",
+            str(out_file),
+        ],
+    )
+
+    assert code == 0
+    assert len(SealedPack.from_json(data=out_file.read_bytes()).timestamps) == 1
+    assert (
+        _run(
+            monkeypatch=monkeypatch,
+            arguments=[
+                str(out_file),
+                "--public-key",
+                str(key_file),
+                "--timestamp-certificates",
+                str(certificates_file),
+            ],
+        )
+        == 0
+    )

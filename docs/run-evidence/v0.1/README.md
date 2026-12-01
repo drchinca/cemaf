@@ -32,7 +32,9 @@ for each vector:
     key     = hex-decode(given.public_key_hex)          # null: supply no key
     sources = base64-decode each of given.sources_base64  # null: supply none
     output  = base64-decode(given.output_base64)         # null: supply none
-    report  = verify(pack, key, sources, output)
+    certs   = given.timestamp_certificates_pem           # null: supply none
+    delay   = given.max_timestamp_delay_seconds          # null: no limit
+    report  = verify(pack, key, sources, output, certs, delay)
     require report.trusted  == expected.trusted
     require report.findings == expected.findings
 ```
@@ -41,8 +43,10 @@ The expectations are written by hand in [`build_vectors.py`](build_vectors.py),
 not computed from CEMAF's verifier, so the vectors check it too. The cases
 cover a valid pack with all, some and none of the optional inputs, packs
 changed after signing, wrong, mislabelled and small-order keys, envelopes that
-are not canonical, correctly signed statements that break a field rule, and
-swapped source or output bytes.
+are not canonical, correctly signed statements that break a field rule,
+swapped source or output bytes, and timestamps (SPEC-30). The timestamp cases
+carry a response recorded from a real RFC 3161 authority; a verifier needs RFC
+3161 support to pass them.
 
 Regenerate with `uv run python docs/run-evidence/v0.1/build_vectors.py`; the
 signing key is a fixed test key, so the file is reproducible byte for byte.

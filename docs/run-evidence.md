@@ -120,6 +120,18 @@ report = verify_run_evidence(
 )
 ```
 
+From the command line:
+
+```bash
+cemaf evidence timestamp run.evidence.json --authority https://<authority>/timestamp
+cemaf evidence verify run.evidence.json --public-key signer.pub \
+  --timestamp-certificates authority.pem --max-timestamp-delay 600
+```
+
+```text
+anchor            verified     timestamped 2026-12-01T21:38:34Z by CN=sigstore-tsa,O=sigstore.dev; 1 s after sealed_at
+```
+
 Only a SHA-256 of the signature is sent to the authority: no content, ids or
 key. Adding a timestamp does not change the signature. Without certificates the
 `anchor` finding stays `not_checked`; a timestamp is never trusted on the
@@ -128,7 +140,7 @@ certificates it carries itself.
 ## Writing another verifier
 
 The format is not tied to CEMAF. The [predicate page](run-evidence/v0.1/README.md)
-describes the published conformance vectors: 27 packs with the findings every
+describes the published conformance vectors: 34 packs with the findings every
 verifier must report.
 
 ## Example
