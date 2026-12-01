@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-01
+
+Model-agnostic fixes found while benchmarking several models through CEMAF, a Gemini thinking budget, and a
+content-addressed Google Cloud Storage artifact store.
+
 ### Fixed
 
 - Claude client (`cemaf.llm.anthropic`): `temperature` is sent only when the caller sets it, so current Claude
@@ -709,7 +714,8 @@ For complete documentation, see [README.md](README.md) and [docs/](docs/).
 
 ---
 
-[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/drchinca/cemaf/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/drchinca/cemaf/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/drchinca/cemaf/compare/v4.0.0...v4.1.0
 [0.2.0]: https://github.com/drchinca/cemaf/compare/v0.1.0...v0.2.0
