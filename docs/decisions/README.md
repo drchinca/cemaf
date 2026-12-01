@@ -56,6 +56,7 @@ Document decisions that:
 ### Proposed
 
 - [2026-12-01: Run evidence as a profile of in-toto and DSSE](#2026-12-01-run-evidence-as-a-profile-of-in-toto-and-dsse)
+- [2026-12-01: RFC 3161 timestamps through rfc3161-client](#2026-12-01-rfc-3161-timestamps-through-rfc3161-client)
 
 ### Deprecated
 
@@ -64,6 +65,40 @@ Document decisions that:
 ---
 
 ## Full Decision History
+
+### 2026-12-01: RFC 3161 timestamps through rfc3161-client
+
+**Date:** 2026-12-01
+**DRI:** @drchinca
+**Status:** Proposed
+
+**Context:**
+A run evidence pack is signed by its emitter, so the key holder can sign a different pack later and nothing shows which one existed at the time of the run. Closing that needs a statement from a third party about when the signature existed.
+
+**Decision:**
+Packs can carry RFC 3161 timestamps over their signature bytes ([SPEC-30](../specs/SPEC-30-run-evidence-timestamps.md)). Requests and verification go through `rfc3161-client`, behind a new optional `timestamp` extra and a `TimestampAuthority` port. The checker supplies the authority's certificates; certificates inside a response are never trusted on their own.
+
+**Why:**
+- RFC 3161 is offered by many public and private authorities, and Sigstore timestamps signature bytes the same way.
+- Verifying a timestamp means parsing signed ASN.1 and validating a certificate chain. That is not code to write by hand; `rfc3161-client` is maintained for Sigstore's own client.
+- An optional extra keeps the base install unchanged; a pack without timestamps never imports the library.
+
+**Alternatives Considered:**
+1. A transparency log → stronger (public, append-only) but needs an online log and inclusion proofs; a later step.
+2. Hand-written RFC 3161 verification on `cryptography` → no new dependency, but security-critical parsing we would own.
+3. Putting the time inside the signed statement → only the emitter's claim, which is the problem being solved.
+
+**Community Feedback:**
+None yet.
+
+**Reversible:** Yes. Timestamps sit outside the signed statement, so removing support leaves every pack valid.
+
+**Impact:**
+- One more optional dependency with compiled wheels.
+- Some authorities answer with encodings the library refuses; one large commercial authority did in testing.
+- A timestamp shows the latest time a signature existed, not that the pack was made at `sealed_at`.
+
+---
 
 ### 2026-12-01: Run evidence as a profile of in-toto and DSSE
 
