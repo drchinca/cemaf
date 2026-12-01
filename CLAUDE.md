@@ -62,9 +62,9 @@ CEMAF is a **protocol-first, multi-agent orchestration framework** for context e
 | SPEC-25 Recorded LLM replay | 🟢 | A captured Ollama call replays through the real adapter in CI |
 | SPEC-26 Honest offline embeddings | 🟢 | Non-semantic embedders are named for what they do and warn once |
 | SPEC-27 Knowledge ontologies | 🟢 | Model, YAML/JSON loading, advisory `OntologyKnowledgeGraph`, `CEMAF_SELF_ONTOLOGY`; agent use of ontologies is SPEC-28 |
-| SPEC-29 Run evidence | 🟡 | `RunEvidencePack` builds and signs a pack; `verify_run_evidence` checks it offline with only the public key. The `cemaf evidence verify` command and the bridge from `CitationTracker` are not built yet; no external timestamp |
+| SPEC-29 Run evidence | 🟡 | `RunEvidencePack` builds and signs a pack; `verify_run_evidence` and `cemaf evidence verify` check it offline with only the public key. The bridge from `CitationTracker` is not built yet; no external timestamp |
 
-CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs` and `blueprint` commands, not engine runs.
+CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs`, `blueprint` and `evidence verify` commands, not engine runs.
 
 ### Layer 1: Base Framework (the engine)
 
@@ -343,7 +343,7 @@ return Result.fail(error="Rate limit exceeded")
 | `persistence` | Run/entity persistence | `entities.py`, `protocols.py` |
 | `cache` | Result caching with TTL | `base.py`, `protocols.py` |
 | `replay` | Execution replay and debugging | `base.py`, `protocols.py` |
-| `run_evidence` (SPEC-29) | One signed file per run: source digests, citation-to-source byte spans, recorded check verdicts, in an in-toto statement inside a DSSE envelope, plus an offline verifier whose findings are verified, failed or not checked. The pack holds digests, never content | `pack.py`, `verify.py`, `format.py`, `reading.py`, `envelope.py` |
+| `run_evidence` (SPEC-29) | One signed file per run: source digests, citation-to-source byte spans, recorded check verdicts, in an in-toto statement inside a DSSE envelope, plus an offline verifier whose findings are verified, failed or not checked. The pack holds digests, never content | `pack.py`, `verify.py`, `command.py`, `format.py`, `reading.py`, `envelope.py` |
 | `ingestion` | Data ingestion pipelines | `base.py`, `protocols.py` |
 
 ### Self-Hosting Layer (CEMAF introspects itself)

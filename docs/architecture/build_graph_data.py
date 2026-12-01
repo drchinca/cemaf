@@ -240,7 +240,8 @@ HOW: dict[str, str] = {
         "byte span each citation points to, and the verdicts you recorded. "
         "Callable from any Python loop; the pack holds digests, never content. "
         "verify_run_evidence(pack=, public_key=) checks it offline and reports "
-        "each finding as verified, failed or not_checked."
+        "each finding as verified, failed or not_checked; `cemaf evidence verify` "
+        "does the same on files."
     ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "

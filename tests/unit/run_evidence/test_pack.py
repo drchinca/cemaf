@@ -208,3 +208,21 @@ def test_an_added_source_can_be_looked_up() -> None:
 
     assert pack.source(source_id="doc-a").size_bytes == len(SOURCE_A)
     assert pack.source(source_id="doc-z") is None
+
+
+def test_an_id_or_name_longer_than_the_cap_is_refused_when_it_is_added() -> None:
+    pack = sample_pack()
+    long_text = "x" * 513
+
+    with pytest.raises(ValueError, match="source_id is longer"):
+        pack.add_source(source_id=long_text, content=b"x")
+    with pytest.raises(ValueError, match="citation_id is longer"):
+        pack.cite(citation_id=long_text, source_id="doc-a")
+    with pytest.raises(ValueError, match="checker_name is longer"):
+        pack.record_check(
+            check_id="g2",
+            kind=CheckKind.GATE,
+            verdict=CheckVerdict.PASS,
+            checker_name=long_text,
+            checker_version="1",
+        )

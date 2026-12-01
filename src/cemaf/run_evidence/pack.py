@@ -69,7 +69,9 @@ class RunEvidencePack:
         """Record the digest and size of bytes the run was given; the bytes are not written to the pack."""
         if source_id in self._sources:
             raise DuplicateRecord(f"source {source_id!r} was already added")
+        _require_short(text=source_id, name="source_id")
         _require_short(text=locator, name="locator")
+        _require_short(text=media_type, name="media_type")
         record = SourceRecord(
             source_id=source_id,
             digest=sha256_hex(content=content),
@@ -89,6 +91,7 @@ class RunEvidencePack:
         """Bind a citation to an added source and, when a quote is given, to its first byte span."""
         if citation_id in self._citations:
             raise DuplicateRecord(f"citation {citation_id!r} was already recorded")
+        _require_short(text=citation_id, name="citation_id")
         source = self._sources.get(source_id)
         if source is None:
             raise UnknownSource(source_id)
@@ -124,7 +127,13 @@ class RunEvidencePack:
         """Record the verdict a check produced; a verifier reports it as the emitter's claim."""
         if check_id in self._checks:
             raise DuplicateRecord(f"check {check_id!r} was already recorded")
-        _require_short(text=detail, name="detail")
+        for name, text in (
+            ("check_id", check_id),
+            ("checker_name", checker_name),
+            ("checker_version", checker_version),
+            ("detail", detail),
+        ):
+            _require_short(text=text, name=name)
         record = CheckRecord(
             check_id=check_id,
             kind=kind,

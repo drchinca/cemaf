@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `verify_run_evidence` (SPEC-29): checks a pack offline with only the public key. Each finding is `verified`,
   `failed` or `not_checked`; an edited, trimmed or re-ordered pack fails, bytes that differ from a recorded source
   fail, and nothing about the content is reported as verified unless the signature verified (CEMAF-025).
+- `cemaf evidence verify PACK --public-key KEY [--source ID=FILE] [--output FILE] [--json]`: the same check from
+  the command line; exit 0 trusted, 1 not trusted, 2 a file could not be read (CEMAF-027).
 
 ### Changed
 
