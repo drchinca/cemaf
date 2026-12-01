@@ -126,6 +126,9 @@ Budget: 8 invariants.
 | Did this signature exist by the stated time? | Yes, as far as you trust the authority. |
 | Was the pack made at `sealed_at`? | Only that it was signed no later than the timestamp. Use `max_timestamp_delay` to require the two to be close. |
 | Can the key holder make another pack later? | Yes, but it gets a later timestamp. |
+| Can the key holder timestamp several packs at once and show one later? | Yes, and nothing here detects it. Only a public transparency log would. |
+| Is the delay measured from a trusted time? | No. `sealed_at` is written by the emitter; a checker needs its own idea of when the run happened. |
+| Is the authority's certificate checked for revocation? | No. The checker obtains and keeps the certificates it trusts. |
 | Can someone remove the timestamp? | Yes; the anchor finding drops to `not_checked`. A checker that requires an anchor treats that as not anchored. |
 | Can someone add a bad timestamp to a good pack? | Yes; the anchor finding becomes `failed`, because every timestamp present must verify. The signature and content findings are unaffected. |
 | What does the authority learn? | A digest of the signature. No content, ids or key. |

@@ -270,7 +270,8 @@ Budget: 13 invariants.
 |---|---|---|
 | Anyone without the private key editing, trimming or extending a pack | yes | |
 | Anyone handing the checker different bytes for a source than the run used | yes, when the checker supplies bytes for that source | when no bytes are supplied for it |
-| The key holder building a new pack with different content and signing it again | when the checker requires a timestamp close to the time of the run (SPEC-30): the later pack carries a later timestamp | when the pack carries no timestamp, or the checker sets no limit |
+| The key holder building a new pack with different content and signing it again later | when the checker requires a timestamp close to the time of the run (SPEC-30): the later pack carries a later timestamp | when the pack carries no timestamp, or the checker sets no limit |
+| The key holder timestamping several packs at the time of the run and showing one of them later | | not detected: each carries a valid, timely timestamp; only a public transparency log would show the others |
 | The emitter recording a verdict for a check it never ran | | not detected; verdicts are emitter claims |
 | A source that is itself wrong, or a citation that does not support its sentence | | out of scope: this is a record, not a judgement |
 
