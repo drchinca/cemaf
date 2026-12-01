@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (CEMAF-027).
 - Run evidence conformance vectors (`docs/run-evidence/v0.1/vectors.json`): 27 packs with the findings any
   verifier must report, so an implementation in another language can show it agrees (CEMAF-029).
+- Run evidence timestamps (SPEC-30): `add_timestamp(pack=, authority=)` stores an RFC 3161 timestamp over the
+  pack's signature, and `verify_run_evidence(timestamp_certificates=, max_timestamp_delay=)` reports it in the
+  `anchor` finding, so a pack signed later cannot pass for one signed at the time of the run. Only a digest of the
+  signature is sent to the authority. Needs the new `timestamp` extra (`rfc3161-client`) (CEMAF-030).
 
 ### Changed
 

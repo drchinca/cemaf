@@ -193,7 +193,7 @@ standard error and nothing is printed to standard output.
 | `source_bytes` | bytes were supplied for every source, each matches its digest and size, and the bytes at each span hash to `quote_digest` | any supplied bytes do not match, or bytes are supplied under a source id the pack does not record | bytes for some source were not supplied, or the signature did not verify |
 | `output` | the supplied output hashes to the subject digest | it does not | no output was supplied, or the signature did not verify |
 | `recorded_checks` | never | never | always: verdicts, coverage and `sealed_at` are claims by the emitter and are not re-run |
-| `anchor` | never in v0.1 | never in v0.1 | always: v0.1 has no external timestamp |
+| `anchor` | every timestamp the pack carries verifies under certificates the checker supplied ([SPEC-30](SPEC-30-run-evidence-timestamps.md)) | a timestamp does not | the pack carries no timestamp, or no certificates were supplied |
 
 A finding about the pack's content is never `verified` unless the signature
 verified: without it, anyone could have written the payload. For
@@ -249,7 +249,7 @@ normalisation in between.
 ## 3. Invariants (DbC)
 
 1. `THE verifier SHALL NOT read, require or accept a private key.`
-2. `THE modules cemaf.run_evidence.format, .reading, .envelope and .verify SHALL import only the standard library, cryptography and each other`, so they can be lifted into a package of their own. Shipped inside `cemaf`, importing them still loads the `cemaf` package.
+2. `THE modules cemaf.run_evidence.format, .reading, .envelope and .verify SHALL import only the standard library, cryptography and each other`; `.verify` loads `.timestamp` only when a pack carries a timestamp and certificates were supplied, so they can be lifted into a package of their own. Shipped inside `cemaf`, importing them still loads the `cemaf` package.
 3. `IF any byte of the payload or the signature changes after sealing, THEN the signature finding SHALL be failed.`
 4. `IF a record is removed from, added to or reordered in a sealed pack, THEN the signature finding SHALL be failed` (the signature covers the whole statement).
 5. `IF the supplied public key is weak, a keyid is present and is not that key's fingerprint, or the envelope does not hold exactly one signature, THEN the signature finding SHALL be failed.`
@@ -270,7 +270,7 @@ Budget: 13 invariants.
 |---|---|---|
 | Anyone without the private key editing, trimming or extending a pack | yes | |
 | Anyone handing the checker different bytes for a source than the run used | yes, when the checker supplies bytes for that source | when no bytes are supplied for it |
-| The key holder building a new pack with different content and signing it again | | not detected in v0.1; needs an external timestamp or transparency log |
+| The key holder building a new pack with different content and signing it again | when the checker requires a timestamp close to the time of the run (SPEC-30): the later pack carries a later timestamp | when the pack carries no timestamp, or the checker sets no limit |
 | The emitter recording a verdict for a check it never ran | | not detected; verdicts are emitter claims |
 | A source that is itself wrong, or a citation that does not support its sentence | | out of scope: this is a record, not a judgement |
 
@@ -389,7 +389,7 @@ citation_binding  verified      1 citation bound to a recorded source
 source_bytes      not_checked   bytes for 1 of 1 sources were not supplied
 output            not_checked   no output was supplied
 recorded_checks   not_checked   1 check asserted by the emitter; not re-run
-anchor            not_checked   v0.1 has no external timestamp
+anchor            not_checked   the pack carries no timestamp
 trusted           yes
 ```
 
@@ -402,7 +402,7 @@ to `not_checked`, `trusted` is `no`, and the exit code is 1.
 
 ## 5. Out of Scope
 
-- External timestamps and transparency logs (planned next; the `anchor` finding reserves the slot).
+- Transparency logs. External timestamps are specified in [SPEC-30](SPEC-30-run-evidence-timestamps.md).
 - Judging whether a source supports a sentence, or extracting claims from prose.
 - Re-running recorded checks inside the verifier.
 - Salted digests for guessable content, and content attachments.

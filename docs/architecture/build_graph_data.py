@@ -242,7 +242,8 @@ HOW: dict[str, str] = {
         "verify_run_evidence(pack=, public_key=) checks it offline and reports "
         "each finding as verified, failed or not_checked; `cemaf evidence verify` "
         "does the same on files. cemaf.run_evidence.from_run fills a pack from a "
-        "CitationTracker and from gate results."
+        "CitationTracker and from gate results; cemaf.run_evidence.timestamp adds an "
+        "RFC 3161 timestamp so a later re-signed pack shows a later time."
     ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "

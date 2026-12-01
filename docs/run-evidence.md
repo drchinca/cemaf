@@ -71,7 +71,7 @@ citation_binding  verified     1 citation(s) bound to a recorded source
 source_bytes      verified     bytes for 1 source(s) match their digests and quoted spans
 output            verified     supplied output matches the subject digest
 recorded_checks   not_checked  1 check(s) asserted by the emitter; not re-run
-anchor            not_checked  v0.1 has no external timestamp
+anchor            not_checked  the pack carries no timestamp
 trusted           yes
 ```
 
@@ -90,12 +90,40 @@ verified unless the signature verified.
 |---|---|
 | Was the pack edited, trimmed or extended after signing? | Detected. |
 | Do these source bytes match what the run used? | Detected when you supply the bytes. |
-| Did the key holder build a different pack and sign it again? | Not detected. v0.1 has no external timestamp. |
+| Did the key holder build a different pack and sign it again? | Detected when the pack is timestamped and you require the timestamp to be close to the run; see below. |
 | Did a recorded check really run? | Not detected. A verdict is the emitter's claim. |
 | Does the source support the sentence that cites it? | Out of scope. This is a record, not a judgement. |
 
 A digest of a short or guessable source can be confirmed by guessing, so do not
 treat a digest as a secret.
+
+## Timestamps
+
+A signature alone does not say when it was made, so the key holder could sign a
+different pack later. A timestamp from an authority you trust fixes the latest
+moment the signature existed ([SPEC-30](specs/SPEC-30-run-evidence-timestamps.md)).
+It needs the `timestamp` extra: `pip install 'cemaf[timestamp]'`.
+
+```python
+from datetime import timedelta
+
+from cemaf.run_evidence import verify_run_evidence
+from cemaf.run_evidence.timestamp import Rfc3161TimestampAuthority, add_timestamp
+
+anchored = add_timestamp(pack=sealed, authority=Rfc3161TimestampAuthority(url="https://<authority>/timestamp"))
+
+report = verify_run_evidence(
+    pack=anchored.to_json(),
+    public_key=public_key,
+    timestamp_certificates=authority_certificates_pem,   # certificates you already trust
+    max_timestamp_delay=timedelta(minutes=10),            # optional: how soon after sealing
+)
+```
+
+Only a SHA-256 of the signature is sent to the authority: no content, ids or
+key. Adding a timestamp does not change the signature. Without certificates the
+`anchor` finding stays `not_checked`; a timestamp is never trusted on the
+certificates it carries itself.
 
 ## Writing another verifier
 

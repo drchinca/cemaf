@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Any
+from typing import Any, Final
 
 from cemaf.run_evidence.envelope import SealedPack, signature_problem
 from cemaf.run_evidence.format import (
@@ -20,6 +21,9 @@ from cemaf.run_evidence.format import (
     sha256_hex,
 )
 from cemaf.run_evidence.reading import read_statement
+
+_SEALED_AT_FORMAT: Final[str] = "%Y-%m-%dT%H:%M:%SZ"
+_CLOCK_TOLERANCE: Final[timedelta] = timedelta(minutes=5)
 
 
 class FindingName(StrEnum):
@@ -85,8 +89,10 @@ def verify_run_evidence(
     public_key: bytes | None = None,
     sources: Mapping[str, bytes] | None = None,
     output: bytes | None = None,
+    timestamp_certificates: bytes | None = None,
+    max_timestamp_delay: timedelta | None = None,
 ) -> VerificationReport:
-    """Check a pack offline; content findings are only verified under a verified signature."""
+    """Check a pack offline; content and anchor findings are only verified under a verified signature."""
     try:
         sealed = SealedPack.from_json(data=pack)
     except MalformedRunEvidence as error:
@@ -105,7 +111,14 @@ def verify_run_evidence(
             _not_checked(name=name, detail=reason)
             for name in (FindingName.CITATION_BINDING, FindingName.SOURCE_BYTES, FindingName.OUTPUT)
         )
+        anchor = _not_checked(name=FindingName.ANCHOR, detail=reason)
     else:
+        anchor = _check_anchor(
+            sealed=sealed,
+            evidence=evidence,
+            certificates=timestamp_certificates,
+            max_delay=max_timestamp_delay,
+        )
         content = (
             _check_citation_binding(evidence=evidence),
             _check_source_bytes(evidence=evidence, sources=sources),
@@ -122,9 +135,55 @@ def verify_run_evidence(
                 name=FindingName.RECORDED_CHECKS,
                 detail=f"{checks_recorded} check(s) asserted by the emitter; not re-run",
             ),
-            _not_checked(name=FindingName.ANCHOR, detail="v0.1 has no external timestamp"),
+            anchor,
         )
     )
+
+
+def _check_anchor(
+    *,
+    sealed: SealedPack,
+    evidence: RunEvidence,
+    certificates: bytes | None,
+    max_delay: timedelta | None,
+) -> Finding:
+    count = len(sealed.timestamps)
+    if not count:
+        return _not_checked(name=FindingName.ANCHOR, detail="the pack carries no timestamp")
+    if certificates is None:
+        detail = f"{count} timestamp(s) present; no timestamp authority certificates were supplied"
+        return _not_checked(name=FindingName.ANCHOR, detail=detail)
+    try:
+        from cemaf.run_evidence.timestamp import TimestampRejected, read_timestamp  # noqa: PLC0415
+    except ImportError:
+        detail = f"{count} timestamp(s) present; install the timestamp extra (rfc3161-client) to check them"
+        return _not_checked(name=FindingName.ANCHOR, detail=detail)
+
+    sealed_at = datetime.strptime(evidence.sealed_at, _SEALED_AT_FORMAT).replace(tzinfo=UTC)
+    signature = sealed.signatures[0].signature
+    details: list[str] = []
+    for position, response in enumerate(sealed.timestamps, start=1):
+        try:
+            reading = read_timestamp(response=response, message=signature, certificates=certificates)
+        except TimestampRejected as error:
+            return Finding(
+                check=FindingName.ANCHOR, status=FindingStatus.FAILED, detail=f"timestamp {position} {error}"
+            )
+        gap = reading.time - sealed_at
+        if gap < -_CLOCK_TOLERANCE:
+            problem = f"timestamp {position} predates sealed_at by {int(-gap.total_seconds())} s"
+            return Finding(check=FindingName.ANCHOR, status=FindingStatus.FAILED, detail=problem)
+        if max_delay is not None and gap > max_delay:
+            problem = (
+                f"timestamp {position} is {int(gap.total_seconds())} s after sealed_at, "
+                f"more than the {int(max_delay.total_seconds())} s allowed"
+            )
+            return Finding(check=FindingName.ANCHOR, status=FindingStatus.FAILED, detail=problem)
+        moment = reading.time.strftime(_SEALED_AT_FORMAT)
+        details.append(
+            f"timestamped {moment} by {reading.authority}; {int(gap.total_seconds())} s after sealed_at"
+        )
+    return Finding(check=FindingName.ANCHOR, status=FindingStatus.VERIFIED, detail="; ".join(details))
 
 
 def _not_checked(*, name: FindingName, detail: str) -> Finding:
