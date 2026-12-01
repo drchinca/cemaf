@@ -1,7 +1,7 @@
 ---
 title: Run Evidence Timestamps
 spec_id: SPEC-30
-status: Draft
+status: Implemented
 last_reviewed: 2026-12-01
 owner: drchinca
 parent: SPEC-29
@@ -54,6 +54,7 @@ and a reader that does not know the field ignores it.
 
 The timestamped message is the raw signature bytes (the convention Sigstore
 uses), hashed with SHA-256. Entries of a kind a reader does not know are ignored.
+An envelope holds at most eight timestamps.
 
 ### 2.2 Python surface (`cemaf.run_evidence`)
 
@@ -67,7 +68,8 @@ class RecordedTimestampAuthority:                   # fake: returns a recorded r
     def __init__(self, *, response: bytes | None = None, failure: Exception | None = None) -> None: ...
 
 def add_timestamp(*, pack: SealedPack, authority: TimestampAuthority) -> SealedPack: ...
-    # raises TimestampUnavailable when the authority fails or answers for another request
+    # raises TimestampUnavailable when the authority fails, does not grant the request,
+    # or answers for other bytes; this holds for every authority, not only the HTTP one
 
 def verify_run_evidence(..., timestamp_certificates: bytes | None = None,   # PEM bundle the checker trusts
                         max_timestamp_delay: timedelta | None = None) -> VerificationReport: ...
@@ -94,8 +96,15 @@ verifies; the anchor finding says the library is missing.
 | `failed` | certificates were supplied and any timestamp does not meet those conditions |
 | `not_checked` | the pack has no timestamp, no certificates were supplied, the library is not installed, or the signature did not verify |
 
-The detail of a verified finding states the time, the authority's certificate
-subject and the seconds between `sealed_at` and the timestamp.
+The detail of a verified finding states the time, the signer and the seconds
+between `sealed_at` and the timestamp. The signer is named from signed fields
+only: the subject of a certificate the caller supplied when one matches the
+signer, otherwise the signer's serial number and issuer. Certificates carried
+in the response are never used for the name.
+
+A self-signed certificate counts as a trust root only when its own signature
+verifies. The verifier never raises on a malformed timestamp; it reports
+`failed`.
 
 ## 3. Invariants (DbC)
 
@@ -118,6 +127,7 @@ Budget: 8 invariants.
 | Was the pack made at `sealed_at`? | Only that it was signed no later than the timestamp. Use `max_timestamp_delay` to require the two to be close. |
 | Can the key holder make another pack later? | Yes, but it gets a later timestamp. |
 | Can someone remove the timestamp? | Yes; the anchor finding drops to `not_checked`. A checker that requires an anchor treats that as not anchored. |
+| Can someone add a bad timestamp to a good pack? | Yes; the anchor finding becomes `failed`, because every timestamp present must verify. The signature and content findings are unaffected. |
 | What does the authority learn? | A digest of the signature. No content, ids or key. |
 
 ## 4. Acceptance Criteria (BDD)
@@ -199,7 +209,8 @@ anchor            verified     timestamped <time> by <authority subject>; <n> s 
 
 - SPEC-29 (`SealedPack`, the anchor finding).
 - `rfc3161-client` behind the `timestamp` extra, used only by the adapter module.
-- Port: `TimestampAuthority`. Adapters: `Rfc3161TimestampAuthority` (any RFC 3161 service), `RecordedTimestampAuthority` (fake with a failure mode). Planned: none.
+- Port: `TimestampAuthority`. Adapters: `Rfc3161TimestampAuthority` (an RFC 3161 service over HTTP whose answers are strict DER; answers of at most 1 MiB; the timeout applies per network operation), `RecordedTimestampAuthority` (fake with a failure mode). Planned: none.
+- Known limit: some authorities send certificate sets that are not strict DER, which `rfc3161-client` refuses. Their timestamps are reported as unsupported, never as verified.
 
 ## 7. Correctness Properties
 

@@ -5,7 +5,10 @@ from __future__ import annotations
 import base64
 import json
 import os
+import threading
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -113,9 +116,7 @@ def test_a_pack_without_a_timestamp_reports_that_it_carries_none() -> None:
 
 
 def test_a_timestamp_taken_for_another_signature_fails() -> None:
-    borrowed = add_timestamp(
-        pack=_pack_the_authority_timestamped(), authority=RecordedTimestampAuthority(response=OTHER_RESPONSE)
-    )
+    borrowed = replace(_pack_the_authority_timestamped(), timestamps=(OTHER_RESPONSE,))
 
     report = verify_run_evidence(
         pack=borrowed.to_json(), public_key=sample_signer().public_key, timestamp_certificates=CERTIFICATES
@@ -128,7 +129,7 @@ def test_a_timestamp_taken_for_another_signature_fails() -> None:
 
 
 def test_one_bad_timestamp_among_good_ones_fails() -> None:
-    both = add_timestamp(pack=_anchored(), authority=RecordedTimestampAuthority(response=OTHER_RESPONSE))
+    both = replace(_anchored(), timestamps=(RESPONSE, OTHER_RESPONSE))
 
     report = verify_run_evidence(
         pack=both.to_json(), public_key=sample_signer().public_key, timestamp_certificates=CERTIFICATES
@@ -253,7 +254,10 @@ def test_adding_a_timestamp_changes_nothing_that_was_signed() -> None:
         RecordedTimestampAuthority(failure=TimestampUnavailable("authority is down")),
         RecordedTimestampAuthority(failure=ConnectionError("reset by peer")),
         RecordedTimestampAuthority(),
+        RecordedTimestampAuthority(response=OTHER_RESPONSE),
+        RecordedTimestampAuthority(response=b"junk"),
     ],
+    ids=["unavailable", "connection-error", "nothing-recorded", "answer-for-other-bytes", "junk-answer"],
 )
 def test_an_authority_that_fails_adds_nothing(authority: RecordedTimestampAuthority) -> None:
     sealed = _pack_the_authority_timestamped()
@@ -301,11 +305,6 @@ def test_a_timestamp_of_an_unknown_kind_is_ignored() -> None:
     assert report.trusted
 
 
-def test_an_authority_url_must_be_http() -> None:
-    with pytest.raises(ValueError, match="https://"):
-        Rfc3161TimestampAuthority(url="file:///etc/passwd")
-
-
 def test_an_unreachable_authority_is_reported_as_unavailable() -> None:
     authority = Rfc3161TimestampAuthority(url="http://127.0.0.1:9/timestamp", timeout_seconds=2.0)
 
@@ -333,3 +332,106 @@ def test_a_fresh_timestamp_from_a_public_authority_verifies() -> None:
 
     assert _anchor(report)[0] is FindingStatus.VERIFIED
     assert isinstance(anchored.signatures[0], PackSignature)
+
+
+def test_the_authority_is_named_from_a_supplied_certificate_or_else_from_signed_fields() -> None:
+    blocks = [
+        block + "-----END CERTIFICATE-----\n"
+        for block in CERTIFICATES.decode().split("-----END CERTIFICATE-----\n")
+        if block.strip()
+    ]
+    root_only = next(
+        block.encode()
+        for block in blocks
+        if (cert := x509.load_pem_x509_certificate(block.encode())).subject == cert.issuer
+    )
+
+    with_leaf = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=CERTIFICATES)
+    with_root_only = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=root_only)
+
+    assert with_leaf.authority == _RECORDED["authority_subject"]
+    assert with_root_only.authority.startswith("certificate ")
+    assert "issued by CN=sigstore-tsa-selfsigned" in with_root_only.authority
+    assert with_root_only.time == with_leaf.time
+
+
+def test_a_certificate_repeated_in_the_supplied_bundle_changes_nothing() -> None:
+    reading = read_timestamp(response=RESPONSE, message=SIGNATURE, certificates=CERTIFICATES + CERTIFICATES)
+
+    assert reading.authority == _RECORDED["authority_subject"]
+
+
+def test_no_single_byte_change_to_a_timestamp_crashes_the_verifier_or_changes_what_it_states() -> None:
+    sealed = _pack_the_authority_timestamped()
+    key = sample_signer().public_key
+    genuine = _anchor(
+        verify_run_evidence(pack=_anchored().to_json(), public_key=key, timestamp_certificates=CERTIFICATES)
+    )[1]
+
+    for index in range(len(RESPONSE)):
+        changed = bytearray(RESPONSE)
+        changed[index] ^= 0x01
+        spoiled = replace(sealed, timestamps=(bytes(changed),))
+        status, detail = _anchor(
+            verify_run_evidence(pack=spoiled.to_json(), public_key=key, timestamp_certificates=CERTIFICATES)
+        )
+        assert status is FindingStatus.FAILED or detail == genuine, index
+
+
+def test_more_timestamps_than_the_cap_make_the_envelope_unreadable() -> None:
+    crowded = replace(_pack_the_authority_timestamped(), timestamps=(RESPONSE,) * 9)
+
+    report = verify_run_evidence(pack=crowded.to_json(), public_key=sample_signer().public_key)
+
+    assert report.finding(name=FindingName.SIGNATURE).status is FindingStatus.FAILED
+
+
+@pytest.mark.parametrize(
+    "url", ["file:///etc/passwd", "http://[::1", "https://", "ftp://example.org/tsa", ""]
+)
+def test_an_authority_url_that_is_not_a_usable_http_address_is_refused(url: str) -> None:
+    with pytest.raises(ValueError, match="http://"):
+        Rfc3161TimestampAuthority(url=url)
+
+
+class _BadAuthority(BaseHTTPRequestHandler):
+    """A local server that answers a timestamp request badly, in a way chosen by the path."""
+
+    def do_POST(self) -> None:  # noqa: N802 - name fixed by BaseHTTPRequestHandler
+        self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        if self.path == "/short":
+            self.send_response(200)
+            self.send_header("Content-Length", "500")
+            self.end_headers()
+            self.wfile.write(b"abc")
+        elif self.path == "/huge":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"\x00" * (2 * 1_048_576))
+        elif self.path == "/other":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(OTHER_RESPONSE)
+        else:
+            self.send_response(500)
+            self.end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - signature fixed by the base class
+        return
+
+
+@pytest.mark.parametrize("path", ["/short", "/huge", "/other", "/error"])
+def test_a_real_http_authority_that_answers_badly_is_unavailable(path: str) -> None:
+    server = HTTPServer(("127.0.0.1", 0), _BadAuthority)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        authority = Rfc3161TimestampAuthority(
+            url=f"http://127.0.0.1:{server.server_address[1]}{path}", timeout_seconds=5.0
+        )
+        with pytest.raises(TimestampUnavailable):
+            authority.timestamp(message=SIGNATURE)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

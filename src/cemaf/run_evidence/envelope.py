@@ -26,6 +26,7 @@ _COFACTOR_DOUBLINGS: Final[int] = 3
 _URL_SAFE_ALPHABET: Final[bytes] = b"-_"
 _TIMESTAMPS_FIELD: Final[str] = "timestamps"
 _RFC3161_KIND: Final[str] = "rfc3161"
+MAX_TIMESTAMPS: Final[int] = 8
 _DSSE_PREFIX: Final[bytes] = b"DSSEv1"
 
 
@@ -214,8 +215,8 @@ def _read_timestamps(*, value: object) -> tuple[bytes, ...]:
     """Read RFC 3161 timestamps; entries of an unknown kind are ignored."""
     if value is None:
         return ()
-    if not isinstance(value, list):
-        raise MalformedRunEvidence("envelope timestamps is not an array")
+    if not isinstance(value, list) or len(value) > MAX_TIMESTAMPS:
+        raise MalformedRunEvidence(f"envelope timestamps is not an array of at most {MAX_TIMESTAMPS} entries")
     timestamps: list[bytes] = []
     for entry in value:
         if not isinstance(entry, dict):
