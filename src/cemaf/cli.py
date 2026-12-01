@@ -84,6 +84,14 @@ def main() -> None:
     bp_show = bp_sub.add_parser("show", help="Resolve an entry and print its prompt")
     bp_show.add_argument("entry_id", help="Blueprint entry id")
 
+    evidence_parser = subparsers.add_parser(
+        "evidence",
+        help="Check a run evidence pack offline with only a public key, or timestamp one (SPEC-29, SPEC-30)",
+    )
+    from cemaf.run_evidence.command import add_evidence_commands, run_evidence_command
+
+    add_evidence_commands(parser=evidence_parser)
+
     args = parser.parse_args()
 
     if args.command == "inspect":
@@ -122,6 +130,14 @@ def main() -> None:
             _blueprint_show(entry_id=args.entry_id)
         else:
             bp_parser.print_help()
+    elif args.command == "evidence":
+        exit_code = run_evidence_command(arguments=args)
+        if exit_code is None:
+            evidence_parser.print_help()
+        else:
+            import sys
+
+            sys.exit(exit_code)
     else:
         parser.print_help()
 

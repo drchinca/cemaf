@@ -7,6 +7,7 @@ Provides:
 - CitationRegistry: Registry for tracking all citations in a run
 """
 
+import hashlib
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -38,6 +39,7 @@ class Citation:
     node_id: str | None = None
     context_path: str | None = None
     provenance_link_id: str | None = None
+    source_digest: str | None = None  # SHA-256 hex of the retrieved content (UTF-8)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
@@ -65,6 +67,8 @@ class Citation:
             result["context_path"] = self.context_path
         if self.provenance_link_id is not None:
             result["provenance_link_id"] = self.provenance_link_id
+        if self.source_digest is not None:
+            result["source_digest"] = self.source_digest
         return result
 
     @classmethod
@@ -96,6 +100,7 @@ class Citation:
             node_id=data.get("node_id"),
             context_path=data.get("context_path"),
             provenance_link_id=data.get("provenance_link_id"),
+            source_digest=data.get("source_digest"),
         )
 
     @classmethod
@@ -167,6 +172,7 @@ class Citation:
             quote=quote,
             confidence=confidence,
             metadata=combined_metadata,
+            source_digest=hashlib.sha256(doc.content.encode("utf-8")).hexdigest(),
         )
 
 

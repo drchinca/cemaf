@@ -1,6 +1,6 @@
 # Replay & Recording
 
-CEMAF provides comprehensive run recording and deterministic replay capabilities for debugging, testing, and validation.
+CEMAF records runs and replays them for debugging, testing, and validation. Replay re-applies recorded context changes (and, in the tool modes, recorded or re-executed tool calls); it does not re-issue model calls, so it shows that the record is consistent, not that the model would answer the same way again.
 
 ## Architecture Overview
 

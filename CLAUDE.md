@@ -57,13 +57,16 @@ CEMAF is a **protocol-first, multi-agent orchestration framework** for context e
 | SPEC-20 Node resolver chain | 🟢 | Custom node kinds via `RuntimeServices.node_resolvers` |
 | SPEC-21 Checkpoint resume outcomes | 🟢 | Resume keeps failed nodes failed; unique run ids; checkpoints on cancel/halt |
 | SPEC-22 Supplied services are used | 🟢 | A supplied moderation pipeline is on by default |
-| SPEC-23 Postgres audit log | 🟢 | Tested on real Postgres in CI; signed-chain tamper detection |
+| SPEC-23 Postgres audit log | 🟢 | Tested on real Postgres in CI; per-entry signatures detect an edited row, not a deleted one |
 | SPEC-24 Durable event bus | 🟢 | Redis fan-out per subscriber, redelivery, dead-letter stream; tested on real Redis |
 | SPEC-25 Recorded LLM replay | 🟢 | A captured Ollama call replays through the real adapter in CI |
 | SPEC-26 Honest offline embeddings | 🟢 | Non-semantic embedders are named for what they do and warn once |
 | SPEC-27 Knowledge ontologies | 🟢 | Model, YAML/JSON loading, advisory `OntologyKnowledgeGraph`, `CEMAF_SELF_ONTOLOGY`; agent use of ontologies is SPEC-28 |
+| SPEC-29 Run evidence | 🟢 | Build, sign and verify a pack offline with only the public key; `cemaf evidence verify`; bridge from `CitationTracker` and gate results. Recorded verdicts are the emitter's claims; no run produces a pack unless the application builds one. A second verifier in JavaScript (`standalone/run-evidence-verifier-js`), written from the spec, passes the 28 vectors that do not need RFC 3161 |
+| SPEC-30 Run evidence timestamps | 🟢 | RFC 3161 timestamp over a pack's signature, checked under certificates the caller supplies (`anchor` finding); `cemaf evidence timestamp` and `verify --timestamp-certificates`; tested on a response captured from a real authority. Needs the `timestamp` extra; no transparency log |
+| SPEC-31 Standalone verifier | 🟢 | `standalone/run-evidence-verifier/build_package.py` generates a package (Python 3.11+, `cryptography` only) from the verifier modules; CI installs it without CEMAF on 3.11, 3.12 and 3.13 and runs every vector. Not published to any index |
 
-CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs` and `blueprint` commands, not engine runs.
+CEMAF ships no HTTP API, container image or authentication layer **by design**: it is a library that applications compose (`cemaf-service`, `iccha_autonomy`, `kyi`, `meridiansight`), and each application owns its own server and auth. Do not add one here. The CLI exposes `inspect`, `docs`, `blueprint` and `evidence` (`verify`, `timestamp`) commands, not engine runs.
 
 ### Layer 1: Base Framework (the engine)
 
@@ -342,6 +345,7 @@ return Result.fail(error="Rate limit exceeded")
 | `persistence` | Run/entity persistence | `entities.py`, `protocols.py` |
 | `cache` | Result caching with TTL | `base.py`, `protocols.py` |
 | `replay` | Execution replay and debugging | `base.py`, `protocols.py` |
+| `run_evidence` (SPEC-29) | One signed file per run: source digests, citation-to-source byte spans, recorded check verdicts, in an in-toto statement inside a DSSE envelope, plus an offline verifier whose findings are verified, failed or not checked. The pack holds digests, never content | `pack.py`, `verify.py`, `timestamp.py`, `from_run.py`, `command.py`, `format.py`, `reading.py`, `envelope.py` |
 | `ingestion` | Data ingestion pipelines | `base.py`, `protocols.py` |
 
 ### Self-Hosting Layer (CEMAF introspects itself)

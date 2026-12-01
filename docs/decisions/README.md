@@ -48,6 +48,8 @@ Document decisions that:
 
 ### Adopted
 
+- [2026-12-01: Run evidence as a profile of in-toto and DSSE](#2026-12-01-run-evidence-as-a-profile-of-in-toto-and-dsse)
+- [2026-12-01: RFC 3161 timestamps through rfc3161-client](#2026-12-01-rfc-3161-timestamps-through-rfc3161-client)
 - [2026-01-04: Simplify Templates for Alpha](#2026-01-04-simplify-templates-for-alpha)
 - [2026-01-04: Adopt Open Startup Philosophy](#2026-01-04-adopt-open-startup-philosophy)
 - [2026-01-01: Python 3.14+ Requirement](#2026-01-01-python-314-requirement)
@@ -64,6 +66,87 @@ Document decisions that:
 ---
 
 ## Full Decision History
+
+### 2026-12-01: RFC 3161 timestamps through rfc3161-client
+
+**Date:** 2026-12-01
+**DRI:** @drchinca
+**Status:** Adopted
+**Review:** independent architecture review on 2026-12-01; its changes are folded in below
+
+**Context:**
+A run evidence pack is signed by its emitter, so the key holder can sign a different pack later and nothing shows which one existed at the time of the run. Closing that needs a statement from a third party about when the signature existed.
+
+**Decision:**
+Packs can carry RFC 3161 timestamps over their signature bytes ([SPEC-30](../specs/SPEC-30-run-evidence-timestamps.md)). Requests and verification go through `rfc3161-client`, behind a new optional `timestamp` extra and a `TimestampAuthority` port. The checker supplies the authority's certificates; certificates inside a response are never trusted on their own.
+
+**Why:**
+- RFC 3161 is offered by many public and private authorities, and Sigstore timestamps signature bytes the same way.
+- Verifying a timestamp means parsing signed ASN.1 and validating a certificate chain. That is not code to write by hand; `rfc3161-client` is maintained for Sigstore's own client.
+- An optional extra keeps the base install unchanged; a pack without timestamps never imports the library.
+
+**Alternatives Considered:**
+1. A transparency log (Sigstore Rekor) → stronger (public, append-only) but needs an online log and inclusion proofs; a later step.
+2. Hand-written RFC 3161 verification on `cryptography` → no new dependency, but security-critical parsing we would own.
+3. Putting the time inside the signed statement → only the emitter's claim, which is the problem being solved.
+4. OpenTimestamps → no authority to trust, but confirmation takes hours and checking needs Bitcoin block headers.
+
+**Community Feedback:**
+None yet.
+
+**Reversible:** Yes. Timestamps sit outside the signed statement, so removing support leaves every pack valid.
+
+**Impact:**
+- One more optional dependency with compiled wheels.
+- Some authorities answer with encodings the library refuses; one large commercial authority did in testing.
+- A timestamp shows the latest time a signature existed, not that the pack was made at `sealed_at`.
+- A timestamp sits outside the signed bytes, so anyone can strip it; the anchor is then not checked, and the checker must require it.
+- The key holder can timestamp several packs at run time and show one later. Only a transparency log exposes that.
+- The authority's certificate is not checked for revocation, and the checker must obtain and keep its certificates.
+- The delay limit is measured from `sealed_at`, which the emitter writes; the checker needs its own idea of when the run happened.
+
+---
+
+### 2026-12-01: Run evidence as a profile of in-toto and DSSE
+
+**Date:** 2026-12-01
+**DRI:** @drchinca
+**Status:** Adopted
+**Review:** independent architecture review on 2026-12-01; its changes are folded in below
+
+**Context:**
+Audit entries are signed one at a time, so a deleted entry goes unnoticed, and checking them needs the database and the private key. Citations carry no digest of their source. Nothing lets a third party check a run without trusting us. Signed agent logs are also being standardised elsewhere, so a format of our own would be one more incompatible one.
+
+**Decision:**
+Each run can be sealed into one file: an in-toto Statement inside a DSSE (Dead Simple Signing Envelope), signed with Ed25519 and checked offline with only the public key ([SPEC-29](../specs/SPEC-29-run-evidence.md)). The pack holds digests, not content. The verifier reports each check as verified, failed or not checked, and imports nothing from the rest of CEMAF.
+
+**Why:**
+- Existing envelope and statement shapes mean existing tooling can read a pack's envelope, and a copy of the idea strengthens the same standard.
+- One signature over the whole statement catches edits, removals and reordering without a database hash chain.
+- "Not checked" as a first-class result keeps a missing input from reading as a pass.
+- A verifier with no CEMAF imports can ship on its own and run where CEMAF's Python floor does not.
+
+**Alternatives Considered:**
+1. Link entries in the Postgres audit log → needs a sequencer for concurrent writers and still needs the database to verify.
+2. Our own JSON container with a detached signature → simpler, but a new format nobody else reads.
+3. COSE and SCITT receipts → closer to the transparency-log work, but heavier to implement; revisit if a transparency log is added.
+4. Plain JWS → equally simple, but no statement shape and outside the in-toto tooling.
+5. W3C Verifiable Credentials → needs JSON-LD canonicalisation and an identifier scheme, which a verifier that never re-serialises avoids.
+6. C2PA manifests → built for media assets, with X.509 trust lists.
+
+**Community Feedback:**
+None yet.
+
+**Reversible:** Yes while the format is v0.x; packs name their version in `predicateType`.
+
+**Impact:**
+- The key holder can still build and sign a different pack. A timestamp (SPEC-30) narrows this only when the checker requires one.
+- Existing tools can check the envelope and the statement shape; the predicate is ours, and only our verifier understands it.
+- The checker gets the public key out of band. There is no key rotation, revocation or signer identity, and only Ed25519 is accepted.
+- Recorded check verdicts are the emitter's claims. The verifier does not re-run them.
+- Source content stays with the emitter, so a third party needs the bytes to check a citation span.
+
+---
 
 ### 2026-01-04: Simplify Templates for Alpha
 

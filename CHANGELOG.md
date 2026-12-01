@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-01
+
+Run evidence: one signed file per agent run that anyone can check offline with a public key, with third-party
+timestamps, 34 conformance vectors, a verifier that installs on its own for Python 3.11+, and a second verifier in
+JavaScript. README claims about citation, audit and replay now state what the code does.
+
+### Added
+
+- `cemaf.run_evidence` (SPEC-29): `RunEvidencePack` records the digests of the sources a run was given, the byte
+  span each citation points to and the verdicts of the checks you ran, then `seal(signer=)` signs them into one
+  file (an in-toto statement in a DSSE envelope, Ed25519). The pack holds digests, never content (CEMAF-024).
+- Run evidence packs are read strictly (SPEC-29): `read_statement` refuses duplicate keys, floats, lone
+  surrogates, unknown or missing predicate fields, repeated ids, out-of-range spans and timestamps that are not a
+  real UTC second. The envelope refuses base64 with stray bits and public keys that are invalid or small-order,
+  under which any signature could be forged. `seal()` reads its own statement back before signing (CEMAF-026).
+- `verify_run_evidence` (SPEC-29): checks a pack offline with only the public key. Each finding is `verified`,
+  `failed` or `not_checked`; an edited, trimmed or re-ordered pack fails, bytes that differ from a recorded source
+  fail, and nothing about the content is reported as verified unless the signature verified (CEMAF-025).
+- `cemaf evidence verify PACK --public-key KEY [--source ID=FILE] [--output FILE] [--json]`: the same check from
+  the command line; exit 0 trusted, 1 not trusted, 2 a file could not be read (CEMAF-027).
+- `cemaf.run_evidence.from_run`: `add_tracked_citations` binds the citations a `CitationTracker` holds to the bytes
+  that were retrieved (`retrieved_content`), and `record_gate_results` records the outcome of the gates you name
+  for a node: a rejection, a pass, or not run (CEMAF-027).
+- `Citation.source_digest`: the SHA-256 of the retrieved content, filled by `Citation.from_search_result`
+  (CEMAF-027).
+- Run evidence conformance vectors (`docs/run-evidence/v0.1/vectors.json`): 34 packs with the findings any
+  verifier must report, so an implementation in another language can show it agrees (CEMAF-029).
+- Run evidence timestamps (SPEC-30): `add_timestamp(pack=, authority=)` stores an RFC 3161 timestamp over the
+  pack's signature, and `verify_run_evidence(timestamp_certificates=, max_timestamp_delay=)` reports it in the
+  `anchor` finding, so a pack signed later cannot pass for one signed at the time of the run. Only a digest of the
+  signature is sent to the authority. Needs the new `timestamp` extra (`rfc3161-client`) (CEMAF-030).
+- `cemaf evidence timestamp PACK --authority URL [--out FILE]` adds a timestamp from the command line, and
+  `cemaf evidence verify` gains `--timestamp-certificates` and `--max-timestamp-delay`. The conformance vectors
+  grow to 34 with seven timestamp cases built on a timestamp recorded from a real authority (CEMAF-032).
+- Standalone verifier (SPEC-31): `standalone/run-evidence-verifier/build_package.py` writes an installable
+  `run-evidence-verifier` project (Python 3.11+, `cryptography` only) from the verifier modules, with a
+  `run-evidence` command. CI installs it without CEMAF on Python 3.11, 3.12 and 3.13 and runs every conformance
+  vector (CEMAF-033).
+- A second run evidence verifier in JavaScript (`standalone/run-evidence-verifier-js`, Node 20+, no
+  dependencies), written from SPEC-29. It passes the 28 conformance vectors that do not need RFC 3161, and a test
+  requires it to report the same findings as the Python verifier on 750 mutated packs. Vectors now carry a
+  `requires` list (CEMAF-035).
+- Run evidence is defined in `docs/run-evidence/definition.md` (six testable properties and what the record does
+  not show), and its predicate is written up in the layout in-toto uses, in
+  `docs/run-evidence/v0.1/predicate.md` (CEMAF-036).
+
+### Changed
+
+- README, `docs/replay.md` and the Postgres audit log docstrings now state what the code does: the citation gate
+  checks that a cited source was retrieved (not that it supports the sentence), audit signatures detect an edited
+  entry but not a deleted one, replay re-applies recorded context changes without re-issuing model calls, the
+  event stream needs an `EventBus`, and the cost comparison no longer claims a saving over a hand-optimized loop (CEMAF-022).
+
 ## [4.3.0] - 2026-12-01
 
 Model-agnostic fixes found while benchmarking several models through CEMAF, a Gemini thinking budget, and a
@@ -714,7 +767,8 @@ For complete documentation, see [README.md](README.md) and [docs/](docs/).
 
 ---
 
-[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.3.0...HEAD
+[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.0...HEAD
+[4.4.0]: https://github.com/drchinca/cemaf/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/drchinca/cemaf/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/drchinca/cemaf/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/drchinca/cemaf/compare/v4.0.0...v4.1.0

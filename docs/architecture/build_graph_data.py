@@ -234,6 +234,17 @@ HOW: dict[str, str] = {
         "same registry to debug why a node took the path it did. "
         "Different from persistence: replay rewinds the *event stream*."
     ),
+    "run_evidence": (
+        "RunEvidencePack.add_source()/cite()/record_check()/set_output(), then "
+        "seal(signer=) writes one signed file for the run: source digests, the "
+        "byte span each citation points to, and the verdicts you recorded. "
+        "Callable from any Python loop; the pack holds digests, never content. "
+        "verify_run_evidence(pack=, public_key=) checks it offline and reports "
+        "each finding as verified, failed or not_checked; `cemaf evidence verify` "
+        "does the same on files. cemaf.run_evidence.from_run fills a pack from a "
+        "CitationTracker and from gate results; cemaf.run_evidence.timestamp adds an "
+        "RFC 3161 timestamp so a later re-signed pack shows a later time."
+    ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "
         "create_resilient_client() composes all three around an LLMClient; "
@@ -339,6 +350,7 @@ DESCRIPTIONS: dict[str, str] = {
     "persistence": "Run and entity persistence",
     "properties": "Sticky always/sometimes/reachable/unreachable test properties",
     "replay": "Execution replay and debugging",
+    "run_evidence": "One signed file per run, checkable offline with a public key (SPEC-29)",
     "resilience": "Retry, circuit breaker, rate limiter",
     "retrieval": "VectorStore and EmbeddingProvider protocols",
     "datasources": "Read-only enterprise connector protocol + registry (SPEC-02)",

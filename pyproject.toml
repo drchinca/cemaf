@@ -1,6 +1,6 @@
 [project]
 name = "cemaf"
-version = "4.3.0"
+version = "4.4.0"
 description = "Protocol-first context engineering framework for multi-agent applications"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -73,6 +73,7 @@ dev = [
     "opentelemetry-exporter-otlp-proto-grpc>=1.27",
     "redis>=5.0",
     "cryptography>=42.0",
+    "rfc3161-client>=1.0",
     "pyyaml>=6.0",
     "markdown-it-py>=3.0",
 ]
@@ -177,6 +178,9 @@ gcs = ["google-cloud-storage>=2.18"]
 # Security layer: Ed25519 audit signing
 security = ["cryptography>=42.0"]
 
+# Run evidence timestamps: RFC 3161 requests and verification (SPEC-30)
+timestamp = ["rfc3161-client>=1.0"]
+
 # Security layer with YAML mapping support
 security-yaml = ["cemaf[security]", "pyyaml>=6.0"]
 
@@ -196,6 +200,7 @@ all = [
     "redis>=5.0",
     "google-cloud-storage>=2.18",
     "cryptography>=42.0",
+    "rfc3161-client>=1.0",
     "pyyaml>=6.0",
     "prometheus-client>=0.20",
     "opentelemetry-sdk>=1.27",
@@ -289,6 +294,8 @@ module = [
     "fakeredis.*",
     "cryptography",
     "cryptography.*",
+    "rfc3161_client",
+    "rfc3161_client.*",
     "yaml",
     "markdown_it",
     "markdown_it.*",
@@ -365,6 +372,7 @@ dev = [
     "markdown-it-py>=3.0",
     "anthropic~=0.40",
     "cryptography>=42.0",
+    "rfc3161-client>=1.0",
     "fakeredis>=2.0",
     "mypy>=1.8",
     "openai>=2.14.0",

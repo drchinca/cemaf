@@ -96,6 +96,7 @@ Full diagram + per-module details: [modules.md](modules.md).
 - [Moderation](moderation.md) — pre/post-flight gates, PII, ModeratingLLMClient, streaming moderation
 - [Validation](validation.md) — contract-shape validation
 - [Citation](citation.md) — source tracking and verification
+- [Run Evidence](run-evidence.md) — one signed file per run, checkable offline with a public key
 
 ### LLM Integration
 - [LLM](llm.md) — LLMClient protocol, provider adapters, decorators (moderating, resilient, instrumented), exact token counting
