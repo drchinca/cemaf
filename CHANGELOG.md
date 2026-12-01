@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   surrogates, unknown or missing predicate fields, repeated ids, out-of-range spans and timestamps that are not a
   real UTC second. The envelope refuses base64 with stray bits and public keys that are invalid or small-order,
   under which any signature could be forged. `seal()` reads its own statement back before signing (CEMAF-026).
+- `verify_run_evidence` (SPEC-29): checks a pack offline with only the public key. Each finding is `verified`,
+  `failed` or `not_checked`; an edited, trimmed or re-ordered pack fails, bytes that differ from a recorded source
+  fail, and nothing about the content is reported as verified unless the signature verified (CEMAF-025).
 
 ### Changed
 

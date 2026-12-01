@@ -238,7 +238,9 @@ HOW: dict[str, str] = {
         "RunEvidencePack.add_source()/cite()/record_check()/set_output(), then "
         "seal(signer=) writes one signed file for the run: source digests, the "
         "byte span each citation points to, and the verdicts you recorded. "
-        "Callable from any Python loop; the pack holds digests, never content."
+        "Callable from any Python loop; the pack holds digests, never content. "
+        "verify_run_evidence(pack=, public_key=) checks it offline and reports "
+        "each finding as verified, failed or not_checked."
     ),
     "resilience": (
         "RetryPolicy + CircuitBreaker + RateLimiter combinator. "
