@@ -261,6 +261,7 @@ def test_the_verifier_modules_import_only_the_standard_library_and_cryptography(
         "cemaf.run_evidence.reading",
         "cemaf.run_evidence.envelope",
     }
+    lazy_optional = {"verify.py": {"cemaf.run_evidence.timestamp"}}
 
     for name in ("format.py", "reading.py", "envelope.py", "verify.py"):
         tree = ast.parse((package / name).read_text(encoding="utf-8"))
@@ -274,7 +275,10 @@ def test_the_verifier_modules_import_only_the_standard_library_and_cryptography(
             for module in modules:
                 root = module.split(".")[0]
                 assert (
-                    root in sys.stdlib_module_names or root == "cryptography" or module in allowed_siblings
+                    root in sys.stdlib_module_names
+                    or root == "cryptography"
+                    or module in allowed_siblings
+                    or module in lazy_optional.get(name, set())
                 ), f"{name} imports {module}"
 
 

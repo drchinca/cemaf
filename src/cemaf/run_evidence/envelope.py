@@ -24,6 +24,9 @@ _SQRT_MINUS_ONE: Final[int] = pow(2, (_FIELD_PRIME - 1) // 4, _FIELD_PRIME)
 _SIGN_BIT: Final[int] = 1 << 255
 _COFACTOR_DOUBLINGS: Final[int] = 3
 _URL_SAFE_ALPHABET: Final[bytes] = b"-_"
+_TIMESTAMPS_FIELD: Final[str] = "timestamps"
+_RFC3161_KIND: Final[str] = "rfc3161"
+MAX_TIMESTAMPS: Final[int] = 8
 _DSSE_PREFIX: Final[bytes] = b"DSSEv1"
 
 
@@ -105,10 +108,11 @@ class SealedPack:
     payload_type: str
     payload: bytes
     signatures: tuple[PackSignature, ...]
+    timestamps: tuple[bytes, ...] = ()
 
     def to_json(self) -> bytes:
-        """Write the DSSE envelope as UTF-8 JSON."""
-        envelope = {
+        """Write the DSSE envelope as UTF-8 JSON; timestamps appear only when there are any."""
+        envelope: dict[str, object] = {
             "payloadType": self.payload_type,
             "payload": base64.b64encode(self.payload).decode("ascii"),
             "signatures": [
@@ -116,6 +120,10 @@ class SealedPack:
                 for signature in self.signatures
             ],
         }
+        if self.timestamps:
+            envelope[_TIMESTAMPS_FIELD] = [
+                {_RFC3161_KIND: base64.b64encode(timestamp).decode("ascii")} for timestamp in self.timestamps
+            ]
         return json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
     @classmethod
@@ -140,6 +148,7 @@ class SealedPack:
             payload_type=payload_type,
             payload=_decode_base64(value=envelope.get("payload"), where="payload"),
             signatures=tuple(signatures),
+            timestamps=_read_timestamps(value=envelope.get(_TIMESTAMPS_FIELD)),
         )
 
 
@@ -200,6 +209,21 @@ def _double(*, point: tuple[int, int]) -> tuple[int, int]:
     doubled_x = 2 * x * y * pow(1 + product, -1, _FIELD_PRIME) % _FIELD_PRIME
     doubled_y = (y * y + x * x) * pow(1 - product, -1, _FIELD_PRIME) % _FIELD_PRIME
     return doubled_x, doubled_y
+
+
+def _read_timestamps(*, value: object) -> tuple[bytes, ...]:
+    """Read RFC 3161 timestamps; entries of an unknown kind are ignored."""
+    if value is None:
+        return ()
+    if not isinstance(value, list) or len(value) > MAX_TIMESTAMPS:
+        raise MalformedRunEvidence(f"envelope timestamps is not an array of at most {MAX_TIMESTAMPS} entries")
+    timestamps: list[bytes] = []
+    for entry in value:
+        if not isinstance(entry, dict):
+            raise MalformedRunEvidence("each timestamp is an object")
+        if _RFC3161_KIND in entry:
+            timestamps.append(_decode_base64(value=entry[_RFC3161_KIND], where="timestamp"))
+    return tuple(timestamps)
 
 
 def _decode_base64(*, value: object, where: str) -> bytes:
