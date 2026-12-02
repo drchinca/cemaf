@@ -1250,6 +1250,67 @@ class TestCitationMembershipRule:
 # =============================================================================
 
 
+class _BrokenModel:
+    """An object whose model_dump() raises, like a model with an unserialisable field."""
+
+    def model_dump(self) -> dict[str, object]:
+        raise AttributeError("field cannot be serialised")
+
+
+class TestCitationMembershipRuleReadsWhatItIsGiven:
+    """The rule must not pass output it could not read, and must read the framework's own tags."""
+
+    def _rule(self) -> CitationMembershipRule:
+        return CitationMembershipRule(registry=StaticSourceRegistry.from_iterable(["doc-001"]))
+
+    @pytest.mark.asyncio
+    async def test_output_that_cannot_be_inspected_fails_instead_of_passing(self) -> None:
+        result = await self._rule().check(_BrokenModel())
+
+        assert result.passed is False
+        assert [error.code for error in result.errors] == ["UNINSPECTABLE_OUTPUT"]
+
+    @pytest.mark.asyncio
+    async def test_an_uninspectable_object_nested_in_a_payload_fails_too(self) -> None:
+        result = await self._rule().check({"answer": "x", "evidence": [_BrokenModel()]})
+
+        assert result.passed is False
+
+    @pytest.mark.asyncio
+    async def test_a_source_tag_naming_an_unknown_source_fails(self) -> None:
+        result = await self._rule().check("The cap is 40 units [SOURCE: doc-999].")
+
+        assert result.passed is False
+        assert result.errors[0].value == "doc-999"
+
+    @pytest.mark.asyncio
+    async def test_a_source_tag_naming_a_known_source_passes_without_a_warning(self) -> None:
+        result = await self._rule().check({"answer": "The cap is 40 units [SOURCE:  doc-001 ]."})
+
+        assert result.passed is True
+        assert result.warnings == ()
+
+    @pytest.mark.asyncio
+    async def test_output_with_no_citation_passes_but_says_nothing_was_checked(self) -> None:
+        result = await self._rule().check("The cap is 40 units.")
+
+        assert result.passed is True
+        assert [warning.code for warning in result.warnings] == ["NO_CITATIONS_FOUND"]
+
+    @pytest.mark.asyncio
+    async def test_the_evaluator_reason_distinguishes_nothing_cited_from_all_known(self) -> None:
+        evaluator = CitationMembershipEvaluator(registry=StaticSourceRegistry.from_iterable(["doc-001"]))
+
+        nothing_cited = await evaluator.evaluate(output="The cap is 40 units.")
+        all_known = await evaluator.evaluate(output="The cap is 40 units [SOURCE: doc-001].")
+        unreadable = await evaluator.evaluate(output=_BrokenModel())
+
+        assert (nothing_cited.passed, nothing_cited.reason) == (True, "no citations found; nothing to check")
+        assert (all_known.passed, all_known.reason) == (True, "all cited sources known")
+        assert unreadable.passed is False
+        assert "could not be inspected" in unreadable.reason
+
+
 class TestCitationMembershipEvaluator:
     """Tests for CitationMembershipEvaluator."""
 
