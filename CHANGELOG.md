@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A recorded `ContextPatch` and an `AuditEntry` keep their own copy of the value, payload and metadata they
   were given. Changing the caller's object afterwards used to rewrite `patch_history` and the audit entry
   (CEMAF-042).
+- The citation membership gate fails on output it cannot inspect (a `model_dump()` that raises used to count
+  as "no citations" and pass), checks the `[SOURCE: id]` tags CEMAF's own prompts ask for, and says "no citations
+  found" instead of "all cited sources known" when nothing was cited (CEMAF-043).
 
 ## [4.4.0] - 2026-12-01
 

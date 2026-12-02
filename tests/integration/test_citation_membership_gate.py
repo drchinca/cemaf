@@ -178,3 +178,51 @@ async def test_real_citation_lets_downstream_run() -> None:
     assert cite_result.success is True
     assert run.status is RunStatus.COMPLETED
     assert ran == ["use"]
+
+
+class _Prose:
+    """Answers in prose, citing with the `[SOURCE: id]` tag CEMAF's own prompts ask for."""
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    @property
+    def id(self) -> AgentID:
+        return AgentID("cite")
+
+    @property
+    def description(self) -> str:
+        return "prose citer"
+
+    @property
+    def skills(self) -> tuple[()]:
+        return ()
+
+    async def run(self, goal: _CiteGoal, context: AgentContext) -> AgentResult[str]:
+        return AgentResult.ok(output=self._text, state=AgentState())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("answer", "downstream_ran"),
+    [
+        ("The cap is 40 units [SOURCE: doc-001].", ["use"]),
+        ("The cap is 40 units [SOURCE: doc-999].", []),
+        ("The cap is 40 units [SOURCE: doc-001], raised later [SOURCE: invented-memo].", []),
+    ],
+    ids=["known-source-tag", "unknown-source-tag", "one-known-one-invented"],
+)
+async def test_a_source_tag_in_prose_is_checked_by_the_gate(answer: str, downstream_ran: list[str]) -> None:
+    citer, ran = _Prose(answer), []
+    executor = create_executor(
+        clearance=SecurityLevel.CONFIDENTIAL,
+        agent_registry=_registry(citer, ran),
+        config=ExecutorConfig(enable_events=False),
+        services=RuntimeServices(interceptor_pipeline=_membership_gate_pipeline()),
+    )
+
+    run = await executor.run(dag=_dag())
+
+    cite_result = next(r for r in run.node_results if r.node_id == NodeID("cite"))
+    assert ran == downstream_ran
+    assert cite_result.success is bool(downstream_ran)

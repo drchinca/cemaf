@@ -10,13 +10,13 @@ These agents implement the core workflow for semantic blueprint-based content ge
 
 import json
 import logging
-import re
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
 from cemaf.agents.base import Agent, AgentContext, AgentResult, AgentState
 from cemaf.blueprint.core import Blueprint
+from cemaf.citation.rules import cited_source_ids_in_text
 from cemaf.core.types import AgentID
 from cemaf.llm.protocols import LLMClient, Message
 from cemaf.observability.token_telemetry import extract_token_metadata
@@ -30,17 +30,10 @@ logger = logging.getLogger(__name__)
 # excluded from DEFAULT_TRANSIENT_EXCEPTIONS and still fail on first attempt.
 _RETRIEVAL_RETRY_CONFIG = RetryConfig(max_attempts=3, initial_delay_seconds=0.5, max_delay_seconds=5.0)
 
-# Matches a source_id the synthesis prompt asks the LLM to cite as
-# `[SOURCE: <id>]`. Membership against the retrieved source_ids is the
-# fabrication check — a citation.rules.CitationMembershipRule check operates
-# on typed Citation objects, which free-form LLM prose is not; this is the
-# same membership predicate applied to the shape this agent actually produces.
-_SOURCE_TAG_RE = re.compile(r"\[SOURCE:\s*([^\]]+)\]")
-
-
-def _extract_cited_source_ids(text: str) -> frozenset[str]:
-    """Every `[SOURCE: <id>]` tag the LLM's synthesis actually cited."""
-    return frozenset(match.strip() for match in _SOURCE_TAG_RE.findall(text))
+# The synthesis prompt asks the LLM to cite as `[SOURCE: <id>]`. Membership against the
+# retrieved source ids is the fabrication check; the tag pattern is defined once, in
+# cemaf.citation.rules, so the citation gate reads the same tags this agent writes.
+_extract_cited_source_ids = cited_source_ids_in_text
 
 
 # ============================================================================
