@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (CEMAF-039).
 - README and `docs/self-hosting.md` no longer claim OpenTelemetry GenAI attribute names (`gen_ai.*`); the code
   emits its own names (`LLMCall` fields, `cemaf.llm.*` metrics, `cemaf.dag.run` spans) (CEMAF-040).
+- Audit entries for a node now name the agent or tool that ran it. The node event carried no `agent_id`, so
+  every `node.executed` entry was attributed to `system` (CEMAF-041).
 
 ## [4.4.0] - 2026-12-01
 
