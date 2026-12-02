@@ -189,7 +189,7 @@ class RunRecord:
     llm_calls: list[LLMCall] = field(default_factory=list)
     started_at: datetime = field(default_factory=utc_now)
     completed_at: datetime | None = None
-    success: bool = True
+    success: bool = False  # a run has not succeeded until end_run says so
     error: str | None = None
     metadata: JSON = field(default_factory=dict)
     total_cost_usd: float = 0.0
@@ -276,7 +276,7 @@ class RunRecord:
             llm_calls=[LLMCall.from_dict(llm_call) for llm_call in data.get("llm_calls", [])],
             started_at=datetime.fromisoformat(data["started_at"]) if "started_at" in data else utc_now(),
             completed_at=datetime.fromisoformat(data["completed_at"]) if data.get("completed_at") else None,
-            success=data.get("success", True),
+            success=data.get("success", False),
             error=data.get("error"),
             metadata=data.get("metadata", {}),
             total_cost_usd=data.get("total_cost_usd", 0.0),
