@@ -1,6 +1,8 @@
 """Tests for citation module."""
 
+import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -22,6 +24,8 @@ from cemaf.citation.models import Citation, CitationRegistry, CitedFact
 from cemaf.citation.registry import SourceRegistry, StaticSourceRegistry
 from cemaf.citation.rules import CitationFormatRule, CitationMembershipRule, CitationRequiredRule
 from cemaf.citation.tracker import CitationTracker
+from cemaf.events.bus import AsyncEventBus
+from cemaf.events.protocols import Event
 from cemaf.retrieval.protocols import Document, SearchResult
 
 # =============================================================================
@@ -1338,3 +1342,47 @@ class TestCitationMembershipEvaluator:
         assert result.score == 0.0
         assert result.passed is False
         assert "fabricated-source" in result.reason
+
+
+class _RaisingBus:
+    """An event bus whose publish always fails, like a broker that is down."""
+
+    async def publish(self, event: Event) -> None:
+        raise ConnectionError("event broker is down")
+
+
+class TestCitationEventsAreNotLostSilently:
+    """A citation event either reaches the bus or leaves a log line saying why not."""
+
+    @pytest.mark.asyncio
+    async def test_an_event_reaches_a_real_bus_once_the_loop_runs(self) -> None:
+        bus = AsyncEventBus()
+        received: list[Event] = []
+        bus.subscribe("citation.cleared", received.append)
+        tracker = CitationTracker(event_bus=bus)
+
+        tracker.clear()
+        await asyncio.gather(*tracker._publishing)
+
+        assert [event.type for event in received] == ["citation.cleared"]
+        assert tracker._publishing == set()
+
+    @pytest.mark.asyncio
+    async def test_a_failed_publish_is_logged_not_dropped(self, caplog: pytest.LogCaptureFixture) -> None:
+        tracker = CitationTracker(event_bus=_RaisingBus())
+
+        with caplog.at_level(logging.ERROR, logger="cemaf.citation.tracker"):
+            tracker.clear()
+            await asyncio.gather(*tracker._publishing, return_exceptions=True)
+            await asyncio.sleep(0)
+
+        assert "event broker is down" in caplog.text
+        assert tracker._publishing == set()
+
+    def test_emitting_without_a_running_loop_logs_a_warning(self, caplog: pytest.LogCaptureFixture) -> None:
+        tracker = CitationTracker(event_bus=AsyncEventBus())
+
+        with caplog.at_level(logging.WARNING, logger="cemaf.citation.tracker"):
+            tracker.clear()
+
+        assert "citation.cleared was not published" in caplog.text

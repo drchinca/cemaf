@@ -6,6 +6,7 @@ Provides:
 """
 
 import asyncio
+import logging
 import uuid
 from typing import Any
 
@@ -15,6 +16,8 @@ from cemaf.core.enums import VerificationStatus
 from cemaf.core.utils import utc_now
 from cemaf.events.protocols import EventBus
 from cemaf.retrieval.protocols import SearchResult
+
+logger = logging.getLogger(__name__)
 
 
 class CitationTracker:
@@ -46,6 +49,8 @@ class CitationTracker:
         """
         self._registry = registry or CitationRegistry()
         self._event_bus = event_bus
+        # Held so a publish in flight is not garbage-collected and its failure is seen.
+        self._publishing: set[asyncio.Task[None]] = set()
 
     @property
     def registry(self) -> CitationRegistry:
@@ -276,10 +281,20 @@ class CitationTracker:
                 payload=payload,
                 source="citation_tracker",
             )
-            # Handle async publish in sync context
             try:
                 loop = asyncio.get_running_loop()
-                loop.create_task(self._event_bus.publish(event))
             except RuntimeError:
-                # No running loop, skip event emission
-                pass
+                logger.warning("Citation event %s was not published: no event loop is running", event_type)
+                return
+            task = loop.create_task(self._event_bus.publish(event))
+            self._publishing.add(task)
+            task.add_done_callback(self._publish_finished)
+
+    def _publish_finished(self, task: asyncio.Task[None]) -> None:
+        """Drop the finished publish task, logging it if it failed."""
+        self._publishing.discard(task)
+        if task.cancelled():
+            return
+        error = task.exception()
+        if error is not None:
+            logger.error("Publishing a citation event failed: %s", error, exc_info=error)
