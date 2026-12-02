@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cemaf.run_evidence.from_run.seal_run`: one call seals a finished run into a run evidence pack. It binds the
+  tracked citations to the retrieved bytes, records the gate outcome of every node (a rejection always, an
+  acceptance when the gate is named) and the digest of the output (CEMAF-038).
+
 ## [4.4.0] - 2026-12-01
 
 Run evidence: one signed file per agent run that anyone can check offline with a public key, with third-party

@@ -217,6 +217,11 @@ def add_tracked_citations(*, pack: RunEvidencePack, citations: Iterable[Citation
                           source_content: Mapping[str, bytes]) -> tuple[CitationRecord, ...]: ...
 def record_gate_results(*, pack: RunEvidencePack, node_result: NodeResult, gate_ids: Sequence[str],
                         subject: bytes | None = None) -> tuple[CheckRecord, ...]: ...
+def seal_run(*, result: ExecutionResult, signer: PackSigner, output: bytes,
+             citations: Iterable[Citation] = (), source_content: Mapping[str, bytes] | None = None,
+             gate_ids_by_node: Mapping[str, Sequence[str]] | None = None) -> SealedPack: ...
+    # one call for a finished run: adds the citations, records every node's gate outcome,
+    # sets the output digest and seals. The run id is the executor's; sealed_at is the time of the call.
 ```
 
 Nothing is inferred:

@@ -1,4 +1,4 @@
-"""Fill a run evidence pack from a CEMAF run: tracked citations and gate results (SPEC-29).
+"""Fill and seal a run evidence pack from a CEMAF run: citations, gate results, output (SPEC-29).
 
 Nothing here is inferred. Source bytes are the ones the caller retrieved, never a
 citation's quote, and a gate is recorded only under an id the caller names.
@@ -10,8 +10,10 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from cemaf import __version__
 from cemaf.citation.models import Citation
-from cemaf.orchestration.results import NodeResult
+from cemaf.core.utils import utc_now
+from cemaf.orchestration.results import ExecutionResult, NodeResult
 from cemaf.retrieval.protocols import SearchResult
+from cemaf.run_evidence.envelope import PackSigner, SealedPack
 from cemaf.run_evidence.format import (
     MAX_FREE_TEXT_LENGTH,
     CheckKind,
@@ -29,6 +31,7 @@ _REJECTED_BY_KEY = "rejected_by"
 _REJECTED_OUTPUT_KEY = "rejected_output"
 _REASON_KEY = "reason"
 _UNNAMED_GATE = "unnamed-gate"
+_EMITTER_NAME = "cemaf"
 
 
 class MissingSourceContent(LookupError):
@@ -124,6 +127,31 @@ def record_gate_results(
         )
         for gate_id in gate_ids
     )
+
+
+def seal_run(
+    *,
+    result: ExecutionResult,
+    signer: PackSigner,
+    output: bytes,
+    citations: Iterable[Citation] = (),
+    source_content: Mapping[str, bytes] | None = None,
+    gate_ids_by_node: Mapping[str, Sequence[str]] | None = None,
+) -> SealedPack:
+    """Seal one finished run: its citations, the gate outcome of every node, and the output's digest.
+
+    A node a gate rejected is always recorded. A gate that accepted is recorded only when
+    it is named for its node in gate_ids_by_node.
+    """
+    pack = RunEvidencePack(run_id=str(result.run_id), emitter_name=_EMITTER_NAME, emitter_version=__version__)
+    add_tracked_citations(pack=pack, citations=citations, source_content=source_content or {})
+    named = gate_ids_by_node or {}
+    for node_result in result.node_results:
+        record_gate_results(
+            pack=pack, node_result=node_result, gate_ids=named.get(str(node_result.node_id), ())
+        )
+    pack.set_output(content=output)
+    return pack.seal(signer=signer, sealed_at=utc_now())
 
 
 def _text_bytes(*, value: object) -> bytes | None:
