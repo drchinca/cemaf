@@ -25,6 +25,9 @@ class AuditEntryType(StrEnum):
     KEY_ROTATION = "security.key_rotation"
 
 
+_ACTOR_FIELDS = frozenset({"kind", "id", "resolved_from"})
+
+
 class ActorKind(StrEnum):
     """Kind of principal an audit entry is attributed to."""
 
@@ -52,6 +55,19 @@ class Actor:
     def system(cls) -> Actor:
         """The framework itself is the actor (no agent/tool attribution)."""
         return cls(kind=ActorKind.SYSTEM, id="system", resolved_from="system")
+
+    def to_dict(self) -> dict[str, str]:
+        """The form an actor is signed and stored in."""
+        return {"kind": ActorKind(self.kind).value, "id": self.id, "resolved_from": self.resolved_from}
+
+    @classmethod
+    def from_dict(cls, data: object) -> Actor:
+        """Read an actor back from its stored form; exactly these three text fields, nothing else."""
+        if not isinstance(data, dict) or data.keys() != _ACTOR_FIELDS:
+            raise ValueError("an actor has exactly the fields kind, id and resolved_from")
+        if not all(isinstance(data[name], str) for name in _ACTOR_FIELDS):
+            raise ValueError("every actor field is text")
+        return cls(kind=ActorKind(data["kind"]), id=data["id"], resolved_from=data["resolved_from"])
 
 
 @dataclass(frozen=True, slots=True)

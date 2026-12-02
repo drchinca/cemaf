@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from cemaf.audit.models import AuditEntry, AuditEntryType
+from cemaf.audit.models import Actor, AuditEntry, AuditEntryType
 from cemaf.core.types import JSON
 
 
@@ -36,6 +36,9 @@ class SignedAuditEntry:
     signer_key_id: str = field(default="")
     signature_algorithm: str = field(default="ed25519")
 
+    # --- Who the entry is attributed to; covered by the signature when present ---
+    actor: Actor | None = None
+
     @classmethod
     def from_audit_entry(
         cls,
@@ -55,6 +58,7 @@ class SignedAuditEntry:
             metadata=entry.metadata,
             signature=signature,
             signer_key_id=signer_key_id,
+            actor=entry.actor,
         )
 
     def to_audit_entry(self) -> AuditEntry:
@@ -68,4 +72,5 @@ class SignedAuditEntry:
             correlation_id=self.correlation_id,
             payload=self.payload,
             metadata=self.metadata,
+            actor=self.actor,
         )
