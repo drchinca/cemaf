@@ -9,3 +9,7 @@ class UnsignablePayload(ValueError):
 
 class AuditEntryConflict(ValueError):
     """An audit entry with this id is already stored with different content."""
+
+
+class MalformedAuditRow(ValueError):
+    """A stored audit row cannot be read back as an audit entry, for example a damaged actor."""

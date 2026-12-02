@@ -18,11 +18,16 @@ import json
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from cemaf.audit.exceptions import AuditEntryConflict
+from cemaf.audit.exceptions import AuditEntryConflict, MalformedAuditRow, UnsignablePayload
 from cemaf.audit.models import Actor, AuditEntry, AuditEntryType
 
 if TYPE_CHECKING:
     from cemaf.audit.signing import SigningKeyRegistry
+
+
+SIGNATURE_ALGORITHM = "ed25519"
+_ACTOR_COLUMN = "actor"
+_SCHEMA_LOCK_ID = 7_236_045  # arbitrary; shared by every instance that creates or upgrades the table
 
 
 class PostgresAuditLog:
@@ -78,12 +83,17 @@ class PostgresAuditLog:
         if self._pool is None:
             import asyncpg  # noqa: PLC0415
 
-            self._pool = await asyncpg.create_pool(
+            pool = await asyncpg.create_pool(
                 self._dsn,
                 min_size=self._pool_min,
                 max_size=self._pool_max,
             )
-            await self._ensure_schema()
+            try:
+                await self._ensure_schema(pool=pool)
+            except BaseException:
+                await pool.close()
+                raise
+            self._pool = pool
         return self._pool
 
     async def close(self) -> None:
@@ -92,10 +102,18 @@ class PostgresAuditLog:
             await self._pool.close()
             self._pool = None
 
-    async def _ensure_schema(self) -> None:
-        """Create the audit_log table and indexes if they do not exist."""
+    async def _ensure_schema(self, *, pool: Any) -> None:
+        """Make sure the audit_log table exists with every column, touching the schema only when needed.
+
+        A table that is already complete needs no DDL, so a role with only INSERT and SELECT
+        can run this, and starting up never takes a lock that blocks readers.
+        """
         schema = self._schema
-        ddl = f"""
+        columns_sql = """
+        SELECT column_name FROM information_schema.columns
+        WHERE table_schema = $1 AND table_name = 'audit_log'
+        """
+        create_ddl = f"""
         CREATE SCHEMA IF NOT EXISTS {schema};
 
         CREATE TABLE IF NOT EXISTS {schema}.audit_log (
@@ -114,17 +132,25 @@ class PostgresAuditLog:
             PRIMARY KEY (id)
         );
 
-        ALTER TABLE {schema}.audit_log ADD COLUMN IF NOT EXISTS actor JSONB;
-
         CREATE INDEX IF NOT EXISTS idx_al_run_ts
             ON {schema}.audit_log (run_id, timestamp);
 
         CREATE INDEX IF NOT EXISTS idx_al_type_ts
             ON {schema}.audit_log (type, timestamp);
         """
-        pool = self._pool
         async with pool.acquire() as conn:
-            await conn.execute(ddl)
+            columns = {row["column_name"] for row in await conn.fetch(columns_sql, schema.lower())}
+            if _ACTOR_COLUMN in columns:
+                return
+            # One instance at a time creates or upgrades the table.
+            async with conn.transaction():
+                await conn.execute("SELECT pg_advisory_xact_lock($1)", _SCHEMA_LOCK_ID)
+                if columns:
+                    await conn.execute(
+                        f"ALTER TABLE {schema}.audit_log ADD COLUMN IF NOT EXISTS {_ACTOR_COLUMN} JSONB"
+                    )
+                else:
+                    await conn.execute(create_ddl)
 
     # ------------------------------------------------------------------
     # AuditLog protocol
@@ -164,6 +190,8 @@ class PostgresAuditLog:
                AND correlation_id IS NOT DISTINCT FROM $6
                AND payload = $7::jsonb AND metadata = $8::jsonb
                AND actor IS NOT DISTINCT FROM $9::jsonb
+               AND signature IS NOT DISTINCT FROM $10
+               AND signer_key_id IS NOT DISTINCT FROM $11
         FROM {self._schema}.audit_log WHERE id = $1
         """  # nosec B608
         content = (
@@ -179,12 +207,12 @@ class PostgresAuditLog:
         actor = None if entry.actor is None else json.dumps(entry.actor.to_dict())
         async with pool.acquire() as conn:
             inserted = await conn.fetchval(
-                sql, *content, signature, signer_key_id, sig_alg or "ed25519", actor
+                sql, *content, signature, signer_key_id, sig_alg or SIGNATURE_ALGORITHM, actor
             )
             if inserted is not None:
                 return
             # The id is already stored. The same entry again is a no-op; different content is an error.
-            if not await conn.fetchval(same_content_sql, *content, actor):
+            if not await conn.fetchval(same_content_sql, *content, actor, signature, signer_key_id):
                 message = f"audit entry {entry.id!r} is already stored with different content"
                 raise AuditEntryConflict(f"{message}; nothing was overwritten")
 
@@ -287,10 +315,13 @@ class PostgresAuditLog:
         from cemaf.audit.models_v2 import SignedAuditEntry  # noqa: PLC0415
 
         for row in rows:
-            base = self._row_to_entry(row)
             sig = row["signature"]
-            if not sig:
-                # Entry was inserted without signing — treat as failure
+            if not sig or row["signature_algorithm"] != SIGNATURE_ALGORITHM:
+                # Unsigned, or relabelled with an algorithm this log never uses.
+                return False, row["id"]
+            try:
+                base = self._row_to_entry(row)
+            except MalformedAuditRow:
                 return False, row["id"]
 
             signed = SignedAuditEntry.from_audit_entry(
@@ -299,7 +330,11 @@ class PostgresAuditLog:
                 signer_key_id=row["signer_key_id"] or "",
             )
             # Verify under the key the row names; a rewritten key id must not pass.
-            if not self._signing_registry.verify(signed):
+            try:
+                verified = self._signing_registry.verify(signed)
+            except UnsignablePayload:
+                verified = False
+            if not verified:
                 return False, row["id"]
 
         return True, None
@@ -322,6 +357,10 @@ class PostgresAuditLog:
         actor = row["actor"]
         if isinstance(actor, str):
             actor = json.loads(actor)
+        try:
+            read_actor = None if actor is None else Actor.from_dict(actor)
+        except ValueError as error:
+            raise MalformedAuditRow(f"audit row {row['id']!r} holds a damaged actor: {error}") from error
 
         return AuditEntry(
             id=row["id"],
@@ -330,7 +369,8 @@ class PostgresAuditLog:
             run_id=row["run_id"],
             source=row["source"],
             correlation_id=row["correlation_id"],
-            payload=payload or {},
-            metadata=metadata or {},
-            actor=None if actor is None else Actor.from_dict(actor),
+            # Stored values are returned as they are; a row edited to a non-object fails verification.
+            payload=payload,
+            metadata=metadata,
+            actor=read_actor,
         )

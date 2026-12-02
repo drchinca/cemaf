@@ -23,6 +23,8 @@ import base64
 import json
 import math
 import os
+from datetime import UTC
+from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from cemaf.audit.exceptions import UnsignablePayload
@@ -137,6 +139,10 @@ class EnvKeyProvider:
 # ---------------------------------------------------------------------------
 
 
+# From this size up a JSONB column stores an integral float as an integer.
+_FLOAT_STORED_AS_INTEGER = 1e16
+
+
 def _canonical_payload(entry: AuditEntry) -> bytes:
     """
     Produce a deterministic bytes representation of *entry* for signing.
@@ -146,10 +152,15 @@ def _canonical_payload(entry: AuditEntry) -> bytes:
     ``signer_key_id``, ``signature_algorithm``) are excluded so the
     canonical form is stable regardless of which key was used.
     """
+    if not isinstance(entry.payload, dict) or not isinstance(entry.metadata, dict):
+        raise UnsignablePayload("an audit entry's payload and metadata are objects")
+    if entry.timestamp.tzinfo is None:
+        raise UnsignablePayload("an audit entry's timestamp must carry a time zone")
     doc: dict[str, object] = {
         "id": entry.id,
         "type": entry.type if isinstance(entry.type, str) else entry.type.value,
-        "timestamp": entry.timestamp.isoformat(),
+        # Always UTC, because that is how a database hands the instant back.
+        "timestamp": entry.timestamp.astimezone(UTC).isoformat(),
         "run_id": entry.run_id,
         "source": entry.source,
         "correlation_id": entry.correlation_id,
@@ -157,31 +168,61 @@ def _canonical_payload(entry: AuditEntry) -> bytes:
         "metadata": entry.metadata,
     }
     # Present only when set, so entries signed before actors were covered still verify.
-    if entry.actor is not None:
-        doc["actor"] = entry.actor.to_dict()
-    _require_one_json_form(value=doc, where="entry")
-    return json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    try:
+        if entry.actor is not None:
+            actor = entry.actor.to_dict()
+            if not all(isinstance(field, str) for field in actor.values()):
+                raise UnsignablePayload("every actor field is text")
+            doc["actor"] = actor
+        stable = _one_json_form(value=doc, where="entry")
+        return json.dumps(stable, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    except UnsignablePayload:
+        raise
+    except (ValueError, TypeError, RecursionError) as error:
+        raise UnsignablePayload(f"the entry has no single JSON form: {type(error).__name__}") from error
 
 
-def _require_one_json_form(*, value: object, where: str) -> None:
-    """Refuse values that JSON would coerce or cannot hold, so one entry has one signed form."""
-    if value is None or isinstance(value, str | bool | int):
-        return
+def _one_json_form(*, value: object, where: str) -> object:
+    """Return the value in the one form it keeps through JSON and a JSONB column, or refuse it.
+
+    JSON would coerce some values (integer keys) and cannot hold others (NaN, sets). A JSONB
+    column also rewrites a few floats: it stores 1e20 as an integer and -0.0 as 0.0. Those are
+    written here the way they come back, so a stored entry verifies against what was signed.
+    """
+    if value is None or isinstance(value, bool | int):
+        return value
+    if isinstance(value, str):
+        if "\x00" in value or not _encodes_as_utf8(text=value):
+            raise UnsignablePayload(f"{where} holds text that cannot be stored")
+        return value
     if isinstance(value, float):
         if not math.isfinite(value):
             raise UnsignablePayload(f"{where} holds {value!r}, which JSON cannot represent")
-        return
+        if value.is_integer() and abs(value) >= _FLOAT_STORED_AS_INTEGER:
+            # The column keeps the decimal digits of the written number (1e23 -> 10**23),
+            # not the float's exact binary value, so build the integer from those digits.
+            return int(Decimal(repr(value)))
+        return value + 0.0  # -0.0 becomes 0.0
     if isinstance(value, dict):
+        stable: dict[str, object] = {}
         for key, item in value.items():
             if not isinstance(key, str):
                 raise UnsignablePayload(f"{where} has a key that is not text: {key!r}")
-            _require_one_json_form(value=item, where=f"{where}.{key}")
-        return
+            stable[str(_one_json_form(value=key, where=where))] = _one_json_form(
+                value=item, where=f"{where}.{key}"
+            )
+        return stable
     if isinstance(value, list | tuple):
-        for index, item in enumerate(value):
-            _require_one_json_form(value=item, where=f"{where}[{index}]")
-        return
+        return [_one_json_form(value=item, where=f"{where}[{index}]") for index, item in enumerate(value)]
     raise UnsignablePayload(f"{where} holds a {type(value).__name__}, which has no JSON form")
+
+
+def _encodes_as_utf8(*, text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 class SigningKeyRegistry:
