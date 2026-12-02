@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   emits its own names (`LLMCall` fields, `cemaf.llm.*` metrics, `cemaf.dag.run` spans) (CEMAF-040).
 - Audit entries for a node now name the agent or tool that ran it. The node event carried no `agent_id`, so
   every `node.executed` entry was attributed to `system` (CEMAF-041).
+- A recorded `ContextPatch` and an `AuditEntry` keep their own copy of the value, payload and metadata they
+  were given. Changing the caller's object afterwards used to rewrite `patch_history` and the audit entry
+  (CEMAF-042).
 
 ## [4.4.0] - 2026-12-01
 
