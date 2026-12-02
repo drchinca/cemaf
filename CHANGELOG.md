@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The citation membership gate fails on output it cannot inspect (a `model_dump()` that raises used to count
   as "no citations" and pass), checks the `[SOURCE: id]` tags CEMAF's own prompts ask for, and says "no citations
   found" instead of "all cited sources known" when nothing was cited (CEMAF-043).
+- Citation events and access-denied audit writes are no longer dropped silently: the publish task is kept, a
+  failure is logged, and emitting a citation event with no running event loop logs a warning (CEMAF-044).
 
 ## [4.4.0] - 2026-12-01
 
