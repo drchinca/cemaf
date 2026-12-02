@@ -13,6 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tracked citations to the retrieved bytes, records the gate outcome of every node (a rejection always, an
   acceptance when the gate is named) and the digest of the output (CEMAF-038).
 
+### Fixed
+
+- A run that is cancelled mid-node now leaves a closed run record with `success=False` and an error. It used to
+  leave the record open, with `success=True` and no completion time (CEMAF-039).
+- A run record no longer says a run succeeded before it has ended: `RunRecord.success` starts `False`, and a
+  record loaded without a `success` field is not a success (CEMAF-039).
+- When a subscriber raises on `dag.completed`, the run result and the run record now agree that the run failed.
+  The record used to say success while `run()` raised `RuntimeError: No run in progress` (CEMAF-039).
+- `AsyncEventBus` logs a failing handler when no `on_error` callback is set; the failure used to vanish
+  (CEMAF-039).
+
 ## [4.4.0] - 2026-12-01
 
 Run evidence: one signed file per agent run that anyone can check offline with a public key, with third-party

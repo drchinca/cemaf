@@ -1,6 +1,7 @@
 """Tests for events module."""
 
 import asyncio
+import logging
 
 import pytest
 
@@ -191,6 +192,21 @@ class TestInMemoryEventBus:
 
         assert len(received) == 3
 
+    async def test_a_failing_handler_reaches_the_publisher_and_stops_delivery(self) -> None:
+        bus = InMemoryEventBus()
+        received: list[Event] = []
+
+        def failing_handler(event: Event) -> None:
+            raise ValueError("handler broke")
+
+        bus.subscribe("test", failing_handler)
+        bus.subscribe("test", received.append)
+
+        with pytest.raises(ValueError, match="handler broke"):
+            await bus.publish(Event.create(type="test"))
+
+        assert received == []
+
     async def test_sync_handler(self) -> None:
         """Test with synchronous handler."""
         bus = InMemoryEventBus()
@@ -251,6 +267,24 @@ class TestAsyncEventBus:
 
         assert len(received) == 1  # Good handler still ran
         assert len(errors) == 1  # Error was captured
+
+    async def test_a_failing_handler_is_logged_when_no_error_callback_is_set(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        bus = AsyncEventBus()
+        received: list[Event] = []
+
+        async def failing_handler(event: Event) -> None:
+            raise ValueError("handler broke")
+
+        bus.subscribe("test", failing_handler)
+        bus.subscribe("test", received.append)
+
+        with caplog.at_level(logging.ERROR, logger="cemaf.events.bus"):
+            await bus.publish(Event.create(type="test"))
+
+        assert len(received) == 1
+        assert "handler broke" in caplog.text
 
 
 # =============================================================================
