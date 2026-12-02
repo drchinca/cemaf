@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -87,8 +88,8 @@ class AuditEntry:
             run_id=run_id,
             source=source,
             correlation_id=correlation_id,
-            payload=payload or {},
-            metadata=metadata or {},
+            payload=copy.deepcopy(payload) if payload else {},
+            metadata=copy.deepcopy(metadata) if metadata else {},
             actor=actor,
         )
 
