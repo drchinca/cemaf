@@ -1039,6 +1039,15 @@ class DAGExecutor:
                     "run_id": str(run_id),
                     "workspace_id": _workspace_scope,
                 }
+                # Name who did the work, so the audit entry is attributed to the agent
+                # or tool instead of the framework.
+                _agent_id = result.metadata.get("agent_id") or (
+                    node.ref_id if node.type == NodeType.AGENT else ""
+                )
+                if isinstance(_agent_id, str) and _agent_id:
+                    _payload["agent_id"] = _agent_id
+                elif node.type == NodeType.TOOL and node.ref_id:
+                    _payload["tool_id"] = node.ref_id
                 if _recovery_attempts is not None:
                     _payload["recovery_attempts"] = _recovery_attempts
                 if _gate_rejected:
