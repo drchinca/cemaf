@@ -12,6 +12,7 @@ and avoid circular imports with cemaf.context.context.
 Type imports happen at runtime within methods that need them.
 """
 
+import copy
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -106,6 +107,10 @@ class ContextPatch:
 
     # Auto-generated
     id: str = field(default_factory=lambda: generate_id("patch"))
+
+    def __post_init__(self) -> None:
+        # Keep our own copy, so the record cannot change when the caller's object does.
+        object.__setattr__(self, "value", copy.deepcopy(self.value))
 
     @classmethod
     def set(
