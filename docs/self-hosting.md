@@ -73,7 +73,7 @@ All meta-agents are registered by `meta.registry.register_meta_agents()` and dis
 | `TraceAnalyzerTool` | Trace summary + anomaly findings | Pulls execution events from `audit/`, runs z-score detection on quality scores |
 | `KnowledgeGraphTool` | KG query result / mutation receipt | Reads/writes entities + relations stored as `MemoryItem`s at PROJECT scope |
 
-All meta-tools implement the standard `Tool` ABC, return `Result[T]`, and emit the same OTel GenAI spans as user tools.
+All meta-tools implement the standard `Tool` ABC, return `Result[T]`, and are recorded the same way as user tools.
 
 ## Pre-built meta-DAGs
 
@@ -144,7 +144,7 @@ The pattern mirrors user-agent extension. There is no meta-only ceremony.
    - Unit test: agent in isolation with stub tools.
    - Integration test: `create_meta_executor()` → run the DAG → assert outputs land in `final_context`.
 
-Because meta-agents are standard agents, they automatically inherit observability (`gen_ai.*` spans), eval gating (if registered with `OnlineEvalPipeline`), and budget guardrails.
+Because meta-agents are standard agents, they automatically inherit observability (run record, events, `cemaf.dag.run` spans when a tracer is supplied), eval gating (if registered with `OnlineEvalPipeline`), and budget guardrails.
 
 ## Operational notes
 
