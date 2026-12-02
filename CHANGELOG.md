@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The record used to say success while `run()` raised `RuntimeError: No run in progress` (CEMAF-039).
 - `AsyncEventBus` logs a failing handler when no `on_error` callback is set; the failure used to vanish
   (CEMAF-039).
+- README and `docs/self-hosting.md` no longer claim OpenTelemetry GenAI attribute names (`gen_ai.*`); the code
+  emits its own names (`LLMCall` fields, `cemaf.llm.*` metrics, `cemaf.dag.run` spans) (CEMAF-040).
 
 ## [4.4.0] - 2026-12-01
 
