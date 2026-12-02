@@ -237,3 +237,92 @@ def test_signed_audit_entry_roundtrip(registry: Any, sample_entry: Any) -> None:
     assert restored.type == sample_entry.type
     assert restored.run_id == sample_entry.run_id
     assert restored.payload == sample_entry.payload
+
+
+# ---------------------------------------------------------------------------
+# What the signature covers
+# ---------------------------------------------------------------------------
+
+
+def _fixed_entry(*, actor: Any = None, payload: Any = None) -> Any:
+    from datetime import UTC, datetime
+
+    from cemaf.audit.models import AuditEntry, AuditEntryType
+
+    return AuditEntry(
+        id="audit_fixed",
+        type=AuditEntryType.NODE_EXECUTED,
+        timestamp=datetime(2026, 12, 1, tzinfo=UTC),
+        run_id="run-1",
+        source="dag_executor",
+        correlation_id="run-1",
+        payload={"node_id": "draft"} if payload is None else payload,
+        metadata={},
+        actor=actor,
+    )
+
+
+def test_an_entry_without_an_actor_keeps_the_form_signed_before_actors_were_covered() -> None:
+    from cemaf.audit.signing import _canonical_payload
+
+    assert _canonical_payload(_fixed_entry()) == (
+        b'{"correlation_id":"run-1","id":"audit_fixed","metadata":{},"payload":{"node_id":"draft"},'
+        b'"run_id":"run-1","source":"dag_executor","timestamp":"2026-12-01T00:00:00+00:00",'
+        b'"type":"node.executed"}'
+    )
+
+
+def test_the_actor_is_covered_by_the_signature(registry: Any) -> None:
+    from dataclasses import replace
+
+    from cemaf.audit.models import Actor, ActorKind
+
+    drafter = Actor(kind=ActorKind.AGENT, id="drafter", resolved_from="payload.agent_id")
+    signed = registry.sign(_fixed_entry(actor=drafter))
+
+    assert signed.actor == drafter
+    assert registry.verify(signed)
+    assert signed.to_audit_entry().actor == drafter
+    reattributed = replace(signed, actor=replace(drafter, id="someone-else"))
+    assert not registry.verify(reattributed)
+    assert not registry.verify(replace(signed, actor=None))
+    assert not registry.verify(replace(registry.sign(_fixed_entry()), actor=drafter))
+
+
+def test_a_rewritten_signer_key_id_fails_verification_under_that_key(
+    env_key_provider: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from cemaf.audit.signing import EnvKeyProvider, SigningKeyRegistry
+
+    monkeypatch.setenv("CEMAF_SIGNING_KEY_SECOND", _seed_to_b64(_gen_ed25519_seed()))
+    both = SigningKeyRegistry(
+        providers={env_key_provider.key_id: env_key_provider, "second": EnvKeyProvider("second")},
+        current_key_id=env_key_provider.key_id,
+    )
+    signed = both.sign(_fixed_entry())
+    relabelled = replace(signed, signer_key_id="second")
+
+    assert both.verify(signed)
+    assert not both.verify(relabelled)
+    assert both.verify_any(relabelled)  # verify_any ignores the key id; verify_chain no longer uses it
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"score": float("nan")},
+        {"score": float("inf")},
+        {1: "integer key"},
+        {"when": __import__("datetime").datetime(2026, 12, 1)},
+        {"tags": {"a", "b"}},
+        {"nested": [{"deep": object()}]},
+    ],
+    ids=["nan", "infinity", "integer-key", "datetime", "set", "object"],
+)
+def test_a_payload_with_no_single_json_form_cannot_be_signed(registry: Any, payload: Any) -> None:
+    from cemaf.audit.exceptions import UnsignablePayload
+
+    with pytest.raises(UnsignablePayload):
+        registry.sign(_fixed_entry(payload=payload))

@@ -21,8 +21,11 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+from cemaf.audit.exceptions import UnsignablePayload
 
 if TYPE_CHECKING:
     from cemaf.audit.models import AuditEntry
@@ -143,7 +146,7 @@ def _canonical_payload(entry: AuditEntry) -> bytes:
     ``signer_key_id``, ``signature_algorithm``) are excluded so the
     canonical form is stable regardless of which key was used.
     """
-    doc = {
+    doc: dict[str, object] = {
         "id": entry.id,
         "type": entry.type if isinstance(entry.type, str) else entry.type.value,
         "timestamp": entry.timestamp.isoformat(),
@@ -153,7 +156,32 @@ def _canonical_payload(entry: AuditEntry) -> bytes:
         "payload": entry.payload,
         "metadata": entry.metadata,
     }
-    return json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    # Present only when set, so entries signed before actors were covered still verify.
+    if entry.actor is not None:
+        doc["actor"] = entry.actor.to_dict()
+    _require_one_json_form(value=doc, where="entry")
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _require_one_json_form(*, value: object, where: str) -> None:
+    """Refuse values that JSON would coerce or cannot hold, so one entry has one signed form."""
+    if value is None or isinstance(value, str | bool | int):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise UnsignablePayload(f"{where} holds {value!r}, which JSON cannot represent")
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise UnsignablePayload(f"{where} has a key that is not text: {key!r}")
+            _require_one_json_form(value=item, where=f"{where}.{key}")
+        return
+    if isinstance(value, list | tuple):
+        for index, item in enumerate(value):
+            _require_one_json_form(value=item, where=f"{where}[{index}]")
+        return
+    raise UnsignablePayload(f"{where} holds a {type(value).__name__}, which has no JSON form")
 
 
 class SigningKeyRegistry:

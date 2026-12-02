@@ -4,7 +4,8 @@ PostgreSQL-backed AuditLog with Ed25519 signature storage.
 The log only ever INSERTs and SELECTs, but this module does not revoke UPDATE or
 DELETE — grant the application role INSERT + SELECT only to make the table
 append-only at the database level. With a signing registry, ``verify_chain``
-detects any row edited after it was written. Entries are signed one by one and
+detects any row edited after it was written, including a row whose signer key id
+or actor was changed. Entries are signed one by one and
 do not reference each other, so a deleted, reordered or missing row is not
 detected. The table is not partitioned.
 
@@ -17,7 +18,8 @@ import json
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from cemaf.audit.models import AuditEntry, AuditEntryType
+from cemaf.audit.exceptions import AuditEntryConflict
+from cemaf.audit.models import Actor, AuditEntry, AuditEntryType
 
 if TYPE_CHECKING:
     from cemaf.audit.signing import SigningKeyRegistry
@@ -108,8 +110,11 @@ class PostgresAuditLog:
             signature           BYTEA,
             signer_key_id       TEXT,
             signature_algorithm TEXT        DEFAULT 'ed25519',
+            actor               JSONB,
             PRIMARY KEY (id)
         );
+
+        ALTER TABLE {schema}.audit_log ADD COLUMN IF NOT EXISTS actor JSONB;
 
         CREATE INDEX IF NOT EXISTS idx_al_run_ts
             ON {schema}.audit_log (run_id, timestamp);
@@ -149,25 +154,39 @@ class PostgresAuditLog:
         sql = f"""
         INSERT INTO {self._schema}.audit_log
             (id, type, timestamp, run_id, source, correlation_id,
-             payload, metadata, signature, signer_key_id, signature_algorithm)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+             payload, metadata, signature, signer_key_id, signature_algorithm, actor)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         ON CONFLICT (id) DO NOTHING
+        RETURNING id
         """
+        same_content_sql = f"""
+        SELECT type = $2 AND timestamp = $3 AND run_id = $4 AND source = $5
+               AND correlation_id IS NOT DISTINCT FROM $6
+               AND payload = $7::jsonb AND metadata = $8::jsonb
+               AND actor IS NOT DISTINCT FROM $9::jsonb
+        FROM {self._schema}.audit_log WHERE id = $1
+        """  # nosec B608
+        content = (
+            entry.id,
+            entry.type.value,
+            entry.timestamp,
+            entry.run_id,
+            entry.source,
+            entry.correlation_id,
+            json.dumps(entry.payload),
+            json.dumps(entry.metadata),
+        )
+        actor = None if entry.actor is None else json.dumps(entry.actor.to_dict())
         async with pool.acquire() as conn:
-            await conn.execute(
-                sql,
-                entry.id,
-                entry.type.value,
-                entry.timestamp,
-                entry.run_id,
-                entry.source,
-                entry.correlation_id,
-                json.dumps(entry.payload),
-                json.dumps(entry.metadata),
-                signature,
-                signer_key_id,
-                sig_alg or "ed25519",
+            inserted = await conn.fetchval(
+                sql, *content, signature, signer_key_id, sig_alg or "ed25519", actor
             )
+            if inserted is not None:
+                return
+            # The id is already stored. The same entry again is a no-op; different content is an error.
+            if not await conn.fetchval(same_content_sql, *content, actor):
+                message = f"audit entry {entry.id!r} is already stored with different content"
+                raise AuditEntryConflict(f"{message}; nothing was overwritten")
 
     async def query(
         self,
@@ -204,7 +223,7 @@ class PostgresAuditLog:
 
         sql = f"""
         SELECT id, type, timestamp, run_id, source,
-               correlation_id, payload, metadata
+               correlation_id, payload, metadata, actor
         FROM {self._schema}.audit_log
         {where}
         ORDER BY timestamp ASC
@@ -256,7 +275,7 @@ class PostgresAuditLog:
 
         sql = f"""
         SELECT id, type, timestamp, run_id, source,
-               correlation_id, payload, metadata,
+               correlation_id, payload, metadata, actor,
                signature, signer_key_id, signature_algorithm
         FROM {self._schema}.audit_log
         WHERE run_id = $1
@@ -279,7 +298,8 @@ class PostgresAuditLog:
                 signature=bytes(sig),
                 signer_key_id=row["signer_key_id"] or "",
             )
-            if not self._signing_registry.verify_any(signed):
+            # Verify under the key the row names; a rewritten key id must not pass.
+            if not self._signing_registry.verify(signed):
                 return False, row["id"]
 
         return True, None
@@ -299,6 +319,9 @@ class PostgresAuditLog:
             payload = json.loads(payload)
         if isinstance(metadata, str):
             metadata = json.loads(metadata)
+        actor = row["actor"]
+        if isinstance(actor, str):
+            actor = json.loads(actor)
 
         return AuditEntry(
             id=row["id"],
@@ -309,4 +332,5 @@ class PostgresAuditLog:
             correlation_id=row["correlation_id"],
             payload=payload or {},
             metadata=metadata or {},
+            actor=None if actor is None else Actor.from_dict(actor),
         )

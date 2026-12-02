@@ -53,6 +53,15 @@ class Actor:
         """The framework itself is the actor (no agent/tool attribution)."""
         return cls(kind=ActorKind.SYSTEM, id="system", resolved_from="system")
 
+    def to_dict(self) -> dict[str, str]:
+        """The form an actor is signed and stored in."""
+        return {"kind": self.kind.value, "id": self.id, "resolved_from": self.resolved_from}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, str]) -> Actor:
+        """Read an actor back from its stored form."""
+        return cls(kind=ActorKind(data["kind"]), id=data["id"], resolved_from=data["resolved_from"])
+
 
 @dataclass(frozen=True, slots=True)
 class AuditEntry:
