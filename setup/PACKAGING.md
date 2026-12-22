@@ -37,7 +37,7 @@ CEMAF uses the modern `pyproject.toml` format. The package structure is:
 cemaf/
 ├── pyproject.toml          # Package configuration
 ├── README.md               # Package description
-├── LICENSE                 # CEMAF Model Training License
+├── LICENSE                 # MIT + NO CLAUDE License with additional terms
 ├── src/
 │   └── cemaf/             # Main package
 │       ├── __init__.py

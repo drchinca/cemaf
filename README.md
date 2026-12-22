@@ -5,7 +5,7 @@
 [![Project Status: 3.1](https://img.shields.io/badge/Status-3.1-green?style=flat-square)](https://github.com/drchinca/cemaf)
 [![Discord](https://img.shields.io/badge/Discord-Join_Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/C8ZXAbD8)
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/License-CEMAF%20MITNC-blue?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-MITNC--1.0%20%2B%20additional%20terms-red?style=flat-square)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-4000+_Passing-success?style=flat-square&logo=pytest&logoColor=white)](.)
 [![Coverage](https://img.shields.io/badge/Coverage-80%25-brightgreen?style=flat-square)](.)
 [![CI](https://img.shields.io/github/actions/workflow/status/drchinca/cemaf/ci.yml?branch=main&style=flat-square&logo=github&label=CI)](https://github.com/drchinca/cemaf/actions/workflows/ci.yml)
@@ -850,7 +850,7 @@ CEMAF operates as an **open startup**: roadmap, decisions, metrics, and tradeoff
 
 ## License
 
-The [CEMAF Model Training License](LICENSE) adapts [MITNC-1.0](https://github.com/the-shop/mitnc).
+CEMAF uses [MIT + NO CLAUDE (MITNC-1.0)](https://github.com/the-shop/mitnc) with [additional terms in §2(e)](LICENSE).
 It excludes Anthropic and OpenAI from the license grant and prohibits other AI labs from training
 models on CEMAF or data derived from it. Independent users may choose their tools, including Claude
 and ChatGPT, for permitted work. Redistributors must preserve the exclusions and training restrictions.

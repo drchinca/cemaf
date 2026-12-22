@@ -64,7 +64,7 @@ version = "{VERSION}"
 description = "Check a run evidence pack offline with only a public key"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "LicenseRef-CEMAF-MITNC-1.0"
+license = "LicenseRef-MITNC-1.0-Additional-Terms"
 license-files = ["LICENSE"]
 dependencies = ["cryptography>=42.0"]
 

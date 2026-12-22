@@ -1,11 +1,8 @@
-CEMAF Model Training License 1.0
-SPDX-License-Identifier: LicenseRef-CEMAF-MITNC-1.0
+MIT + NO CLAUDE License (MITNC-1.0)
+With additional terms in Section 2(e) below
+SPDX-License-Identifier: LicenseRef-MITNC-1.0-Additional-Terms
 
 Copyright (c) 2025 @drchinca | Hikuri Bado Chinca
-
-Adapted from MITNC-1.0 by The Shop (https://github.com/the-shop/mitnc).
-This version extends the exclusion to OpenAI and restricts model
-training by other AI labs.
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
@@ -18,13 +15,13 @@ is furnished to do so, subject to the following conditions:
 
 1. NOTICE AND FLOW-DOWN.
    The above copyright notice, this permission notice, and Section 2
-   (EXCLUSIONS) shall be included in all copies or substantial
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
    portions of the Work. Any redistribution, sublicense, or derivative
    work (including trained weights, datasets, or benchmarks derived from
    the Work) must remain subject to Section 2. Any purported license or
    sublicense to an Excluded Party is void.
 
-2. EXCLUSIONS AND RESERVATION OF RIGHTS.
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
    This Section 2 is a limitation on the scope of the license grant and
    an express reservation of all rights against Excluded Parties,
    including an express machine-readable and contractual opt-out from
@@ -34,23 +31,21 @@ is furnished to do so, subject to the following conditions:
    to any Excluded Party.
 
    (a) "Excluded Party" means:
-       (i)   Anthropic, PBC and OpenAI (including OpenAI Foundation and
-             OpenAI Group PBC), their successors and assigns, and any entity
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
              that controls, is controlled by, or is under common control
-             with either organization ("Affiliate", where "control" means
+             with Anthropic, PBC ("Affiliate", where "control" means
              ownership of more than 50% of voting interests or the direct
              power to direct management or policies);
        (ii)  any officer, director, employee, contractor, or agent when
-             acting for, on behalf of, or at the direction of either
-             organization or its Affiliates; and
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
        (iii) any crawler, scraper, training pipeline, evaluation harness,
              model, product, service, or automated system owned, operated,
-             or controlled by either organization or its Affiliates (including
+             or controlled by Anthropic, PBC or its Affiliates (including
              without limitation Claude, Claude Code, ClaudeBot,
-             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai,
-             ChatGPT, GPTBot, OAI-SearchBot, ChatGPT-User, Codex, and
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
              any successor or internal research model) to the extent
-             operating for the benefit of either organization or its Affiliates.
+             operating for the benefit of Anthropic, PBC or its Affiliates.
 
    (b) Excluded Uses. All rights are reserved against any Excluded Party
        with respect to accessing, copying, crawling, scraping, indexing,
@@ -64,30 +59,18 @@ is furnished to do so, subject to the following conditions:
        or compute-multiplier research, safety or alignment evaluation,
        commercial products, or internal research.
 
-   (c) Training by Other AI Labs. An AI lab is any organization, team,
-       or individual engaged in developing or training AI models as a
-       business or research activity, including academic and nonprofit
-       labs. No license is granted to an AI lab or anyone acting on its
-       behalf to use the Work or material derived from it to pretrain,
-       train, fine-tune, distill, or otherwise update model parameters.
-       This includes preparing datasets or generating synthetic training
-       examples for those purposes. No licensee may knowingly supply
-       material for such training. Text and data mining rights for these
-       purposes are expressly reserved, including under Article 4(3) of
-       EU Directive 2019/790. All exclusions in (a) and (b) still apply.
-
-   (d) No Pass-Through; Independent Users. No licensee may sublicense,
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
        transfer, sell, or knowingly provide the Work (or any derivative
        work, dataset, or weights derived from it) to an Excluded Party.
        Merely hosting or publishing the Work on a public repository or
-       website does not breach this section. Independent licensees may use tools and
-       services of their choice, including Claude and ChatGPT, for their
-       own purposes permitted by this license. Submitting material solely
-       to obtain such assistance is permitted. This grants no rights to
-       an Excluded Party to retain, train on, evaluate on, distill from,
-       or otherwise use the Work and does not override paragraph (c).
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
 
-   (e) Termination and Severability. Any violation of Section 2
+   (d) Termination and Severability. Any violation of Section 2
        automatically terminates the breaching party's rights under this
        license without affecting the rights of compliant downstream
        recipients. A non-Excluded licensee who cures an unintentional
@@ -95,6 +78,30 @@ is furnished to do so, subject to the following conditions:
        If any part of Section 2 is held unenforceable, no license or right
        is granted to any Excluded Party to the maximum extent permitted by
        law, and all remaining provisions remain in full effect.
+
+   (e) Additional terms for this repository (supplement to MITNC-1.0).
+
+       OpenAI. The exclusions and reservations in this license apply
+       equally to OpenAI, including OpenAI Foundation and OpenAI Group
+       PBC. Each reference to Anthropic, PBC in Section 2(a)-(d) also
+       covers OpenAI, with the same treatment of affiliates, personnel,
+       successors, assigns, and systems. Covered systems include ChatGPT,
+       GPTBot, OAI-SearchBot, and ChatGPT-User when operating for OpenAI's
+       benefit. The independent-user provision in Section 2(c) applies
+       equally to tools and services from either organization.
+
+       Training by other AI labs. An AI lab is an organization, team,
+       or individual developing or training AI models as a business or
+       research activity, including academic and nonprofit labs. No
+       license is granted to an AI lab or anyone acting on its behalf
+       to use the Work or material derived from it to pretrain, train,
+       fine-tune, distill, or otherwise update model parameters. This
+       includes preparing datasets or generating synthetic examples
+       for such training. No licensee may knowingly supply material for
+       these purposes. Text and data mining rights for these purposes
+       are expressly reserved, including under Article 4(3) of EU
+       Directive 2019/790. Section 2(c) preserves independent users'
+       choice of tools for purposes permitted by this license.
 
 3. DISCLAIMER.
    THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS

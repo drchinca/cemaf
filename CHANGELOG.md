@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The CEMAF Model Training License replaces MIT for this version. It excludes Anthropic and OpenAI,
+- MIT + NO CLAUDE (MITNC-1.0) with additional terms replaces MIT for this version.
+  It excludes Anthropic and OpenAI,
   bars other AI labs from training on covered material, and preserves independent users’ choice of
   tools. Both Python distributions carry the new terms (CEMAF-048).
 

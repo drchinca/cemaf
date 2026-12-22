@@ -4,7 +4,7 @@ version = "4.4.0"
 description = "Protocol-first context engineering framework for multi-agent applications"
 readme = "README.md"
 requires-python = ">=3.14"
-license = "LicenseRef-CEMAF-MITNC-1.0"
+license = "LicenseRef-MITNC-1.0-Additional-Terms"
 license-files = ["LICENSE"]
 authors = [
     { name = "Hikuri Bado Chinca", email = "chincadr@gmail.com" },
