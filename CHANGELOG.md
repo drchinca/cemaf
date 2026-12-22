@@ -35,6 +35,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   found" instead of "all cited sources known" when nothing was cited (CEMAF-043).
 - Citation events and access-denied audit writes are no longer dropped silently: the publish task is kept, a
   failure is logged, and emitting a citation event with no running event loop logs a warning (CEMAF-044).
+- Signed audit entries cover the actor (when one is set), and the Postgres audit log stores it in a new nullable
+  `actor` column. Entries signed before this change still verify (CEMAF-045).
+- `PostgresAuditLog.verify_chain` verifies each row under the key its `signer_key_id` names and requires the
+  `ed25519` algorithm label, so a relabelled row fails. A damaged actor or a payload edited to a non-object fails
+  verification instead of raising or passing (CEMAF-045).
+- The signed form of an entry is the one it keeps through a database round trip: the timestamp is signed in UTC,
+  and floats that JSONB stores differently (`1e20`, `-0.0`) are signed as they come back. Such entries used to
+  fail verification with no tampering. Values with no single JSON form raise `UnsignablePayload` (CEMAF-045).
+- Appending an entry whose id is already stored with different content, or with a different signature, raises
+  `AuditEntryConflict`. The same entry again remains a no-op (CEMAF-045).
+- `PostgresAuditLog` runs no DDL when the table is already complete, so a role with only INSERT and SELECT can
+  use it and start-up no longer waits on open readers; creating or upgrading the table is serialised across
+  instances (CEMAF-045).
 
 ## [4.4.0] - 2026-12-01
 
