@@ -97,6 +97,7 @@ Full diagram + per-module details: [modules.md](modules.md).
 - [Validation](validation.md) — contract-shape validation
 - [Citation](citation.md) — source tracking and verification
 - [Run Evidence](run-evidence.md) — one signed file per run, checkable offline with a public key
+- [Plan: evidence for every agent run](architecture/run-evidence-plan.md) — proposed next steps: evidence by default, crash-safe runs, learning
 
 ### LLM Integration
 - [LLM](llm.md) — LLMClient protocol, provider adapters, decorators (moderating, resilient, instrumented), exact token counting
