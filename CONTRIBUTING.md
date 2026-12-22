@@ -284,10 +284,10 @@ Feel free to open an issue for:
 
 ## License
 
-By contributing to CEMAF, you agree that your contributions will be licensed under the [MIT License](LICENSE). This means:
+By contributing to CEMAF, you agree that your contributions will be licensed under the [CEMAF Model Training License](LICENSE). This means:
 
 - You retain copyright to your contributions
-- Your contributions will be made available under the same MIT License as the rest of the project
-- You grant the project maintainers and users the rights to use, modify, and distribute your contributions
+- Your contributions will be made available under the same CEMAF Model Training License as the rest of the project
+- You grant the project maintainers and users the rights to use, modify, and distribute your contributions subject to the exclusions and training restrictions
 
 For full details, see the [LICENSE](LICENSE) file in the repository root.

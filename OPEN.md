@@ -53,9 +53,9 @@ Pick what interests you:
 
 ## Financials
 
-- **Revenue:** $0 (open source, always free)
+- **Revenue:** $0 (source available, free of charge)
 - **Costs:** tracked manually for now
-- **Future:** optional sponsorship or support, without changing the open-source core
+- **Future:** optional sponsorship or support, without changing the source-available core
 
 ## Philosophy
 
