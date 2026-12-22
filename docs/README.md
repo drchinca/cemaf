@@ -154,4 +154,4 @@ Full diagram + per-module details: [modules.md](modules.md).
 - **Python 3.14+** | fully typed | protocol-based design
 - Glass-box audit | provenance tracking | budget enforcement | structured halt signals
 - Multiple LLM provider backends supported out-of-box; exact token counting via provider APIs
-- MIT License
+- CEMAF No AI Training License

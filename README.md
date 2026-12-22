@@ -2,11 +2,10 @@
 
 **Context Engineering Multi-Agent Framework**
 
-[![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red?style=flat-square)](https://opensource.org)
 [![Project Status: 3.1](https://img.shields.io/badge/Status-3.1-green?style=flat-square)](https://github.com/drchinca/cemaf)
 [![Discord](https://img.shields.io/badge/Discord-Join_Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/C8ZXAbD8)
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](https://opensource.org/licenses/MIT)
+[![License](https://img.shields.io/badge/License-No%20AI%20Training-blue?style=flat-square)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-4000+_Passing-success?style=flat-square&logo=pytest&logoColor=white)](.)
 [![Coverage](https://img.shields.io/badge/Coverage-80%25-brightgreen?style=flat-square)](.)
 [![CI](https://img.shields.io/github/actions/workflow/status/drchinca/cemaf/ci.yml?branch=main&style=flat-square&logo=github&label=CI)](https://github.com/drchinca/cemaf/actions/workflows/ci.yml)
@@ -28,7 +27,7 @@
 | Operator promise | Budgeted, auditable, replayable agent execution with provenance |
 | Python | 3.14+ |
 
-**Open source** context engineering infrastructure for multi-agent systems. Use CEMAF as the execution substrate, or compose its modules into an existing stack without inheriting a second application framework.
+**Source-available** context engineering infrastructure for multi-agent systems. Use CEMAF as the execution substrate, or compose its modules into an existing stack without inheriting a second application framework.
 
 [Open Knowledge Format support](docs/okf.md) connects portable Markdown knowledge
 to budgeted context, graph queries, citations, and reviewable agent proposals.
@@ -851,7 +850,7 @@ CEMAF operates as an **open startup**: roadmap, decisions, metrics, and tradeoff
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The [CEMAF No AI Training License](LICENSE) allows commercial use, modification, distribution, and model inference. It prohibits using covered code, documentation, or derived data to train or fine-tune models. This restriction applies to everyone, including OpenAI and Anthropic (Claude).
 
 ---
 

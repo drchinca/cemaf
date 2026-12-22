@@ -4,7 +4,7 @@ version = "4.4.0"
 description = "Protocol-first context engineering framework for multi-agent applications"
 readme = "README.md"
 requires-python = ">=3.14"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 authors = [
     { name = "Hikuri Bado Chinca", email = "chincadr@gmail.com" },
 ]
@@ -26,7 +26,6 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.14",

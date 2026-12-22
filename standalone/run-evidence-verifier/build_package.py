@@ -64,7 +64,7 @@ version = "{VERSION}"
 description = "Check a run evidence pack offline with only a public key"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {{ text = "MIT" }}
+license = {{ file = "LICENSE" }}
 dependencies = ["cryptography>=42.0"]
 
 [project.optional-dependencies]
