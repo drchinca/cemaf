@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tracked citations to the retrieved bytes, records the gate outcome of every node (a rejection always, an
   acceptance when the gate is named) and the digest of the output (CEMAF-038).
 
+### Changed
+
+- MIT + NO CLAUDE (MITNC-1.0) with additional terms replaces MIT for this version.
+  It excludes Anthropic and OpenAI,
+  bars other AI labs from training on covered material, and preserves independent users’ choice of
+  tools. Both Python distributions carry the new terms (CEMAF-048).
+
 ### Fixed
 
 - A run that is cancelled mid-node now leaves a closed run record with `success=False` and an error. It used to
