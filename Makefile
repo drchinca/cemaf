@@ -83,6 +83,7 @@ audit-graph:  ## Verify the showcase's module-graph matches src/cemaf/ AST
 
 audit-traces:  ## Verify inlined showcase TRACE_DATA matches on-disk JSONs
 	uv run python docs/architecture/scripts/produce_dag_trace.py --check
+	uv run python docs/architecture/scripts/record_refund_runs.py --check
 
 audit-voice:  ## Verify public Markdown avoids hype/sycophantic language
 	uv run python docs/architecture/scripts/check_doc_voice.py
@@ -106,6 +107,9 @@ check: lint typecheck audit-all  ## Pre-PR: lint + typecheck + every audit
 
 demo:  ## Regenerate the 7 real CEMAF run traces and inline them into cemaf-graph.html
 	uv run python docs/architecture/scripts/produce_dag_trace.py --inline
+
+demo-live:  ## Record the refund-desk runs with a local model (needs Ollama) and inline them
+	uv run python docs/architecture/scripts/record_refund_runs.py --record
 
 demo-step:  ## Regenerate one trace (use STEP=N, e.g. make demo-step STEP=7)
 	@if [ -z "$(STEP)" ]; then echo "usage: make demo-step STEP=N (N is 1..7)"; exit 2; fi

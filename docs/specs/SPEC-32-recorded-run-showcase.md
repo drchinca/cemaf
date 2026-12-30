@@ -1,7 +1,7 @@
 ---
 title: Recorded Run in the Showcase
 spec_id: SPEC-32
-status: Accepted
+status: Implemented
 last_reviewed: 2026-12-29
 owner: drchinca
 parent: none
@@ -135,6 +135,6 @@ Altered reply, `$48.00` to `$84.00`. The sealed pack itself does not change:
 | Entry | Test |
 |---|---|
 | §3.2, §3.4, §3.6 | `tests/unit/architecture/test_recorded_run.py` reads the page and the recording |
-| §3.3, §3.5, §4 | same file: replays captured answers through the real `DAGExecutor` |
-| §4 sealed run | same file: real `verify_run_evidence` on the recorded pack |
+| §3.3, §3.5, §4 | `tests/unit/architecture/test_refund_recorder.py` replays captured answers through the real `DAGExecutor` |
+| §4 sealed run | `test_recorded_run.py`: real `verify_run_evidence` on the recorded pack |
 | CI drift | `record_refund_runs.py --check` in the docs job and `make audit-all` |
