@@ -618,13 +618,14 @@
   #live .box.bad{background:#451226;} #live mark{background:#fb7196;color:#2a0613;font-weight:700;border-radius:3px;padding:0 4px;}
   #live ul{list-style:none;margin:12px 0 0;padding:0;} #live li.r{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line);} #live li.r b{flex:0 0 104px;color:#5eead4;} #live li.r.x,#live li.r.x b{color:#ff9db6;font-weight:700;} #live li.r.u b{color:#a9b5c9;}
   #live .log{max-height:520px;overflow:auto;position:relative;margin-top:8px;}
-  #live .log button{display:grid;grid-template-columns:52px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 10px;line-height:1.35;}
+  #live .log button{display:grid;grid-template-columns:70px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 10px;line-height:1.35;}
   #live .log time{color:#a9b5c9;font-variant-numeric:tabular-nums;} #live .log code{display:block;font-size:13px;color:#8fa0ba;} #live .log .x{color:#ff9db6;font-weight:700;} #live .log .later{opacity:.45;} #live .log [aria-current=true]{background:#1f2a3f;opacity:1;}
   #live pre{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0b0e14;border:1px solid var(--line);border-radius:9px;padding:12px;margin:0;max-height:320px;overflow:auto;} #dagInner summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;font-size:15px;}
-  #live .three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:18px;} #live .three .box{max-height:none;font-size:15px;} #live .halt{font-size:21px;font-weight:700;line-height:1.25;} #live .opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;} #live .seal{font-size:clamp(20px,2.2vw,27px);font-weight:700;line-height:1.2;}
+  #live .opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;} #live .seal{font-size:clamp(20px,2.2vw,27px);font-weight:700;line-height:1.2;}
   #live .facts{columns:2;column-gap:40px;} #live .facts li{break-inside:avoid;padding:0 0 9px 16px;text-indent:-16px;color:#b9c4d6;} #live .facts li::before{content:"•";display:inline-block;width:16px;text-indent:0;color:#2dd4bf;}
-  @media (max-width:860px){#live .duo,#live .three{grid-template-columns:minmax(0,1fr);}#live .now{min-height:0;}#live .log{max-height:340px;}#live .facts{columns:1;}}
+  @media (max-width:860px){#live .duo{grid-template-columns:minmax(0,1fr);}#live .now{min-height:0;}#live .log{max-height:340px;}#live .facts{columns:1;}}
   @media (max-width:560px){#live .who{grid-template-columns:minmax(0,1fr);}}
+#live .who i{display:block;font-style:normal;font-weight:600;margin-top:4px;color:#cbd5e1}
 </style>
 </head>
 <body data-tab="dag">
@@ -1679,20 +1680,19 @@ const SVGNS_LOCAL='http://www.w3.org/2000/svg';
 function buildLiveRun(){
   const esc=escapeHtml, sec=t=>(t/1000).toFixed(1)+' s';
   const live=document.createElement('section'); live.id='live';
-  live.innerHTML=`<h2 class="first">Watch a real run, in plain English</h2>
-    <p class="say">A small shop’s refund desk, run by CEMAF with a real AI model. CEMAF gives each agent its task, limits what it can see, checks its work and records every step. Pick a customer and press play.</p>
+  live.innerHTML=`<h2 class="first">Three customers ask for their money back</h2>
     <div class="who"></div>
     <div class="ctl"><button class="go">Play the run</button><button class="back">Back</button><button class="next">Next</button><input type="range" min="0" aria-label="Step in the run"><span class="clk"></span><select aria-label="Playback speed"><option value=".25">Quarter speed</option><option value="1" selected>Real speed</option></select></div>
     <div class="map"></div>
     <div class="duo"><div class="now"></div><div><h3>Everything that happened</h3><div class="log"></div></div></div>
-    <h2>What the AI wrote, and what CEMAF let through</h2><p class="say">The shop sets the rules. CEMAF tests every draft, sends failures back with the reason, and stops after three tries.</p><div class="three pairs"></div>
     <h2>The writer never saw the card number</h2><p class="say ctrl"></p>
-    <h2>Change the record later, and it shows</h2><p class="say">Maya’s run was sealed with a digital signature when it ended. Try altering something. These are the recorded results of CEMAF’s verifier.</p><div class="opts"></div>
+    <h2>Change the record later, and it shows</h2><p class="say">Maya’s run was sealed with a digital signature when it ended. Each button shows what CEMAF’s verifier reported when we made that change.</p><div class="opts"></div>
     <div class="duo" style="margin-top:0"><div><p class="seal"></p><ul class="finds"></ul></div><div><p class="lab slab" style="margin-top:0"></p><div class="box stext" style="max-height:none"></div></div></div>
-    <h2>What is real here</h2><ul class="facts"></ul>`;
+    <h2>What this does and doesn’t show</h2><ul class="facts"></ul>`;
   const q=s=>live.querySelector(s);
   const R=Object.fromEntries(LIVE_RUNS.runs.map(r=>[r.case.customer.toLowerCase(),r])), names=Object.keys(R);
-  const BLURB={maya:'Broken lamp. The first draft was sent back, then fixed.',tom:'Too late, and demanding $500. Declined.',priya:'The price is missing. The AI made one up.'};
+  const drafts=r=>r.events.filter(e=>e.kind==='gate.checked').length;
+  const outcome=r=>r.sent?`${r.events.some(e=>/^write_refund/.test(e.data.payload?.node_id))?'Refund':'Decline'} letter approved on draft ${drafts(r)}`:`Nothing sent after ${drafts(r)} drafts`;
   const madeUp=(d,r)=>(d.draft.match(/\$\s?\d[\d,]*(?:\.\d\d)?/g)||[]).filter(a=>a.replace(' ','')!==r.case.amount);
   const hot=(s,l)=>l.reduce((h,w)=>h.replaceAll(esc(w),'<mark>'+esc(w)+'</mark>'),esc(s));
   const gates=r=>r.events.filter(e=>e.kind==='gate.checked');
@@ -1706,14 +1706,14 @@ function buildLiveRun(){
       case'dag.started':return{h:`${me}’s email arrives`,b:box('The email',esc(r.case.email))};
       case'dag.completed':return{h:'The run is finished',p:`It took ${sec(r.total_ms)} from email to saved reply.`,b:box('The reply',esc(r.sent))};
       case'task.started':
-        if(n==='review')return{h:'CEMAF opens the case for three reviewers',p:'Each is a separate AI agent.',b:box('What they were given',esc(p.inputs.text))};
+        if(n==='review')return{h:'CEMAF opens the case for three reviewers',p:'Each is a separate AI agent. All three read the same email, order file and policy.',b:box('What they were given',esc(p.inputs.text))};
         if(n.startsWith('write'))return{h:'CEMAF hands the case to the writer',p:`The vote chose this path. The other writer, for ${n.endsWith('refund')?'a decline':'a refund'}, never starts.`,b:box('The writer’s task',esc(p.inputs.text))};
         return{h:'The approved letter goes to the outbox',b:box('Exactly what was passed on',esc(p.inputs.text))};
       case'task.completed':
         if(n==='review'){const b=p.council.ballots;return{h:`The vote: ${b.filter(x=>x.choice===p.output).length} of ${b.length} say ${esc(p.output)}`,p:'CEMAF counted the votes. The result decides which writer starts.',b:b.map(x=>box(`${esc(x.member_id)}: ${esc(x.choice)}`,esc(x.rationale))).join('')};}
         if(n.startsWith('write'))return{h:'The letter is approved',p:'Only now can the next step start.',b:box('Approved letter',esc(p.output))};
         return{h:'Sending step finished',p:'CEMAF marks the last step as done.'};
-      case'task.failed':return n?{x:1,h:'CEMAF stops the run',p:`${gates(r).length} drafts, ${gates(r).length} failures. Nothing after this step starts.`,b:box('The engine’s own message',esc(p.error),'bad')}:{x:1,h:'Nothing was sent',p:`The run is recorded as failed after ${sec(r.total_ms)}. ${me} does not get a letter with a wrong amount, and staff can see why.`};
+      case'task.failed':return n?{x:1,h:'CEMAF stops the run',p:`${gates(r).length} drafts, ${gates(r).length} failures. Nothing after this step starts.`,b:box('The engine’s own message',esc(p.error),'bad')}:{x:1,h:'Nothing was sent',p:`The run is recorded as failed after ${sec(r.total_ms)}. The outbox step never ran.`};
       case'model.asked':return{h:`${esc(d.who)} asks the AI model`,p:'The complete request, word for word.',b:box('Instructions',esc(d.system))+box('Message',esc(d.user))};
       case'model.answered':return{h:d.purpose==='vote'?`${esc(d.who)} votes`:'The writer hands in a draft',p:`Answered in ${sec(d.ms)}. The model read ${d.tokens_in} tokens and wrote ${d.tokens_out} (a token is a piece of a word).`,b:box('The answer, word for word',esc(d.text))};
       case'writer.context':return d.attempt===1?{h:'CEMAF chooses what the writer may see',p:'Two of the three records are handed over. The card number is held back.',b:Object.entries(d.given).map(([k,v])=>box(k==='order_file'?'Order file':'Refund policy',esc(v))).join('')}:{h:`Try ${d.attempt}: the writer gets the reason`,p:'The draft failed, so CEMAF asks again and says what to fix.',b:box('Reason sent back',esc(d.hints.at(-1).detail),'bad')};
@@ -1722,7 +1722,7 @@ function buildLiveRun(){
         return{x:!d.passed,h:d.passed?`Draft ${g} passes every rule`:made?'Caught: the AI made up a price':g===gates(r).length?`Draft ${g} fails too`:`Draft ${g} is sent back`,
           p:made?'The order file has no price. The AI wrote '+esc(wrong[0])+' anyway. CEMAF blocked it.':d.passed?'The letter may go out.':`It broke ${f} of the shop’s ${d.rules.length} rules.`,
           b:box('Draft '+g,d.passed?esc(d.draft):hot(d.draft,wrong),d.passed?'':'bad')+'<ul>'+d.rules.map(x=>`<li class="r ${x.ok?'':'x'}"><b style="flex-basis:46px">${x.ok?'Pass':'Fail'}</b><span>${esc(x.rule)}</span></li>`).join('')+'</ul>'};}
-      case'outbox.saved':return{h:'The reply is saved to the outbox',p:`${d.bytes} bytes, saved as a file. This demo does not send real email.`,b:box('The reply',esc(d.text))};
+      case'outbox.saved':return{h:'The reply is saved to the outbox',p:`${d.bytes} bytes, kept in this recording. The demo sends no real email.`,b:box('The reply',esc(d.text))};
     }
     return{h:esc(e.kind)};
   }
@@ -1735,7 +1735,7 @@ function buildLiveRun(){
     r.events.slice(0,k+1).forEach(e=>{
       const d=e.data,p=d.payload||{},n=String(p.node_id||''),w=/refund/.test(n+(d.who||''))?'wr':'wd';
       if(e.kind==='dag.started')put('mail','on','Just arrived');
-      if(e.kind==='task.started'&&n==='review'){put('mail','ok','Received');['r1','r2','r3'].forEach(i=>put(i,'idle','Waiting'));}
+      if(e.kind==='task.started'&&n==='review'){put('mail','ok','Received');['r1','r2','r3'].forEach(i=>put(i,'idle','Waiting'));['order','policy'].forEach(i=>put(i,'ok','Given to reviewers'));}
       if(e.kind==='model.asked')d.purpose==='vote'?put(REV[d.who],'on','Thinking…'):put(w,'on',`Writing draft ${tries}…`);
       if(e.kind==='model.answered')if(d.purpose==='vote')put(REV[d.who],'ok','Says '+((/VOTE:\s*(\w+)/i.exec(d.text)||[])[1]||'nothing').toLowerCase());else{put(w,'ok',`Draft ${tries} written`);put('gate','on',`Testing draft ${tries}…`);back=false;}
       if(e.kind==='task.completed'&&n==='review')put('vote','ok',`${p.council.ballots.filter(x=>x.choice===p.output).length} of ${p.council.ballots.length}: ${p.output}`);
@@ -1757,7 +1757,7 @@ function buildLiveRun(){
     const writer=S.wr==='skip'?'wd':'wr';
     let s='<text class="lane" x="24" y="32">The agents and the order they work in</text><text class="lane" x="24" y="376">What is on file</text><text class="lane" x="24" y="396">about this customer</text>';
     s+=EDGES.map(([a,b])=>{const x1=N[a][0]+N[a][2],x2=N[b][0],m=(x1+x2)/2;return`<path class="e ${used(a)&&used(b)?'lit':''} ${a==='gate'&&S.out==='skip'?'cut':''}" d="M${x1},${mid(a)} C${m},${mid(a)} ${m},${mid(b)} ${x2},${mid(b)}"/>`;}).join('');
-    if(S.order){const x=N[writer][0]+89,y=N[writer][1]+H;['order','policy'].forEach(i=>{const cx=N[i][0]+85;s+=writer==='wr'?`<path class="e lit" d="M${cx},352 V328 H838 V143 H810"/>`:`<path class="e lit" d="M${cx},352 C${cx},305 ${x},320 ${x},${y}"/>`;});s+='<path class="e cut" d="M915,352 L915,318"/><path class="e cut" d="M897,318 L933,318"/>';}
+    if(S.card){const x=N[writer][0]+89,y=N[writer][1]+H;['order','policy'].forEach(i=>{const cx=N[i][0]+85;s+=writer==='wr'?`<path class="e lit" d="M${cx},352 V328 H838 V143 H810"/>`:`<path class="e lit" d="M${cx},352 C${cx},305 ${x},320 ${x},${y}"/>`;});s+='<path class="e cut" d="M915,352 L915,318"/><path class="e cut" d="M897,318 L933,318"/>';}
     if(back){const y=N[writer][1];s+=`<path class="e back" d="M954,150 C954,40 ${N[writer][0]+89},40 ${N[writer][0]+89},${y}"/><text class="retry" x="770" y="48">Sent back: try ${tries} of 3</text>`;}
     s+=Object.entries(N).map(([i,[x,y,w,t]])=>`<g class="n ${S[i]||'idle'}"><rect x="${x}" y="${y}" width="${w}" height="${H}" rx="10"/><text x="${x+14}" y="${y+26}">${t}</text><text class="s" x="${x+14}" y="${y+46}">${esc(L[i]||(i==='card'?'Confidential':['order','policy'].includes(i)?'Internal':'Not started'))}</text></g>`).join('');
     q('.map').innerHTML=`<svg viewBox="0 0 1248 432" role="img" aria-label="Diagram of the run at this moment">${s}</svg>`;
@@ -1781,10 +1781,10 @@ function buildLiveRun(){
   }
   function pick(n,start=0){
     stop(); who=n; at=start; const r=R[n];
-    q('.log').innerHTML=r.events.map((e,i)=>{const m=tell(e,r);return`<button data-i="${i}" class="${m.x?'x':''}"><time>${sec(e.t)}</time><span>${m.h}<code>${esc(e.kind)}</code></span></button>`;}).join('');
+    q('.log').innerHTML=r.events.map((e,i)=>{const m=tell(e,r);return`<button data-i="${i}" class="${m.x?'x':''}"><time>${(e.t/1000).toFixed(3)} s</time><span>${m.h}<code>${esc(e.kind)} · ${e.origin==='engine'?'CEMAF engine':'demo code'}</code></span></button>`;}).join('');
     live.querySelectorAll('.who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n)); draw();
   }
-  q('.who').innerHTML=names.map(n=>`<button data-n="${n}"><b>${esc(R[n].case.customer)}</b>${BLURB[n]}</button>`).join('');
+  q('.who').innerHTML=names.map(n=>`<button data-n="${n}"><b>${esc(R[n].case.customer)}</b>${esc(R[n].case.item)}, delivered ${R[n].case.days} days ago<i>${outcome(R[n])}</i></button>`).join('');
   q('.who').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.n);};
   q('.log').onclick=e=>{const b=e.target.closest('button');if(b){stop();at=+b.dataset.i;draw(false);}};
   q('.go').onclick=()=>{if(timer)return stop(),draw();if(at>=R[who].events.length-1)at=0;draw();live.classList.add('playing');q('.go').textContent='Pause';tick();};
@@ -1793,7 +1793,6 @@ function buildLiveRun(){
   live.addEventListener('keydown',e=>e.stopPropagation()); // the page's g/d and demo shortcuts must not fire from these controls
 
   const worst=r=>{const f=gates(r).filter(x=>!x.data.passed);return f.find(x=>madeUp(x.data,r).length)||f[0];};
-  q('.pairs').innerHTML=names.map(n=>{const r=R[n],g=worst(r);return`<article><h3>${esc(r.case.customer)}</h3>${box(`Caught: draft ${gates(r).indexOf(g)+1} of ${gates(r).length}`,hot(g.data.draft,madeUp(g.data,r)),'bad')}<p class="lab">Rules it broke</p><p class="say">${g.data.rules.filter(x=>!x.ok).map(x=>esc(x.rule)).join('.<br>')}.</p><p class="lab">Sent</p>${r.sent?`<div class="box">${esc(r.sent)}</div>`:'<div class="box halt">Nothing. CEMAF stopped the letter.</div>'}</article>`;}).join('');
   const asked=LIVE_RUNS.runs.reduce((a,r)=>a+r.prompts_checked,0),leaks=LIVE_RUNS.runs.filter(r=>r.card_in_prompts).length,ctl=LIVE_RUNS.runs.map(r=>r.visible);
   q('.ctrl').textContent=`The card is marked confidential and the agents are cleared only for internal information. We searched all ${asked} requests sent to the AI model: the card number was in ${leaks}. Repeating the lookup with confidential clearance returned the card for ${ctl.filter(x=>x.confidential.includes('card_on_file')).length} of ${ctl.length} customers, so the clearance is what kept it out.`;
   const V=R.maya.evidence,O={untouched:['Leave it alone','The record checks out','The reply',esc(R.maya.sent)],edited_reply:[`Change ${V.edited_from} to ${V.edited_to} in the reply`,'Altered: this is not the reply that was sealed','The altered reply',hot(V.forged,[V.edited_to])],edited_order:[`Change “${V.order_from}” to “${V.order_to}” in the order file`,'Altered: this is not the order file the agents used','The altered order file',hot(R.maya.order_file.replace(V.order_from,V.order_to),[V.order_to])]};
@@ -1803,7 +1802,7 @@ function buildLiveRun(){
     live.querySelectorAll('.opts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));}
   q('.opts').innerHTML=Object.entries(O).map(([k,o])=>`<button data-k="${k}">${esc(o[0])}</button>`).join(''); q('.opts').onclick=e=>{const b=e.target.closest('button');if(b)seal(b.dataset.k);}; seal('edited_reply');
   const all=LIVE_RUNS.runs.flatMap(r=>r.events),day=new Date(LIVE_RUNS.runs[0].started).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-  q('.facts').innerHTML=[`The runs are real: CEMAF ${esc(LIVE_RUNS.cemaf)} with the AI model ${esc(LIVE_RUNS.model)} on one Mac, recorded ${day}. Times, prompts and answers are as recorded.`,'The customers, orders and card numbers are invented for this demo.',`Of ${all.length} recorded entries, ${all.filter(e=>e.origin==='engine').length} are events from CEMAF’s engine. The demo’s own agents and rules logged the others. The raw record marks which is which.`,'CEMAF enforces the rules it is given. It cannot catch a mistake no rule covers.','The writer was not told the rules in advance, so you can see the check working.','This is one recording per customer. The model can answer differently another time.'].map(x=>`<li>${x}</li>`).join('');
+  q('.facts').innerHTML=[`Recorded ${day} on one Mac: CEMAF ${esc(LIVE_RUNS.cemaf)}, AI model ${esc(LIVE_RUNS.model)}.`,'The customers, orders and card numbers are invented for this demo.',`Of ${all.length} recorded entries, ${all.filter(e=>e.origin==='engine').length} are events from CEMAF’s engine. The demo’s own agents and rules logged the others.`,'CEMAF enforces the rules it is given. It cannot catch a mistake no rule covers.','The writer was not told the rules in advance, so you can see the check working.','This is one recording per customer. The model can answer differently another time.'].map(x=>`<li>${x}</li>`).join('');
   queueMicrotask(()=>pick('priya',R.priya.events.indexOf(worst(R.priya)))); // after mount, so the log can scroll
   return live;
 }
@@ -1811,18 +1810,18 @@ function buildLiveRun(){
 function buildDagView(){
   const root=document.getElementById('dagView');
   const inner=document.createElement('div'); inner.id='dagInner';
-  inner.innerHTML='<h2>One DAG run, narrated — the double DAG</h2>';
+
 
   // ---- HERO ROW: headline + python card ----
   const hero=document.createElement('div'); hero.className='hero-row';
   const head=document.createElement('div'); head.className='hero-headline';
   head.innerHTML='<span class="eyebrow-badge">CEMAF</span>'+
-    '<p class="h-def">A Python framework for multi-agent systems with <b>context as a first-class artifact</b> and <b>glass-box observability</b> — every agent decision, every context byte, every dollar emitted as a structured event.</p>'+
+    '<p class="h-def">A Python framework for multi-agent systems with <b>context as a first-class artifact</b> and <b>glass-box observability</b>.</p>'+
     '<h1 class="h-big"><em>Every agent decision. Every context byte. Every dollar.</em></h1>'+
-    '<p class="h-sub"><b>A real run you can play</b>, told in plain English. Then <b>7 real CEMAF runs</b> with structured EventBus output, and a fully-loaded <b>demo composition</b> showing every primitive in one DAG. <b style="color:var(--t2)">→ click step 7 to see '+((TRACE_DATA.traces&&TRACE_DATA.traces['7'])?TRACE_DATA.traces['7'].events.length+' real events in '+TRACE_DATA.traces['7'].total_ms+'ms':'the full run')+'.</b></p>';
+    '<p class="h-sub">Press play to watch a shop’s refund desk run on CEMAF with a real AI model, word for word.</p>';
   hero.appendChild(head);
   const py=document.createElement('div'); py.className='py-card';
-  py.innerHTML='<div class="py-head"><span class="ttl">This produced the 7 steps ↓</span><button id="pyCopy" type="button">copy</button></div>'+
+  py.innerHTML='<div class="py-head"><span class="ttl">The code behind step 7 ↓</span><button id="pyCopy" type="button">copy</button></div>'+
     '<pre><span class="cm"># docs/architecture/scripts/produce_dag_trace.py (step 7, abridged)</span>\n'+
     'bus = <span class="fn">InMemoryEventBus</span>()\n'+
     'bus.<span class="fn">subscribe_all</span>(tracer.on_event)  <span class="cm"># every event captured</span>\n\n'+
@@ -2062,9 +2061,7 @@ function buildDagView(){
   const bridge=document.createElement('div');
   bridge.style.cssText='font-size:13px;color:var(--ink);line-height:1.55;margin:0 0 16px;padding:12px 14px;border-radius:9px;background:rgba(245,158,11,.06);border-left:3px solid var(--t2);';
   bridge.innerHTML=
-    '<b>Above:</b> 7 real runs producing real EventBus traces. '+
-    '<b>Below:</b> an illustration with example timings and prices of what one fully-loaded run looks like — every CEMAF primitive composed in a single DAG, with checkpoints, recover-lane, citations, and quality gates. '+
-    '<span style="color:var(--soft);font-style:italic">Toggle "Try breaking it" to see what burns when each primitive is removed.</span>';
+    '<h2 style="margin:0 0 4px">One DAG run, narrated — the double DAG</h2>This is an illustration with example timings and prices. It composes every CEMAF primitive in a single DAG.';
   inner.appendChild(bridge);
   inner.appendChild(statusLine);
   inner.appendChild(narrLine);

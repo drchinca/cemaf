@@ -10,16 +10,14 @@ depends_on: [SPEC-01a, SPEC-10, SPEC-11, SPEC-29]
 
 # SPEC-32: Recorded Run in the Showcase
 
-> Someone who has never written code can open `cemaf-graph.html`, press play and
-> see what CEMAF did in a real run: who voted, what was drafted, what was blocked.
-
 ## 1. Context
 
 The DAG process tab shows seven recorded runs as event rows and one animated
 double DAG with example timings. Engineers can read both. A visitor who does not
 code cannot tell what the agents were asked, what they answered or what CEMAF
-changed. This spec adds a recorded run with a real model to the same page. The
-hero, the seven runs, the double DAG and the module graph stay.
+changed. This spec adds a recorded run with a real model to the same page, exact to
+the word and the millisecond. The hero, the seven runs, the double DAG and the
+module graph stay.
 
 ```mermaid
 flowchart LR
@@ -51,7 +49,8 @@ entries are written by the demo's agents and rules: `model.asked`, `model.answer
 
 ## 3. Invariants (DbC)
 
-1. Every time, prompt, answer, vote and verdict on screen SHALL come from `LIVE_RUNS`.
+1. Every time, prompt, answer, vote and verdict on screen SHALL come from `LIVE_RUNS`,
+   and each log entry SHALL name its origin: the engine or the demo's own code.
 2. The inlined `LIVE_RUNS` SHALL equal `traces/refund-desk.json`.
 3. `WHEN the recorded answers are replayed through the current engine, THE System SHALL produce the same entry kinds, statuses and sent replies.`
 4. A full card number SHALL NOT appear in the recording or the page.
