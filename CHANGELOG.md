@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A superpowers board in `docs/architecture/cemaf-graph.html` lights up with the double DAG, and each break now changes
+  the cards, counters and output. Costs, bids and scores come from one model (CEMAF-050).
 - The double DAG in `docs/architecture/cemaf-graph.html` leads the DAG process tab, with larger cards, its player on the
   diagram and one set of break buttons. Finished cards no longer flicker (CEMAF-050).
 - `docs/architecture/cemaf-graph.html` plays three recorded refund-desk runs in plain English: every vote, prompt, draft and

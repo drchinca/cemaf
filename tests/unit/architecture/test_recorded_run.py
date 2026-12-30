@@ -10,7 +10,8 @@ import pytest
 
 from cemaf.run_evidence import FindingName, FindingStatus, verify_run_evidence
 
-ARCHITECTURE_DIR = Path(__file__).resolve().parents[3] / "docs" / "architecture"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+ARCHITECTURE_DIR = REPO_ROOT / "docs" / "architecture"
 SHOWCASE_HTML = ARCHITECTURE_DIR / "cemaf-graph.html"
 RECORDING = ARCHITECTURE_DIR / "traces" / "refund-desk.json"
 LIVE_RUNS_RE = re.compile(r"/\*LIVE-RUNS\*/const LIVE_RUNS = (.*?);/\*END-LIVE-RUNS\*/", re.DOTALL)
@@ -107,6 +108,33 @@ def test_page_says_the_reviewers_read_the_order_file(recording: dict[str, Any]) 
 def test_simulation_leads_and_has_one_set_of_controls() -> None:
     html = SHOWCASE_HTML.read_text(encoding="utf-8")
     mounted = html[html.index("function buildDagView()") :]
-    assert mounted.index("scroll.before(statusLine,bar,narrLine)") > 0
-    assert mounted.index("inner.appendChild(dual)") < mounted.index("inner.append(verify, buildLiveRun()")
+    assert mounted.index("scroll.before(tally,statusLine,bar,narrLine,powerNow)") > 0
+    assert (
+        mounted.index("inner.appendChild(dual)")
+        < mounted.index("dual.after(board, runOut)")
+        < mounted.index("inner.append(buildLiveRun()")
+    )
     assert """[data-acc="run"],[data-acc="cf"]').forEach(section=>section.remove())""" in mounted
+
+
+def test_every_superpower_names_a_source_file_that_exists() -> None:
+    html = SHOWCASE_HTML.read_text(encoding="utf-8")
+    start = html.index("const SUPERPOWERS = [")
+    board = html[start : html.index("\n];", start)]
+    sources = re.findall(r"src:'([^']+)'", board)
+
+    assert len(sources) == board.count("{name:") > 0
+    missing = [source for source in sources if not (REPO_ROOT / "src" / "cemaf" / source).is_file()]
+    assert missing == []
+
+
+def test_simulation_auction_uses_the_selector_weights() -> None:
+    html = SHOWCASE_HTML.read_text(encoding="utf-8")
+    selector = (REPO_ROOT / "src/cemaf/agents/selection.py").read_text(encoding="utf-8")
+    weights = [float(value) for value in re.findall(r"^_W_\w+ = ([\d.]+)", selector, flags=re.MULTILINE)]
+    formula = re.search(
+        r"const bid = \(load,left\) => ([\d.]+) \+ ([\d.]+)\*\(1-load\) \+ ([\d.]+)\*left;", html
+    )
+
+    assert formula is not None
+    assert [float(value) for value in formula.groups()] == weights
