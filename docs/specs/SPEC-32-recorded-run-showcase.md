@@ -59,6 +59,9 @@ entries are written by the demo's agents and rules: `model.asked`, `model.answer
 7. The page SHALL work from `file://` with no network, and at 390 px width.
 8. The double DAG SHALL come first, with one set of break buttons and its player on the diagram.
 9. A card SHALL look finished only when its step has ended, and SHALL NOT flicker while the run plays.
+10. Costs, tokens, bids and scores in the double DAG SHALL be computed from one model, so no two places disagree.
+11. `WHEN a break is on, THE System SHALL show its effect on the cards, the counters, the superpowers board and the output.`
+12. Each superpower SHALL name a source file that exists, and SHALL light only when the run reaches it.
 
 ## 4. Acceptance Criteria (BDD)
 
@@ -86,6 +89,13 @@ Feature: Recorded run in the showcase
     Given Maya's run is sealed
     When $48.00 becomes $84.00 in the reply
     Then the verifier reports the output finding as failed
+
+  Scenario: Context engineering is off
+    Given the double DAG with a $0.015 budget
+    When every source is sent to the council and the writer
+    Then spend passes the budget at the writer
+    And the budget guard stops the run before the next step
+    And nothing is published
 
   Scenario: The engine changes behaviour
     Given a recording made with an earlier engine
