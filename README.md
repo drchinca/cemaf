@@ -36,7 +36,7 @@ compact directory catalogs and load selected documents into each turn.
 
 > **See it run — 60 seconds.** Open [`docs/architecture/cemaf-graph.html`](docs/architecture/cemaf-graph.html) in a browser. Two tabs:
 > - **Module graph** — every module in `src/cemaf/` as a node, every `import` as an edge, AST-exact (regenerate with [`docs/architecture/build_graph_data.py`](docs/architecture/build_graph_data.py)).
-> - **DAG process** — 7 progressive runs (`hello → chain → parallel → council → auction → gate → full flow`) showing real `EventBus` output from actual `executor.run(dag)` calls. Regenerate and re-inline them with `make demo` ([`produce_dag_trace.py --inline`](docs/architecture/scripts/produce_dag_trace.py)).
+> - **DAG process** — press play on a real refund-desk run told in plain English: who voted, what the model wrote, what CEMAF blocked ([SPEC-32](docs/specs/SPEC-32-recorded-run-showcase.md)). Then 7 progressive runs (`hello → chain → parallel → council → auction → gate → full flow`) showing real `EventBus` output from actual `executor.run(dag)` calls. Regenerate and re-inline them with `make demo` ([`produce_dag_trace.py --inline`](docs/architecture/scripts/produce_dag_trace.py)).
 >
 > Deeper read: [`docs/architecture/deep-architecture.md`](docs/architecture/deep-architecture.md) · [`docs/architecture/cemaf-architecture.html`](docs/architecture/cemaf-architecture.html) (interactive atlas) · [`docs/architecture/spec-module-map.md`](docs/architecture/spec-module-map.md).
 

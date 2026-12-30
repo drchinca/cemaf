@@ -114,6 +114,12 @@ dependency chain above.
 | [SPEC-30](SPEC-30-run-evidence-timestamps.md) | Run Evidence Timestamps | SPEC-29 | RFC 3161 timestamps over a pack's signature; the `TimestampAuthority` port; the `anchor` finding |
 | [SPEC-29](SPEC-29-run-evidence.md) | Run Evidence | SPEC-23 | one signed file per run, checkable offline with a public key: source digests, citation-to-source binding, recorded checks; `cemaf evidence verify` |
 
+## Documentation (SPEC-32)
+
+| Spec | Title | Depends on | Scope |
+|---|---|---|---|
+| [SPEC-32](SPEC-32-recorded-run-showcase.md) | Recorded Run in the Showcase | SPEC-01a, SPEC-10, SPEC-11, SPEC-29 | a recorded run with a real model in `cemaf-graph.html`, told in plain English; replayed in CI against the current engine |
+
 ## Implementation order
 
 Specs depend in number order. PRs flat against `main`, one PR per spec — see
