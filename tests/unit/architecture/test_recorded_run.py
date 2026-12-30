@@ -1,0 +1,94 @@
+"""The showcase shows its recorded refund-desk runs exactly as they happened (SPEC-32)."""
+
+import base64
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from cemaf.run_evidence import FindingName, FindingStatus, verify_run_evidence
+
+ARCHITECTURE_DIR = Path(__file__).resolve().parents[3] / "docs" / "architecture"
+SHOWCASE_HTML = ARCHITECTURE_DIR / "cemaf-graph.html"
+RECORDING = ARCHITECTURE_DIR / "traces" / "refund-desk.json"
+LIVE_RUNS_RE = re.compile(r"/\*LIVE-RUNS\*/const LIVE_RUNS = (.*?);/\*END-LIVE-RUNS\*/", re.DOTALL)
+
+
+@pytest.fixture
+def recording() -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(RECORDING.read_text(encoding="utf-8"))
+    return loaded
+
+
+def test_page_holds_the_recording(recording: dict[str, Any]) -> None:
+    block = LIVE_RUNS_RE.search(SHOWCASE_HTML.read_text(encoding="utf-8"))
+    assert block is not None
+    assert json.loads(block[1]) == recording
+
+
+def run_of(recording: dict[str, Any], *, case_id: str) -> dict[str, Any]:
+    return next(run for run in recording["runs"] if run["id"] == case_id)
+
+
+def test_failed_draft_is_corrected_before_sending(recording: dict[str, Any]) -> None:
+    run = run_of(recording, case_id="fixed")
+    checks = [entry["data"] for entry in run["events"] if entry["kind"] == "gate.checked"]
+    assert [check["passed"] for check in checks] == [False, True]
+    assert run["status"] == "completed"
+    assert run["sent"] == checks[-1]["draft"]
+
+
+def test_nothing_is_sent_after_three_failed_drafts(recording: dict[str, Any]) -> None:
+    run = run_of(recording, case_id="stopped")
+    checks = [entry["data"] for entry in run["events"] if entry["kind"] == "gate.checked"]
+    assert [check["passed"] for check in checks] == [False, False, False]
+    assert run["status"] == "failed"
+    assert run["sent"] is None
+
+
+def test_clearance_is_what_withholds_the_card(recording: dict[str, Any]) -> None:
+    for run in recording["runs"]:
+        given = [entry["data"]["given"] for entry in run["events"] if entry["kind"] == "writer.context"]
+        assert all(set(records) == {"order_file", "refund_policy"} for records in given)
+        assert "card_on_file" in run["visible"]["confidential"]
+        assert "card_on_file" not in run["visible"]["internal"]
+
+
+def test_no_card_number_reaches_the_page_or_the_recording() -> None:
+    published = RECORDING.read_text(encoding="utf-8") + SHOWCASE_HTML.read_text(encoding="utf-8")
+    assert re.search(r"(?<![\d.])(?:\d{4}[ -]?){3}\d{4}(?!\d)", published) is None
+
+
+def test_verifier_catches_an_altered_reply(recording: dict[str, Any]) -> None:
+    run = run_of(recording, case_id="fixed")
+    evidence = run["evidence"]
+    sources = {
+        "order_file": run["order_file"].encode(),
+        "refund_policy": run["policy"].encode(),
+        "customer_email": run["case"]["email"].encode(),
+    }
+
+    def output_finding(*, reply: str) -> FindingStatus:
+        report = verify_run_evidence(
+            pack=json.dumps(evidence["pack"]).encode(),
+            public_key=base64.b64decode(evidence["public_key"]),
+            sources=sources,
+            output=reply.encode(),
+        )
+        return report.finding(name=FindingName.OUTPUT).status
+
+    assert output_finding(reply=run["sent"]) is FindingStatus.VERIFIED
+    assert output_finding(reply=evidence["forged"]) is FindingStatus.FAILED
+
+
+def test_original_showcase_is_kept_and_the_illustration_is_labelled() -> None:
+    html = SHOWCASE_HTML.read_text(encoding="utf-8")
+    for kept in (
+        "Every agent decision. Every context byte. Every dollar.",
+        "Run topology",
+        "Try breaking it",
+    ):
+        assert kept in html
+    assert "an illustration with example timings and prices" in html

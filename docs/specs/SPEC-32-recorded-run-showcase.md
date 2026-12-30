@@ -1,7 +1,7 @@
 ---
 title: Recorded Run in the Showcase
 spec_id: SPEC-32
-status: Proposed
+status: Accepted
 last_reviewed: 2026-12-29
 owner: drchinca
 parent: none

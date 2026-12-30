@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/architecture/cemaf-graph.html` plays three recorded refund-desk runs in plain English: every vote, prompt, draft and
+  rule check, and what was blocked (CEMAF-050).
 - `cemaf.run_evidence.from_run.seal_run`: one call seals a finished run into a run evidence pack. It binds the
   tracked citations to the retrieved bytes, records the gate outcome of every node (a rejection always, an
   acceptance when the gate is named) and the digest of the output (CEMAF-038).
