@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The double DAG in `docs/architecture/cemaf-graph.html` leads the DAG process tab, with larger cards, its player on the
+  diagram and one set of break buttons. Finished cards no longer flicker (CEMAF-050).
 - `docs/architecture/cemaf-graph.html` plays three recorded refund-desk runs in plain English: every vote, prompt, draft and
   rule check, and what was blocked (CEMAF-050).
 - `cemaf.run_evidence.from_run.seal_run`: one call seals a finished run into a run evidence pack. It binds the
