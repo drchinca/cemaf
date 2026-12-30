@@ -91,4 +91,14 @@ def test_original_showcase_is_kept_and_the_illustration_is_labelled() -> None:
         "Try breaking it",
     ):
         assert kept in html
-    assert "an illustration with example timings and prices" in html
+    assert "This is an illustration with example timings and prices" in html
+
+
+def test_page_says_the_reviewers_read_the_order_file(recording: dict[str, Any]) -> None:
+    for run in recording["runs"]:
+        votes = [
+            e["data"] for e in run["events"] if e["kind"] == "model.asked" and e["data"]["purpose"] == "vote"
+        ]
+        assert len(votes) == 3
+        assert all(run["order_file"] in vote["user"] and run["policy"] in vote["user"] for vote in votes)
+    assert "Given to reviewers" in SHOWCASE_HTML.read_text(encoding="utf-8")
