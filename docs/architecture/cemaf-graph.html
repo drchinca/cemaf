@@ -413,11 +413,6 @@
   /* Context node legacy SVG-text classes removed — unified .card primitive handles all variants. */
 
   /* Capability ribbon — replaces the right-rail caps list */
-  .caps-ribbon{display:grid;grid-template-columns:1fr;gap:2px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;}
-  .caps-ribbon .cap{display:grid;grid-template-columns:10px 1fr auto;gap:7px;align-items:center;padding:4px 7px;border-radius:5px;background:#0b0e14;border:1px solid var(--line);cursor:pointer;color:var(--soft);transition:background .12s,border-color .12s;}
-  .caps-ribbon .cap:hover{background:#141a26;border-color:#2b3650;color:var(--ink);}
-  .caps-ribbon .cap .dot{width:7px;height:7px;border-radius:50%;}
-  .caps-ribbon .cap small{color:#566;font-size:9.5px;}
 
   /* Counterfactual toggle cluster */
   .cf-cluster{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--soft);margin-bottom:10px;}
@@ -440,18 +435,6 @@
   .honesty{font-size:12px;color:#9aa7bd;line-height:1.5;margin-top:6px;font-style:italic;}
   .honesty b{color:var(--soft);font-style:normal;font-weight:500;}
   /* verify-the-demo block — investor proof that this maps to real code */
-  .verify{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
-    background:rgba(20,184,166,.04);font-size:11.5px;}
-  .verify .vh{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;
-    color:var(--t1);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
-  .verify .vh::before{content:"✓";font-size:13px;}
-  .verify .vrow{display:grid;grid-template-columns:170px 1fr auto;gap:10px;padding:3px 0;
-    border-top:1px solid var(--line);align-items:baseline;}
-  .verify .vrow:first-of-type{border-top:none;}
-  .verify .vk{color:var(--soft);font-weight:600;}
-  .verify .vv{color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:11px;}
-  .verify .vsrc{color:#566;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;}
-  .verify .vsrc code{color:var(--t2);background:rgba(11,14,20,.6);padding:1px 5px;border-radius:4px;}
 
   @media (max-width:640px){
     .hero-row{grid-template-columns:1fr;}
@@ -628,11 +611,25 @@
   .cf-strip button{text-align:left;padding:10px 14px;line-height:1.35;border-radius:10px;} .cf-strip button b{display:block;font-size:14.5px;} .cf-strip button span{display:block;margin-top:3px;font-size:12.5px;color:#a9b5c9;}
   .cf-diff{font-size:14px;margin:12px 0;} .dual-wrap{margin-top:12px;} .budget-rows .r span{white-space:nowrap;} .trace-line .v{overflow-wrap:anywhere;}
   .cf-diff .lbl{font-size:12px;letter-spacing:.08em;}
-  .dual-wrap .status-line{font-size:14px;} .dual-wrap .narr-line{font-size:18px;line-height:1.4;min-height:50px;color:var(--ink);margin:10px 2px 6px;}
+  .dual-wrap .status-line{font-size:14px;} .dual-wrap .narr-line{font-size:18px;line-height:1.4;min-height:26px;color:var(--ink);margin:10px 2px 6px;}
   .sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;} .sim-bar button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:#0b0e14;color:var(--ink);cursor:pointer;}
   .sim-bar #ctlPlay{min-width:112px;background:#2dd4bf;border-color:#2dd4bf;color:#06201c;} .sim-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;} .sim-bar .scrub{flex:1 1 220px;width:auto;margin:0;}
   @media (max-width:1080px){.cf-strip{grid-template-columns:repeat(2,minmax(0,1fr));} .cf-strip .cf-prompt{grid-column:1/-1;}}
   @media (max-width:560px){.cf-strip{grid-template-columns:minmax(0,1fr);} .cf-diff.show{grid-template-columns:minmax(0,1fr);} .cf-diff .arr{display:none;}}
+
+  .tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px;} .tally div{padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#0b0e14;}
+  .tally b{display:block;font-size:clamp(24px,2.6vw,36px);line-height:1.1;font-variant-numeric:tabular-nums;} .tally span{font-size:13.5px;color:#b9c4d6;}
+  .tally .decisions b{color:#2dd4bf;} .tally .context b{color:#a3c47a;} .tally .dollars b{color:#fbbf4d;} .tally .over{border-color:#f4729b;background:#3a1022;} .tally .over b{color:#ff9db6;}
+  .card-metrics{letter-spacing:-.045em;}
+  .power-now{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 14px;margin:0 0 10px;border-radius:10px;border:1px solid transparent;font-size:16px;color:#cfd8e6;}
+  .power-now.show{background:#0f2f2c;border-color:#2dd4bf;} .power-now b{color:#5eead4;} .power-now.off{background:#3a1022;border-color:#f4729b;} .power-now.off b{color:#ff9db6;}
+  .powers{margin:26px 0 30px;} .powers h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 12px;} .powers .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .powers button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#0e131d;color:#b9c4d6;cursor:pointer;transition:background .3s,border-color .3s;}
+  .powers b{font-size:17px;color:var(--ink);} .powers span{font-size:14px;line-height:1.4;margin:3px 0 8px;} .powers em{font-style:normal;font-weight:600;font-size:14px;color:#9aa7bd;margin-top:auto;} .powers code{font-size:11.5px;color:#8fa0ba;margin-top:4px;overflow-wrap:anywhere;}
+  .powers .recorded{border-style:dashed;border-color:#7c8fd0;} .powers .recorded em{color:#b4c1f5;}
+  .powers .lit{background:#0f2f2c;border-color:#2dd4bf;} .powers .lit em{color:#5eead4;} .powers .off,.powers .alarm{background:#3a1022;border-color:#f4729b;} .powers .off em,.powers .alarm em{color:#ff9db6;} .powers button:hover{border-color:#fff;} .powers button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  .run-output .ro-head .pill.bad{background:#3a1022;color:#ff9db6;border-color:#f4729b;} .run-output mark{background:#f4729b;color:#1a0610;padding:1px 4px;border-radius:3px;} .run-output .ro-body{font-size:16px;max-width:75ch;}
+  @media (max-width:1080px){.powers .grid{grid-template-columns:repeat(2,minmax(0,1fr));}} @media (max-width:560px){.powers .grid{grid-template-columns:minmax(0,1fr);} .tally div{padding:10px;} .tally span{font-size:12px;}}
 </style>
 </head>
 <body data-tab="dag">
@@ -1307,6 +1304,18 @@ addEventListener('keydown',e=>{
    ============================================================ */
 
 const T_TOTAL = 11200;
+const BUDGET_USD = 0.015;
+const STOP_T = 7140;               // the budget guard refuses to start step 6
+const UNRANKED_TOKENS = 4970;      // every source sent whole, when context engineering is off
+const STATIC_EXTRA_USD = 0.008;
+const BREAK = {NONE:'none', HALLUCINATION:'cf_fail', NO_AUCTION:'cf_static', NO_GATE:'cf_nogate', NO_CONTEXT:'cf_noctx'};
+const GATE_PARTS = [['deterministic',.20],['semantic',.40],['llm-judge',.30],['citation-membership',.10]];
+const GATE_SCORES = {pass:[1.00,.91,.81,1.00], fail:[1.00,.78,.62,.75]};
+const composite = kind => GATE_PARTS.reduce((sum,[,w],i)=>sum+w*GATE_SCORES[kind][i],0);
+const PASS_SCORE = composite('pass').toFixed(2), FAIL_SCORE = composite('fail').toFixed(2);
+const FAST_LOAD = .05, CAREFUL_LOAD = .64;
+// DefaultAgentSelector: 0.5 match + 0.3 free capacity + 0.2 budget left
+const bid = (load,left) => .5 + .3*(1-load) + .2*left;
 
 // Pricing (illustrative · generic model tiers, not a vendor price list)
 const MODEL_PRICING = {
@@ -1318,6 +1327,18 @@ function calcUsd(c){
   const p = MODEL_PRICING[c.model] || {in:0,out:0};
   return c.in_tokens*p.in + c.out_tokens*p.out;
 }
+function costOf(n,sc){
+  const unranked = sc===BREAK.NO_CONTEXT && (n.id==='a_council'||n.id==='a_writer1');
+  const extra = sc===BREAK.NO_AUCTION && n.id==='a_writer1' ? STATIC_EXTRA_USD : 0;
+  const c = {...n.cost, in_tokens: unranked ? UNRANKED_TOKENS : n.cost.in_tokens};
+  return {...c, usd: calcUsd(c)+extra};
+}
+const onPath = (n,sc) => !n.branch || (n.branch==='fail') === (sc===BREAK.HALLUCINATION);
+function spentAt(t,sc){
+  return A_NODES_BASE.filter(n=>onPath(n,sc) && t>=n.t0)
+    .reduce((sum,n)=>sum+costOf(n,sc).usd*Math.min(1,(t-n.t0)/(n.t1-n.t0)),0);
+}
+const usd = v => '$'+v.toFixed(4);
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -1326,11 +1347,11 @@ function escapeHtml(s){
    kinds: bootstrap, static, council, auction, gate, terminal, terminal-meta, heal */
 // Plain-English narration per agent — read by `narrText` under the status line
 const NARRATIVE = {
-  a_bp:       'Starting from a saved blueprint — research-publish-v3 scored 0.91 last time.',
+  a_bp:       'Starting from a saved blueprint — research-publish-v3 scored 0.88 last time.',
   a_lib:      'Librarian fetching sources across 3 memory tiers (L0 cache → L1 episodic → L2 semantic).',
   a_research: 'Researcher synthesizing findings — input grew to 1.4k tokens, will compact next.',
   a_council:  'Council of 3 agents deliberating — weighted vote: 2 vs 1 → "sufficient", continue.',
-  a_writer1:  'Writer auction — Writer.fast wins (load 5%) over Writer.careful (load 64%).',
+  a_writer1:  'Writer auction — Writer.fast wins (5% busy) over Writer.careful (64% busy).',
   a_cite:     'CitationTracker attaching 4 citations · checking each claim against retrieved evidence.',
   a_gate:     'QualityGate scoring — composite over deterministic, semantic, judge, citation-membership.',
   a_publish:  'Publisher emitting the final artifact + memory promotion to PROJECT scope.',
@@ -1364,16 +1385,16 @@ const A_NODES_BASE = [
   // pass branch
   {id:'a_publish',  name:'Publisher',        kind:'terminal',  tier:4,
     t0:9700,  t1:10300,
-    cost:{in_tokens:48,  out_tokens:24, model:'small-model', latency_ms:480}, branch:'pass'},
+    cost:{in_tokens:48,  out_tokens:24, model:'small-model', latency_ms:480}, late:[10100,10550]},
   {id:'a_harvest',  name:'BlueprintHarvester',kind:'terminal-meta', tier:3,
     t0:10350, t1:11000,
-    cost:{in_tokens:64,  out_tokens:32, model:'small-model', latency_ms:540}, branch:'pass'},
+    cost:{in_tokens:64,  out_tokens:32, model:'small-model', latency_ms:540}, late:[10600,11000]},
   // fail branch (RECOVER)
   {id:'a_heal',     name:'AutoHealManager',  kind:'heal',      tier:4,
     t0:8650,  t1:9000,
     cost:{in_tokens:32,  out_tokens:16, model:'small-model', latency_ms:280}, branch:'fail'},
   {id:'a_writer2',  name:'Writer.attempt2',  kind:'auction',   tier:2,
-    t0:9050,  t1:10400,
+    t0:9050,  t1:10000,
     cost:{in_tokens:288, out_tokens:72, model:'large-model', latency_ms:1280}, branch:'fail'},
 ];
 
@@ -1386,8 +1407,8 @@ const A_EDGES = [
   {s:'a_council',  t:'a_lib', alt:true, label:'insufficient → re-fetch'},
   {s:'a_writer1',  t:'a_cite'},
   {s:'a_cite',     t:'a_gate'},
-  {s:'a_gate',     t:'a_publish', branch:'pass', label:'pass'},
-  {s:'a_publish',  t:'a_harvest', branch:'pass'},
+  {s:'a_gate',     t:'a_publish', label:'pass'},
+  {s:'a_publish',  t:'a_harvest'},
   // RECOVER path
   {s:'a_gate',     t:'a_heal',    branch:'fail', label:'fail → recover'},
   {s:'a_heal',     t:'a_writer2', branch:'fail'},
@@ -1467,7 +1488,7 @@ const WIRES = [
   // terminal
   {agent:'a_publish',  ctx:'c_session',   type:'write', branch:'all',
     prov:{source:'Publisher', reason:'session-extract', op:'APPEND', path:'project.memory[]', add:64, evict:0}},
-  {agent:'a_harvest',  ctx:'c_blueprint', type:'write', branch:'pass',
+  {agent:'a_harvest',  ctx:'c_blueprint', type:'write', branch:'all',
     prov:{source:'BlueprintHarvester', reason:'distill-blueprint', op:'APPEND', path:'library.blueprints[]', add:0, evict:0}},
 ];
 
@@ -1490,41 +1511,50 @@ const CHECKPOINTS = [
   {id:'ck-1', t: 600,  lbl:'after BlueprintLoader', tokens:'0.1k', usd:0.000, producer:'a_bp'},
   {id:'ck-2', t:1900,  lbl:'after Librarian',       tokens:'0.4k', usd:0.001, producer:'a_lib'},
   {id:'ck-3', t:3700,  lbl:'after Researcher',      tokens:'1.8k', usd:0.002, producer:'a_research'},
-  {id:'ck-4', t:5100,  lbl:'after Council',         tokens:'2.0k', usd:0.003, producer:'a_council'},
-  {id:'ck-5', t:7700,  lbl:'after CitationTracker', tokens:'2.9k', usd:0.005, producer:'a_cite'},
+  {id:'ck-4', t:5100,  lbl:'after Council',         tokens:'1.8k', usd:0.003, producer:'a_council'},
+  {id:'ck-5', t:7700,  lbl:'after CitationTracker', tokens:'2.7k', usd:0.005, producer:'a_cite'},
 ];
 
-/* Capability ribbon — 12 lines, hover to pulse */
-const CAPS = [
-  ["Reusable blueprints",            3, ['a_bp','a_harvest','c_blueprint']],
-  ["Librarian — sources + KG",       1, ['a_lib','c_kg','c_memory']],
-  ["Researcher — synthesis",         0, ['a_research','c_research']],
-  ["Council — deliberative voting",  3, ['a_council']],
-  ["Auction — agent selection",      2, ['a_writer1','a_writer2']],
-  ["Quality gate (composite eval)",  1, ['a_gate']],
-  ["Citation membership check",      2, ['a_cite','c_citations']],
-  ["Self-healing on failure",        4, ['a_heal','a_writer2']],
-  ["Memory tiers (L0/L1/L2)",        1, ['c_memory']],
-  ["Knowledge graph",                4, ['c_kg']],
-  ["Checkpoint + replay",            0, ['a_research','a_council','a_writer1','a_cite','a_gate']],
-  ["Harvest flywheel",               3, ['a_harvest','c_blueprint']],
+CHECKPOINTS.forEach(ck=>{ ck.usd=spentAt(ck.t,BREAK.NONE); });
+
+/* Superpowers — what CEMAF adds, when the run reaches it, and the file that does it.
+   `now` returns the live reading; `off` is the break that removes it; `step` and `at` point to a recorded run. */
+const SUPERPOWERS = [
+  {name:'Audit trail', t:130, gives:'Every change has a source and a reason.', now:x=>`${x.events} events so far`, src:'audit/subscriber.py', nodes:['a_bp']},
+  {name:'Reusable blueprints', t:150, gives:'Starts from a plan that already worked.', now:()=>'research-publish-v3, scored 0.88', src:'blueprint/library.py', nodes:['a_bp','c_blueprint']},
+  {name:'Checkpoints', t:600, gives:'A crash costs one step, not the whole run.', now:x=>`${x.saved} saved, click one to replay`, src:'orchestration/checkpointer.py', nodes:['a_bp','a_lib','a_research','a_council','a_cite']},
+  {name:'Three-tier memory', t:950, gives:'Looks in the cheapest memory first.', now:()=>'8 cached, 3 recent, 1 by meaning', src:'memory/tiered_store.py', nodes:['a_lib','c_memory']},
+  {name:'Knowledge graph', t:1200, gives:'Knows how people and things connect.', now:()=>'6 entities, 14 relations', src:'knowledge/graph.py', nodes:['a_lib','c_kg']},
+  {name:'Agent council', t:4600, gives:'Several agents vote before moving on.', now:()=>'2 of 3 say sufficient', src:'council/aggregator.py', nodes:['a_council']},
+  {name:'Context engineering', t:5200, gives:'Sends the model only what matters.', now:()=>'1,420 tokens cut to 420', src:'context/compiler.py', nodes:['c_research','c_compact'], off:BREAK.NO_CONTEXT, lost:'4,970 tokens sent, twice'},
+  {name:'Agent auction', t:5300, gives:'The best free agent gets the job.', now:()=>'Writer.fast wins, 5% busy', src:'agents/selection.py', nodes:['a_writer1'], off:BREAK.NO_AUCTION, lost:'the job went to a writer 64% busy'},
+  {name:'Citation check', t:7600, gives:'Claims must match real evidence.', now:x=>x.badClaim?'1 of 4 claims has no source':'4 of 4 claims supported', src:'citation/rules.py', nodes:['a_cite','c_citations'], alarm:x=>x.badClaim},
+  {name:'Quality gate', t:8500, gives:'Bad work cannot move on.', now:x=>x.sc===BREAK.HALLUCINATION?`${FAIL_SCORE}, needs 0.80: blocked`:`${PASS_SCORE}, needs 0.80: passed`, src:'interceptors/gate_eval.py', nodes:['a_gate'], off:BREAK.NO_GATE, lost:'the unsupported claim went through'},
+  {name:'Self-healing', t:8650, gives:'Failed work goes back with the reason.', now:()=>'fixed on attempt 2', src:'orchestration/context_node_executor.py', nodes:['a_heal','a_writer2'], only:BREAK.HALLUCINATION},
+  {name:'Budget guard', t:100, gives:'Stops before the money runs out.', now:x=>x.over?'over budget: run stopped':`${usd(x.usd)} of ${usd(BUDGET_USD)}`, src:'observability/budget_guard.py', nodes:[], alarm:x=>x.over},
+  {name:'Learns from good runs', t:10900, gives:'This run becomes the next starting plan.', now:x=>x.badClaim&&x.sc===BREAK.NO_GATE?'nothing learned: no passing score':'research-publish-v4 added', src:'blueprint/harvest.py', nodes:['a_harvest','c_blueprint'], alarm:x=>x.sc===BREAK.NO_GATE},
+  {name:'Clearance', gives:'Secrets never reach an agent without clearance.', src:'context/compiler.py', at:'#live .ctrl', proof:'the card number was in 0 AI requests'},
+  {name:'Tamper-evident record', gives:'Change a finished run and it shows.', src:'run_evidence/verify.py', at:'#live .opts', proof:'alter one and see it caught'},
+  {name:'Collision avoidance', gives:'Agents working in parallel do not overwrite each other.', src:'collision/coordinator.py', at:'#stepBtns', step:3, proof:'two agents, one field, in step 3'},
 ];
 
 /* Counterfactual toggles */
 const COUNTERFACTUALS = [
-  {id:'cf_fail',    label:'Simulate a model hallucination',  sub:'eval gate catches it · self-heal rewrites the goal · attempt 2 passes'},
-  {id:'cf_static',  label:'Turn off auction selection',       sub:'static dispatch picks a busy agent · +1.4s p95 · +$0.008'},
-  {id:'cf_nogate',  label:'Turn off the quality gate',        sub:'unsupported citation reaches the published artifact'},
-  {id:'cf_noctx',   label:'Turn off context engineering',     sub:'no compaction · no priority eviction · budget breached at step 4'},
+  {id:'cf_fail',    label:'Simulate a model hallucination',  sub:'the gate blocks it, the writer gets the reason, attempt 2 passes'},
+  {id:'cf_static',  label:'Turn off auction selection',       sub:'the job goes to a busy agent: 1.4 s longer, $0.008 more'},
+  {id:'cf_nogate',  label:'Turn off the quality gate',        sub:'a claim with no source gets published'},
+  {id:'cf_noctx',   label:'Turn off context engineering',     sub:'everything is sent to the model, and the budget runs out at step 5'},
 ];
 
 /* Build trace per agent node — keyed by node id × branch */
-function buildTrace(branch){
-  const fail = branch==='fail';
+function buildTrace(sc){
+  const fail = sc===BREAK.HALLUCINATION, badClaim = fail || sc===BREAK.NO_GATE;
+  const run = id => { const c=costOf(A_NODES_BASE.find(n=>n.id===id),sc); return `${c.model} · ${(c.latency_ms/1000).toFixed(2)}s · ${c.in_tokens}in / ${c.out_tokens}out · ${usd(c.usd)}`; };
+  const left = 1-Math.min(1,spentAt(5250,sc)/BUDGET_USD);
   const T={};
   T.a_bp=[
     {cls:'meta',   k:'lookup',          v:'library.search(goal="research+publish")'},
-    {cls:'happy',  k:'BLUEPRINT_LOADED',v:'research-publish-v3 · score=0.91'},
+    {cls:'happy',  k:'BLUEPRINT_LOADED',v:'research-publish-v3 · score=0.88'},
     {cls:'meta',   k:'instantiate',     v:'dag-shape + 6 prompt skeletons → c_blueprint'},
   ];
   T.a_lib=[
@@ -1536,7 +1566,7 @@ function buildTrace(branch){
   ];
   T.a_research=[
     {cls:'meta',   k:'PRE quality gate',v:'2 ran'},
-    {cls:'compute',k:'agent.run',       v:'sonnet · 1.64s · 312in / 96out'},
+    {cls:'compute',k:'agent.run',       v:run('a_research')},
     {cls:'happy',  k:'tracked write',   v:'APPEND research.findings[] (+1420 tokens)'},
     {cls:'meta',   k:'provenance',      v:'source=Researcher reason=synthesize corr=run-7af2'},
     {cls:'meta',   k:'POST quality gate',v:'eval scheduled'},
@@ -1546,18 +1576,23 @@ function buildTrace(branch){
     {cls:'compute',k:'ballot · A',      v:'sufficient · weight 0.82'},
     {cls:'compute',k:'ballot · B',      v:'sufficient · weight 0.71'},
     {cls:'compute',k:'ballot · Skeptic',v:'insufficient · weight 0.58'},
-    {cls:'happy',  k:'aggregator',      v:'weighted-majority → "sufficient" (0.71)'},
+    {cls:'happy',  k:'aggregator',      v:'weighted-majority → "sufficient" (1.53 vs 0.58)'},
     {cls:'meta',   k:'ballots persisted',v:'AuditTrail'},
   ];
   T.a_writer1=[
     {cls:'meta',   k:'PRE quality gate',v:'2 ran'},
-    {cls:'compute',k:'bid · Writer.fast',   v:'fitness 0.62 · load 12% → 0.78'},
-    {cls:'compute',k:'bid · Writer.careful',v:'fitness 0.81 · load 64% → 0.71'},
-    {cls:'happy',  k:'auction winner',  v:'Writer.fast'},
-    {cls:'compute',k:'agent.run',       v:'sonnet · 1.42s · 248in / 64out · $0.0040'},
+    ...(sc===BREAK.NO_AUCTION ? [
+      {cls:'fail', k:'auction',         v:'off: fixed assignment to Writer.careful'},
+      {cls:'fail', k:'queue',           v:'64% busy · waits 1.4 s'},
+    ] : [
+      {cls:'compute',k:'bid · Writer.fast',   v:`load 5% → ${bid(FAST_LOAD,left).toFixed(2)}`},
+      {cls:'compute',k:'bid · Writer.careful',v:`load 64% → ${bid(CAREFUL_LOAD,left).toFixed(2)}`},
+      {cls:'happy',  k:'auction winner',  v:'Writer.fast'},
+    ]),
+    {cls:sc===BREAK.NO_CONTEXT?'fail':'compute',k:'agent.run', v:run('a_writer1')},
     {cls:'happy',  k:'tracked write',   v:'SET draft.body (+780 tokens)'},
   ];
-  T.a_cite = fail ? [
+  T.a_cite = badClaim ? [
     {cls:'compute',k:'extract claims',  v:'4 detected'},
     {cls:'compute',k:'membership scan', v:'against c_kg + c_memory'},
     {cls:'fail',   k:'CITATION_UNSUPPORTED', v:'claim="performance gains" — no source in retrieved evidence'},
@@ -1572,7 +1607,7 @@ function buildTrace(branch){
     {cls:'compute',k:'sub · semantic',       v:'0.78'},
     {cls:'compute',k:'sub · llm-judge',      v:'0.62'},
     {cls:'compute',k:'sub · citation-mbrshp',v:'3/4 = 0.75'},
-    {cls:'fail',   k:'composite (weighted)', v:'0.62  threshold=0.80 → FAIL'},
+    {cls:'fail',   k:'composite (weighted)', v:`${FAIL_SCORE}  threshold=0.80 → FAIL`},
     {cls:'fail',   k:'GateEvalInterceptor',  v:'POST: halts downstream'},
     {cls:'fail',   k:'recover',              v:'attempt 1 of 2 — output failed quality gate'},
   ] : [
@@ -1580,7 +1615,7 @@ function buildTrace(branch){
     {cls:'compute',k:'sub · semantic',       v:'0.91'},
     {cls:'compute',k:'sub · llm-judge',      v:'0.81'},
     {cls:'compute',k:'sub · citation-mbrshp',v:'4/4 = 1.00'},
-    {cls:'happy',  k:'composite (weighted)', v:'0.86  threshold=0.80 → PASS'},
+    {cls:'happy',  k:'composite (weighted)', v:`${PASS_SCORE}  threshold=0.80 → PASS`},
     {cls:'happy',  k:'decision',             v:'downstream proceeds'},
   ];
   T.a_heal=[
@@ -1592,54 +1627,58 @@ function buildTrace(branch){
   T.a_writer2=[
     {cls:'meta',   k:'failure context',  v:'appended (gate sub-scores + heal patch)'},
     {cls:'compute',k:'auction (rerun)',  v:'Writer.fast wins again'},
-    {cls:'compute',k:'agent.run',        v:'sonnet · 1.28s · 288in / 72out · $0.0019'},
+    {cls:'compute',k:'agent.run',        v:run('a_writer2')},
     {cls:'happy',  k:'tracked write',    v:'SET draft.body (+760, evict 780)'},
     {cls:'meta',   k:'eval re-check',    v:'composite 0.84 → PASS'},
   ];
   T.a_publish=[
     {cls:'meta',   k:'PRE quality gate',v:'0 ran'},
-    {cls:'compute',k:'agent.run',       v:'haiku · 0.48s · 48in / 24out'},
+    {cls:'compute',k:'agent.run',       v:run('a_publish')},
     {cls:'happy',  k:'tracked write',   v:'APPEND project.memory[]'},
     {cls:'meta',   k:'KG upsert',       v:'2 entities · 3 relations'},
     {cls:'meta',   k:'session.extract', v:'SESSION → PROJECT (4 items promoted)'},
   ];
   T.a_harvest=[
-    {cls:'compute',k:'score this run',  v:'composite 0.86 ≥ harvest threshold 0.80'},
-    {cls:'happy',  k:'BLUEPRINT_HARVESTED', v:'research-publish-v4 · score=0.86'},
-    {cls:'happy',  k:'promoted',        v:'library.blueprints[] (next run can pull this)'},
+    {cls:'compute',k:'score this run',  v:sc===BREAK.NO_GATE?'no score: the gate was off':`composite ${fail?'0.84':PASS_SCORE} ≥ harvest threshold 0.80`},
+    ...(sc===BREAK.NO_GATE ? [{cls:'fail', k:'harvest', v:'nothing added to the library'}] : [
+      {cls:'happy',  k:'BLUEPRINT_HARVESTED', v:`research-publish-v4 · score=${fail?'0.84':PASS_SCORE}`},
+      {cls:'happy',  k:'promoted',        v:'library.blueprints[] (next run can pull this)'},
+    ]),
   ];
   return T;
 }
 
 /* OTel-shape audit — structured attrs, every agent gets PRE/POST + body events */
-function buildAuditScript(branch){
-  const fail = branch==='fail';
+function buildAuditScript(sc){
+  const fail = sc===BREAK.HALLUCINATION, noGate = sc===BREAK.NO_GATE;
+  const cost = id => +costOf(A_NODES_BASE.find(n=>n.id===id),sc).usd.toFixed(4);
+  const left = 1-Math.min(1,spentAt(5250,sc)/BUDGET_USD);
   const C = 'run-7af2';
   const a = (t,kind,attrs)=>({t,kind,corr:C,attrs});
   const xs=[
-    a( 100,'BLUEPRINT_LOADED',  {blueprint_id:'research-publish-v3', score:0.91, source:'library'}),
+    a( 100,'BLUEPRINT_LOADED',  {blueprint_id:'research-publish-v3', score:0.88, source:'library'}),
     a( 600,'CHECKPOINT_WRITTEN',{checkpoint:'ck-1', after:'BlueprintLoader', tokens:'0.1k'}),
     a( 700,'INTERCEPTOR_PRE',   {span:'librarian.fetch', count:2}),
     a( 950,'LIBRARIAN_FETCH',   {sources:12, 'memory.l0':8, 'memory.l1':3, 'memory.l2':1}),
     a(1700,'INTERCEPTOR_POST',  {span:'librarian.fetch', verdict:'pass'}),
-    a(1900,'TASK_COMPLETED',    {span:'librarian.fetch', latency_ms:980, 'usage.input_tokens':128, 'usage.output_tokens':24, cost_usd:0.0002}),
+    a(1900,'TASK_COMPLETED',    {span:'librarian.fetch', latency_ms:980, 'usage.input_tokens':128, 'usage.output_tokens':24, cost_usd:cost('a_lib')}),
     a(1950,'CHECKPOINT_WRITTEN',{checkpoint:'ck-2', after:'Librarian', tokens:'0.4k'}),
     a(2050,'INTERCEPTOR_PRE',   {span:'researcher.synth', count:2}),
     a(2200,'TASK_STARTED',      {span:'researcher.synth', 'gen_ai.request.model':'large-model'}),
-    a(3700,'TASK_COMPLETED',    {span:'researcher.synth', 'gen_ai.request.model':'large-model', 'usage.input_tokens':312, 'usage.output_tokens':96, latency_ms:1640, cost_usd:0.0023}),
+    a(3700,'TASK_COMPLETED',    {span:'researcher.synth', 'gen_ai.request.model':'large-model', 'usage.input_tokens':312, 'usage.output_tokens':96, latency_ms:1640, cost_usd:cost('a_research')}),
     a(3720,'INTERCEPTOR_POST',  {span:'researcher.synth', verdict:'pass'}),
     a(3750,'CHECKPOINT_WRITTEN',{checkpoint:'ck-3', after:'Researcher', tokens:'1.8k'}),
     a(3850,'INTERCEPTOR_PRE',   {span:'council.deliberate', count:1}),
     a(4200,'COUNCIL_BALLOT',    {agent:'ResearcherA', vote:'sufficient', weight:0.82}),
     a(4400,'COUNCIL_BALLOT',    {agent:'ResearcherB', vote:'sufficient', weight:0.71}),
     a(4600,'COUNCIL_BALLOT',    {agent:'Skeptic',     vote:'insufficient', weight:0.58}),
-    a(5050,'TASK_COMPLETED',    {span:'council.deliberate', aggregate:'weighted-majority', decision:'sufficient', 'usage.input_tokens':128, 'usage.output_tokens':36, cost_usd:0.0002}),
+    a(5050,'TASK_COMPLETED',    {span:'council.deliberate', aggregate:'weighted-majority', decision:'sufficient', 'usage.input_tokens':sc===BREAK.NO_CONTEXT?UNRANKED_TOKENS:128, 'usage.output_tokens':36, cost_usd:cost('a_council')}),
     a(5080,'INTERCEPTOR_POST',  {span:'council.deliberate', verdict:'pass'}),
-    a(5150,'CHECKPOINT_WRITTEN',{checkpoint:'ck-4', after:'Council', tokens:'2.0k'}),
-    a(5200,'COMPACTION',        {target:'c_research', before_tokens:1420, after_tokens:420, reduction:'71%', 'preserved.priority':'P0,P1'}),
+    a(5150,'CHECKPOINT_WRITTEN',{checkpoint:'ck-4', after:'Council', tokens:'1.8k'}),
+    ...(sc===BREAK.NO_CONTEXT ? [] : [a(5200,'COMPACTION', {target:'c_research', before_tokens:1420, after_tokens:420, reduction:'70%', 'preserved.priority':'P0,P1'})]),
     a(5250,'INTERCEPTOR_PRE',   {span:'writer.fast', count:2}),
-    a(5300,'AUCTION_AWARD',     {role:'writer', winner:'Writer.fast', bid:0.78, runner_up:'Writer.careful'}),
-    a(7050,'TASK_COMPLETED',    {span:'writer.fast', 'gen_ai.request.model':'large-model', 'usage.input_tokens':248, 'usage.output_tokens':64, latency_ms:1420, cost_usd:0.0040}),
+    ...(sc===BREAK.NO_AUCTION ? [] : [a(5300,'AUCTION_AWARD', {role:'writer', winner:'Writer.fast', bid:+bid(FAST_LOAD,left).toFixed(2), runner_up:'Writer.careful'})]),
+    a(7050,'TASK_COMPLETED',    {span:sc===BREAK.NO_AUCTION?'writer.careful':'writer.fast', 'gen_ai.request.model':'large-model', 'usage.input_tokens':sc===BREAK.NO_CONTEXT?UNRANKED_TOKENS:248, 'usage.output_tokens':64, latency_ms:1420, cost_usd:cost('a_writer1')}),
     a(7080,'INTERCEPTOR_POST',  {span:'writer.fast', verdict:'pass'}),
     a(7150,'INTERCEPTOR_PRE',   {span:'citation.attach', count:1}),
   ];
@@ -1647,36 +1686,42 @@ function buildAuditScript(branch){
     xs.push(
       a(7600,'CITATION_UNSUPPORTED', {claim:'performance gains', reason:'no source in retrieved evidence'}),
       a(7700,'TASK_COMPLETED',  {span:'citation.attach', attached:3, unsupported:1, cost_usd:0.0001}),
-      a(7720,'CHECKPOINT_WRITTEN',{checkpoint:'ck-5', after:'CitationTracker', tokens:'2.9k'}),
+      a(7720,'CHECKPOINT_WRITTEN',{checkpoint:'ck-5', after:'CitationTracker', tokens:'2.7k'}),
       a(7800,'INTERCEPTOR_PRE',   {span:'gate.eval', count:0}),
-      a(8500,'EVAL_FAILED',     {span:'gate.eval', composite:0.62, threshold:0.80, 'sub.judge':0.62, 'sub.citation':0.75}),
-      a(8520,'BUDGET_WARN',     {spent_usd:0.012, cap_usd:0.050, pct:24}),
+      a(8500,'EVAL_FAILED',     {span:'gate.eval', composite:+FAIL_SCORE, threshold:0.80, 'sub.judge':0.62, 'sub.citation':0.75}),
       a(8550,'INTERCEPTOR_POST',{span:'gate.eval', verdict:'fail', halts_downstream:true}),
       a(8600,'RECOVER_STARTED', {attempt:'1/2', reason:'eval_failed', max_recovery_attempts:2}),
       a(8650,'INTERCEPTOR_PRE', {span:'auto_heal', count:0}),
       a(8900,'SELF_HEAL_PATCH', {patch:'mutate goal.constraints', detail:'cite only retrieved evidence'}),
       a(9000,'INTERCEPTOR_POST',{span:'auto_heal', verdict:'pass'}),
-      a(9050,'AUCTION_AWARD',   {role:'writer', winner:'Writer.fast (rerun)', bid:0.81}),
-      a(10400,'TASK_COMPLETED', {span:'writer.attempt2', 'gen_ai.request.model':'large-model', 'usage.input_tokens':288, 'usage.output_tokens':72, latency_ms:1280, cost_usd:0.0019}),
-      a(10420,'EVAL_COMPLETED', {span:'writer.attempt2', composite:0.84, verdict:'PASS'}),
-      a(10500,'BUDGET_WARN',    {spent_usd:0.029, cap_usd:0.050, pct:58}),
+      a(9050,'AUCTION_AWARD',   {role:'writer', winner:'Writer.fast (rerun)', bid:+bid(FAST_LOAD,1-spentAt(9050,sc)/BUDGET_USD).toFixed(2)}),
+      a(10000,'TASK_COMPLETED', {span:'writer.attempt2', 'gen_ai.request.model':'large-model', 'usage.input_tokens':288, 'usage.output_tokens':72, latency_ms:1280, cost_usd:cost('a_writer2')}),
+      a(10050,'EVAL_COMPLETED', {span:'writer.attempt2', composite:0.84, verdict:'PASS'}),
     );
   } else {
     xs.push(
       a(7700,'CITATION_ATTACHED',{attached:4, supported:4, avg_strength:0.90}),
-      a(7720,'CHECKPOINT_WRITTEN',{checkpoint:'ck-5', after:'CitationTracker', tokens:'2.9k'}),
+      a(7720,'CHECKPOINT_WRITTEN',{checkpoint:'ck-5', after:'CitationTracker', tokens:'2.7k'}),
       a(7800,'INTERCEPTOR_PRE',  {span:'gate.eval', count:0}),
-      a(8500,'EVAL_COMPLETED',  {span:'gate.eval', composite:0.86, threshold:0.80, 'sub.det':1.00, 'sub.sem':0.91, 'sub.judge':0.81, 'sub.citation':1.00, verdict:'PASS'}),
+      a(8500,'EVAL_COMPLETED',  {span:'gate.eval', composite:+PASS_SCORE, threshold:0.80, 'sub.det':1.00, 'sub.sem':0.91, 'sub.judge':0.81, 'sub.citation':1.00, verdict:'PASS'}),
       a(8520,'INTERCEPTOR_POST', {span:'gate.eval', verdict:'pass'}),
-      a(9700,'INTERCEPTOR_PRE',  {span:'publisher', count:0}),
-      a(10300,'TASK_COMPLETED',  {span:'publisher', 'gen_ai.request.model':'small-model', 'usage.input_tokens':48, 'usage.output_tokens':24, latency_ms:480, cost_usd:0.0001}),
-      a(10310,'KG_UPSERT',       {entities:2, relations:3}),
-      a(10350,'MEMORY_EXTRACTED',{tier:'PROJECT', items:4, scope:'session→project'}),
-      a(10800,'TASK_COMPLETED',  {span:'blueprint.harvest', cost_usd:0.0002}),
-      a(10900,'BLUEPRINT_HARVESTED', {new_blueprint_id:'research-publish-v4', score:0.86, promoted_to:'library'}),
     );
   }
-  return xs.sort((a,b)=>a.t-b.t);
+  const at=(id,edge)=>{ const n=A_NODES_BASE.find(m=>m.id===id); return (fail && n.late ? n.late : [n.t0,n.t1])[edge]; };
+  xs.push(
+    a(at('a_publish',0),'INTERCEPTOR_PRE', {span:'publisher', count:0}),
+    a(at('a_publish',1),'TASK_COMPLETED',  {span:'publisher', 'gen_ai.request.model':'small-model', 'usage.input_tokens':48, 'usage.output_tokens':24, latency_ms:480, cost_usd:cost('a_publish')}),
+    a(at('a_publish',1)+10,'KG_UPSERT',    {entities:2, relations:3}),
+    a(at('a_publish',1)+20,'MEMORY_EXTRACTED',{tier:'PROJECT', items:4, scope:'session→project'}),
+    a(at('a_harvest',1)-100,'TASK_COMPLETED',{span:'blueprint.harvest', cost_usd:cost('a_harvest')}),
+  );
+  if(!noGate) xs.push(a(at('a_harvest',1)-50,'BLUEPRINT_HARVESTED',{new_blueprint_id:'research-publish-v4', score:fail?0.84:+PASS_SCORE, promoted_to:'library'}));
+  let script = xs;
+  if(noGate) script = xs.filter(e=>e.attrs.span!=='gate.eval').map(e=>e.kind==='CITATION_ATTACHED'
+    ? a(7600,'CITATION_UNSUPPORTED',{claim:'performance gains', reason:'no source in retrieved evidence'}) : e);
+  if(sc===BREAK.NO_CONTEXT) script = xs.filter(e=>e.t<STOP_T).concat(
+    a(STOP_T-20,'BUDGET_EXHAUSTED',{spent_usd:+spentAt(7050,sc).toFixed(4), cap_usd:BUDGET_USD, action:'stopped before the next step'}));
+  return script.sort((x,y)=>x.t-y.t);
 }
 
 const SVGNS_LOCAL='http://www.w3.org/2000/svg';
@@ -1850,7 +1895,6 @@ function buildDagView(){
   statusLine.innerHTML='<span class="dot"></span>'+
     '<span class="step" id="slStep">Ready</span>'+
     '<span class="meta" id="slMeta"></span>'+
-    '<span class="spend" id="slSpend"></span>'+
     '<span class="corr"><span id="slLoop" style="color:var(--t1);margin-right:8px;display:none">↻ looping</span>trace=run-7af2</span>';
 
   // Plain-English narration of what's happening right now
@@ -2085,26 +2129,12 @@ function buildDagView(){
   scroll.appendChild(svg); dual.appendChild(scroll);
   // Persistent honesty footer
   const honesty=document.createElement('div'); honesty.className='honesty';
-  honesty.innerHTML='<b>*illustrative pricing · generic model tiers</b> · persistence layer: <b>FileCheckpointer</b> (current) · planned: SQLitePersistence.';
+  honesty.innerHTML='<b>*illustrative pricing · generic model tiers</b> · checkpoints: <b>FileCheckpointer</b>.';
   dual.appendChild(honesty);
-  // Verify-the-demo block — every demo claim mapped to a real CEMAF source file
-  const verify=document.createElement('div'); verify.className='verify';
-  verify.innerHTML='<div class="vh">Verify the demo · every primitive maps to real source</div>'+
-    [
-      ['Council deliberation',     'weighted-majority vote · ballot trail',         'src/cemaf/council/'],
-      ['Auction selection',         'fitness × (1 - load) · NodeResult.metadata',    'src/cemaf/agents/selection.py'],
-      ['Interceptor spine',         'PRE → execute → POST per agent node',           'src/cemaf/interceptors/'],
-      ['GateEvalInterceptor',       'composite ≥ threshold · halts downstream',      'src/cemaf/interceptors/gate_eval.py'],
-      ['Self-heal · RECOVER',       'FailureSignal → goal mutation · attempts ≤ 2',  'src/cemaf/iteration/'],
-      ['Citation membership',       'claim ∈ retrieved evidence',                    'src/cemaf/citation/'],
-      ['Memory tiers L0/L1/L2',     'progressive search · scope propagation',        'src/cemaf/memory/'],
-      ['Checkpoint + replay',       'FileCheckpointer · keep-N pruning',             'src/cemaf/persistence/'],
-      ['Blueprint harvest',         'high-score runs → SemanticBlueprint',           'src/cemaf/blueprint/harvest.py'],
-      ['Audit trail (OTel-shape)',  'EventBus subscriber · structured attrs',        'src/cemaf/audit/'],
-      ['Token budget · priority',   'TokenBudget · priority eviction',               'src/cemaf/context/budget.py'],
-      ['Composition root',          'RuntimeServices · BYO-X protocols',             'src/cemaf/bootstrap.py'],
-    ].map(([k,v,src])=>`<div class="vrow"><div class="vk">${k}</div><div class="vv">${v}</div><div class="vsrc"><code>${src}</code></div></div>`).join('')+
-    '<div class="vrow" style="margin-top:6px;border-top:1px solid var(--line);padding-top:8px;"><div class="vk">Module graph</div><div class="vv">'+DATA.nodes.length+' modules · '+DATA.edges.reduce((a,e)=>a+e.w,0)+' imports · AST-exact</div><div class="vsrc">regenerate: <code>build_graph_data.py --check</code></div></div>';
+  // Superpowers board — lights up with the run
+  const board=document.createElement('section'); board.className='powers';
+  board.innerHTML='<h2>What CEMAF is doing for you</h2><div class="grid">'+SUPERPOWERS.map((w,i)=>
+    `<button data-power="${i}"><b>${w.name}</b><span>${w.gives}</span><em></em><code>src/cemaf/${w.src}</code></button>`).join('')+'</div>';
   inner.appendChild(dual);
 
   // Layout constants
@@ -2435,7 +2465,7 @@ function buildDagView(){
         kind:'ctx-compact',
         title:'compact',
         eyebrow:'EVENT',
-        metrics:['1.4k → 0.4k', {cls:'chip p2', text:'−71%'}],
+        metrics:['1.4k → 0.4k', {cls:'chip p2', text:'−70%'}],
         compact:true,
       });
       g.appendChild(card.fo);
@@ -2596,8 +2626,8 @@ function buildDagView(){
       `<h4>Compaction event</h4>`+
       `<div class="row"><b>before</b><span>1420 tokens</span></div>`+
       `<div class="row"><b>after</b><span>420 tokens</span></div>`+
-      `<div class="row"><b>method</b><span>LLM-summarized (haiku)</span></div>`+
-      `<div class="row"><b>reduction</b><span>71%</span></div>`+
+      `<div class="row"><b>method</b><span>LLM-summarized (small-model)</span></div>`+
+      `<div class="row"><b>reduction</b><span>70%</span></div>`+
       `<div class="row add"><b>preserved</b><span>P0 + P1 priority</span></div>`;
     tip.classList.add('show'); moveTip(ev);
   }
@@ -2616,7 +2646,7 @@ function buildDagView(){
     '<div class="audit-list sse" id="auditList"></div>'+
     '<h3 style="margin-top:14px">Budget &amp; tokens <span class="sub">illustrative pricing</span></h3>'+
     '<div class="budget-block">'+
-      '<div class="budget-head"><span class="total" id="budTotal">$0.0000</span><span class="cap" id="budCap">/ $0.050 cap · 0t</span></div>'+
+      '<div class="budget-head"><span class="total" id="budTotal">$0.0000</span><span class="cap" id="budCap">/ $0.0150 cap · 0t</span></div>'+
       '<div class="budget-bar"><div class="budget-fill" id="budFill" style="width:0%"></div></div>'+
       '<div class="budget-rows" id="budRows"></div>'+
     '</div>';
@@ -2647,30 +2677,17 @@ function buildDagView(){
       '</div>'+
     '</div>'+
     '<div class="acc-sec" data-acc="ck">'+
-      '<h3><span class="chev">▾</span>Checkpoints <span class="sub">FileCheckpointer · 5 saved</span></h3>'+
+      '<h3><span class="chev">▾</span>Checkpoints <span class="sub" id="ckCount">FileCheckpointer · 5 saved</span></h3>'+
       '<div class="acc-body"><div class="ck-list" id="ckList"></div></div>'+
-    '</div>'+
-    '<div class="acc-sec" data-acc="caps">'+
-      '<h3><span class="chev">▾</span>Capabilities <span class="sub">12 · hover to pulse</span></h3>'+
-      '<div class="acc-body"><div class="caps-ribbon" id="capsList"></div></div>'+
     '</div>';
   insp.appendChild(colR);
   inner.appendChild(insp);
 
   // ---- Run output card (the payoff, shown when run completes) ----
   const runOut=document.createElement('div'); runOut.className='run-output'; runOut.id='runOut';
-  runOut.innerHTML=
-    '<div class="ro-head"><span>Run output</span><span class="pill">PASS · published</span></div>'+
-    '<h4 class="ro-title">TLS 1.3 — practitioner brief</h4>'+
-    '<p class="ro-body">TLS 1.3 reduces the handshake to 1-RTT, a meaningful change for mobile and high-latency networks<sup title="rfc-8446">¹</sup>. Most major browsers shipped support by 2018<sup title="memory:research#3">²</sup>, with measured performance gains in production deployments<sup title="cloudflare-blog-2018">³</sup>.</p>'+
-    '<div class="ro-cites">'+
-      '<span class="c"><b>¹</b>rfc-8446</span>'+
-      '<span class="c"><b>²</b>memory:research#3</span>'+
-      '<span class="c"><b>³</b>cloudflare-blog-2018</span>'+
-    '</div>'+
-    '<div class="ro-foot">▸ blueprint harvested · research-publish-v4 · score 0.86 · added to library</div>';
   inner.appendChild(runOut);
-  inner.append(verify, buildLiveRun(), ladder, realAudit);
+  dual.after(board, runOut);
+  inner.append(buildLiveRun(), ladder, realAudit);
 
   root.innerHTML='';
   root.appendChild(inner);
@@ -2695,7 +2712,6 @@ function buildDagView(){
   const btnRestart=colR.querySelector('#ctlRestart');
   const btnEnd=colR.querySelector('#ctlEnd');
   const ckList=colR.querySelector('#ckList');
-  const capsList=colR.querySelector('#capsList');
   const cfFail=colR.querySelector('#cf_fail');
   const cfStatic=colR.querySelector('#cf_static');
   const cfNogate=colR.querySelector('#cf_nogate');
@@ -2704,7 +2720,10 @@ function buildDagView(){
   // the player sits on the diagram it drives; the rail keeps checkpoints and capabilities
   const bar=document.createElement('div'); bar.className='sim-bar';
   bar.append(btnPlay,btnRestart,btnEnd,scrubEl);
-  scroll.before(statusLine,bar,narrLine);
+  const tally=document.createElement('div'); tally.className='tally';
+  tally.innerHTML=[['decisions','Agent decisions made'],['context','Tokens of context written, each with a source'],['dollars','Spent']].map(([k,l])=>`<div class="${k}"><b>0</b><span>${l}</span></div>`).join('');
+  const powerNow=document.createElement('div'); powerNow.className='power-now';
+  scroll.before(tally,statusLine,bar,narrLine,powerNow);
   colR.querySelectorAll('[data-acc="run"],[data-acc="cf"]').forEach(section=>section.remove());
 
   // checkpoint list — compact 5 rows
@@ -2720,35 +2739,22 @@ function buildDagView(){
     ckList.appendChild(row);
   });
 
-  // capability ribbon
-  const TIER_COLORS={0:'#3b82f6',1:'#14b8a6',2:'#f59e0b',3:'#a855f7',4:'#ec4899'};
-  CAPS.forEach(([title,tier,nodes])=>{
-    const row=document.createElement('div'); row.className='cap';
-    row.innerHTML=`<span class="dot" style="background:${TIER_COLORS[tier]}"></span><span>${title}</span><small>${nodes.length}</small>`;
-    row.addEventListener('mouseenter',()=>{
-      nodes.forEach(id=>{
-        const el=nodeMap[id]; if(!el) return;
-        el.g.classList.add('pulse');
-        setTimeout(()=>el.g.classList.remove('pulse'),2400);
-      });
-    });
-    capsList.appendChild(row);
-  });
-
   // ---- counterfactual diff readout (the moment that sells it) ----
+  const total = sc => spentAt(sc===BREAK.NO_CONTEXT?STOP_T:T_TOTAL,sc);
+  const more = sc => `${usd(total(sc))} (+${Math.round((total(sc)/total(BREAK.NONE)-1)*100)}%)`;
   const CF_DIFF = {
-    cf_fail:   { ok:[['outcome','PASS at attempt 1 · composite 0.86'],['cost','$0.012'],['p95','9.7s']],
-                 bad:[['outcome','FAIL at gate · self-heal kicks in'],['cost','$0.029 (+142%)'],['p95','11.2s (+1.5s)']],
-                 ok_lbl:'with eval gate · no failure', bad_lbl:'with hallucination · auto-recovered' },
-    cf_static: { ok:[['winner','Writer.fast (auction · load 5%)'],['cost','$0.012'],['p95','9.7s']],
-                 bad:[['winner','Writer.careful (queued · load 64%)'],['cost','$0.020 (+67%)'],['p95','11.1s (+1.4s)']],
-                 ok_lbl:'auction selection ON', bad_lbl:'static dispatch (no auction)' },
-    cf_nogate: { ok:[['claims','4/4 cited · all supported'],['quality','composite 0.86 PASS'],['publishes','grounded brief']],
-                 bad:[['claims','4 cited · 1 unsupported reaches output'],['quality','no gate · ungated'],['publishes','hallucinated artifact']],
-                 ok_lbl:'GateEvalInterceptor enforced', bad_lbl:'no quality gate' },
-    cf_noctx:  { ok:[['research tokens','1.4k → compacted to 0.4k'],['budget','$0.012 / $0.050 (24%)'],['eviction','priority-aware']],
-                 bad:[['research tokens','4.9k (no compaction)'],['budget','$0.058 / $0.050 BREACH'],['eviction','none · model OOM risk']],
-                 ok_lbl:'context engineering ON', bad_lbl:'no compaction · no eviction' },
+    cf_fail:   { ok:[['outcome',`passes first time, ${PASS_SCORE}`],['cost',usd(total(BREAK.NONE))],['published','4 supported claims']],
+                 bad:[['outcome',`blocked at ${FAIL_SCORE}, passes on attempt 2 at 0.84`],['cost',more(BREAK.HALLUCINATION)],['published','4 supported claims']],
+                 ok_lbl:'no hallucination', bad_lbl:'hallucination, caught and repaired' },
+    cf_static: { ok:[['writer','Writer.fast, 5% busy'],['cost',usd(total(BREAK.NONE))],['wait','none']],
+                 bad:[['writer','Writer.careful, 64% busy'],['cost',more(BREAK.NO_AUCTION)],['wait','1.4 s']],
+                 ok_lbl:'auction on', bad_lbl:'auction off' },
+    cf_nogate: { ok:[['same bad claim','blocked and rewritten'],['score',`${FAIL_SCORE}, needs 0.80`],['published','4 supported claims']],
+                 bad:[['same bad claim','goes straight through'],['score','never measured'],['published','3 supported claims and 1 made up']],
+                 ok_lbl:'quality gate on', bad_lbl:'quality gate off' },
+    cf_noctx:  { ok:[['sent to the writer','248 tokens'],['cost',`${usd(total(BREAK.NONE))} of ${usd(BUDGET_USD)}`],['published','4 supported claims']],
+                 bad:[['sent to the writer','4,970 tokens'],['cost',`${usd(total(BREAK.NO_CONTEXT))} of ${usd(BUDGET_USD)}: over budget`],['published','nothing: the budget guard stopped the run']],
+                 ok_lbl:'context engineering on', bad_lbl:'context engineering off' },
   };
   function renderCfDiff(){
     const active=[['cf_fail',cfFail],['cf_static',cfStatic],['cf_nogate',cfNogate],['cf_noctx',cfNoctx]]
@@ -2770,23 +2776,50 @@ function buildDagView(){
       const id=btn.dataset.cfStrip;
       const cb={cf_fail:cfFail,cf_static:cfStatic,cf_nogate:cfNogate,cf_noctx:cfNoctx}[id];
       if(!cb) return;
-      cb.checked=!cb.checked;
+      const turnOn=!cb.checked;
+      [cfFail,cfStatic,cfNogate,cfNoctx].forEach(other=>{ other.checked=false; }); // one break at a time
+      cb.checked=turnOn;
       cb.dispatchEvent(new Event('change',{bubbles:true}));
     });
   });
 
   // ---- run state ----
-  let TRACE = buildTrace('pass');
-  let AUDIT = buildAuditScript('pass');
+  let TRACE = buildTrace(BREAK.NONE);
+  let AUDIT = buildAuditScript(BREAK.NONE);
+  let END = T_TOTAL;
   let elapsed=0, playing=false, speed=1.0, lastT=0;
   let previewT=null, auditCursor=0;
   const auditEls=[];
 
   function activeBranch(){ return cfFail.checked ? 'fail' : 'pass'; }
+  function activeBreak(){ return [cfFail,cfStatic,cfNogate,cfNoctx].find(el=>el.checked)?.id || BREAK.NONE; }
+  const PLANNED = Object.fromEntries(A_NODES_BASE.map(n=>[n.id,[n.t0,n.t1]]));
+  // put the break on the cards themselves
+  function dressCards(sc){
+    A_NODES_BASE.forEach(n=>{
+      if(n.late) [n.t0,n.t1] = sc===BREAK.HALLUCINATION ? n.late : PLANNED[n.id];
+      const c=costOf(n,sc), spans=nodeMap[n.id].card.metricsEl.querySelectorAll('span');
+      [`${c.in_tokens}in`,`${c.out_tokens}out`,usd(c.usd)].forEach((text,i)=>{ spans[i].textContent=text; });
+    });
+    nodeMap.a_writer1.card.titleEl.textContent = sc===BREAK.NO_AUCTION ? 'Writer.careful' : 'Writer.fast';
+    nodeMap.a_writer1.g.querySelector('.card-eyebrow').textContent = sc===BREAK.NO_AUCTION ? 'fixed choice' : 'auction';
+    nodeMap.a_gate.card.titleEl.textContent = sc===BREAK.NO_GATE ? 'Gate is off' : 'QualityGate';
+    nodeMap.c_compact.card.titleEl.textContent = sc===BREAK.NO_CONTEXT ? 'compact is off' : 'compact';
+  }
   function rebuild(){
-    const br=activeBranch();
-    TRACE=buildTrace(br);
-    AUDIT=buildAuditScript(br);
+    const sc=activeBreak();
+    dressCards(sc);
+    END = sc===BREAK.NO_CONTEXT ? STOP_T : T_TOTAL;
+    CHECKPOINTS.forEach((ck,i)=>{
+      ck.usd=spentAt(ck.t,sc);
+      const row=ckList.children[i], kept=ck.t<END, price='$'+ck.usd.toFixed(3);
+      ckEls[ck.id].querySelector('.ck-meta').textContent=`${ck.tokens} · ${price}`;
+      row.querySelector('.meta').textContent=`+${(ck.t/1000).toFixed(1)}s · ${ck.tokens} · ${price}`;
+      ckEls[ck.id].style.display=row.style.display=kept?'':'none';
+    });
+    colR.querySelector('#ckCount').textContent=`FileCheckpointer · ${CHECKPOINTS.filter(ck=>ck.t<END).length} saved`;
+    TRACE=buildTrace(sc);
+    AUDIT=buildAuditScript(sc);
     auditList.innerHTML=''; auditEls.length=0; auditCursor=0;
     elapsed=0; playing=true; speed=1.0;
     // reset transient run state — without this, toggling a counterfactual
@@ -2820,11 +2853,23 @@ function buildDagView(){
     return last;
   }
 
+  const ENDINGS={
+    cf_static:'Run complete — same brief, but 1.4 s slower and $0.008 dearer.',
+    cf_nogate:'Run complete — and a made-up claim is now published.',
+    cf_noctx:'Run stopped — the budget guard refused to start the next step. Nothing was published.',
+  };
+  const TWISTS={
+    cf_fail:{a_cite:'CitationTracker finds a claim with no source in the evidence.', a_gate:`QualityGate scores the draft ${FAIL_SCORE}. It needs 0.80, so the draft is blocked.`, a_publish:'Publisher sends out the repaired draft, scored 0.84.'},
+    cf_static:{a_writer1:'No auction — the job goes to Writer.careful, who is 64% busy.'},
+    cf_nogate:{a_cite:'CitationTracker finds a claim with no source in the evidence.', a_gate:'The gate is off — nobody stops the draft.', a_publish:'Publisher sends out the draft, made-up claim included.', a_harvest:'No passing score, so there is nothing to learn from this run.'},
+    cf_noctx:{a_council:'Every source is sent whole: 4,970 tokens to the council.', a_writer1:'And 4,970 tokens again to the writer. The budget runs out here.'},
+  };
+
   // --- trace render ---
   let lastTraceKey='';
   function renderTrace(node, frac){
     if(!node){ traceBody.innerHTML='<div class="trace-empty">Press Play, or point at any card.</div>'; hdrLane.textContent=''; return; }
-    const key=node.id+'|'+activeBranch();
+    const key=node.id+'|'+activeBreak();
     if(key!==lastTraceKey){
       lastTraceKey=key;
       traceBody.innerHTML='';
@@ -2841,35 +2886,31 @@ function buildDagView(){
       if(node.id==='a_council'){
         const d=document.createElement('div'); d.className='dec-panel';
         d.innerHTML='<div class="dh">▸ Council · weighted-majority aggregator</div>'+
-          '<div class="row win"><b>ResearcherA</b><span>vote=sufficient</span><span>w=0.82</span><span>+0.82</span></div>'+
-          '<div class="row win"><b>ResearcherB</b><span>vote=sufficient</span><span>w=0.71</span><span>+0.71</span></div>'+
-          '<div class="row lose"><b>Skeptic</b><span>vote=insufficient</span><span>w=0.58</span><span>−0.58</span></div>'+
+          '<div class="row win"><b>ResearcherA</b><span>vote=sufficient</span><span>w=0.82</span><span>0.82</span></div>'+
+          '<div class="row win"><b>ResearcherB</b><span>vote=sufficient</span><span>w=0.71</span><span>0.71</span></div>'+
+          '<div class="row lose"><b>Skeptic</b><span>vote=insufficient</span><span>w=0.58</span><span>0.58</span></div>'+
           '<div class="sep"></div>'+
-          '<div class="row total pass"><b>weighted score</b><span></span><span>+0.95</span><span>→ sufficient</span></div>'+
+          '<div class="row total pass"><b>sufficient</b><span>1.53</span><span>vs 0.58</span><span>→ continue</span></div>'+
           '<div class="note">ballots preserved on NodeResult.metadata for audit replay.</div>';
         traceBody.appendChild(d);
       }
-      if(node.id==='a_writer1' || node.id==='a_writer2'){
+      if((node.id==='a_writer1' && activeBreak()!==BREAK.NO_AUCTION) || node.id==='a_writer2'){
+        const left=1-Math.min(1,spentAt(node.t0,activeBreak())/BUDGET_USD);
         const d=document.createElement('div'); d.className='dec-panel';
-        d.innerHTML='<div class="dh">▸ Writer auction · fitness × (1 − load)</div>'+
-          '<div class="row win"><b>Writer.fast</b><span>fit=0.82</span><span>load=0.05</span><span>bid=0.78 ✓</span></div>'+
-          '<div class="row lose"><b>Writer.careful</b><span>fit=0.81</span><span>load=0.64</span><span>bid=0.29</span></div>'+
-          '<div class="note">saved ~1.4s p95 vs static dispatch · auction is opt-in via RuntimeServices.agent_selector.</div>';
+        const row=(cls,name,load)=>`<div class="row ${cls}"><b>${name}</b><span>match 1.00</span><span>load ${load.toFixed(2)}</span><span>bid ${bid(load,left).toFixed(2)}${cls==='win'?' ✓':''}</span></div>`;
+        d.innerHTML='<div class="dh">▸ Writer auction · 0.5 match + 0.3 free capacity + 0.2 budget left</div>'+
+          row('win','Writer.fast',FAST_LOAD)+row('lose','Writer.careful',CAREFUL_LOAD)+
+          `<div class="note">budget left ${left.toFixed(2)} · opt-in via RuntimeServices.agent_selector.</div>`;
         traceBody.appendChild(d);
       }
-      if(node.id==='a_gate'){
+      if(node.id==='a_gate' && activeBreak()!==BREAK.NO_GATE){
         const passing=activeBranch()==='pass';
         const d=document.createElement('div'); d.className='dec-panel';
-        const composite=passing?0.86:0.62;
-        const judge=passing?0.81:0.42;
-        const cite=passing?1.00:0.50;
+        const kind=passing?'pass':'fail';
         d.innerHTML='<div class="dh">▸ QualityGate · weighted composite</div>'+
-          '<div class="row"><b>deterministic</b><span>1.00</span><span>× 0.20</span><span>= 0.20</span></div>'+
-          '<div class="row"><b>semantic</b><span>0.91</span><span>× 0.40</span><span>= 0.36</span></div>'+
-          `<div class="row"><b>llm-judge</b><span>${judge.toFixed(2)}</span><span>× 0.30</span><span>= ${(judge*0.30).toFixed(2)}</span></div>`+
-          `<div class="row"><b>citation-membership</b><span>${cite.toFixed(2)}</span><span>× 0.10</span><span>= ${(cite*0.10).toFixed(2)}</span></div>`+
+          GATE_PARTS.map(([name,w],i)=>{ const v=GATE_SCORES[kind][i]; return `<div class="row"><b>${name}</b><span>${v.toFixed(2)}</span><span>× ${w.toFixed(2)}</span><span>= ${(v*w).toFixed(2)}</span></div>`; }).join('')+
           '<div class="sep"></div>'+
-          `<div class="row total ${passing?'pass':'fail'}"><b>composite</b><span>${composite.toFixed(2)}</span><span>thr 0.80</span><span>${passing?'PASS':'FAIL → block'}</span></div>`;
+          `<div class="row total ${passing?'pass':'fail'}"><b>composite</b><span>${composite(kind).toFixed(2)}</span><span>thr 0.80</span><span>${passing?'PASS':'FAIL → block'}</span></div>`;
         traceBody.appendChild(d);
       }
       if(node.id==='a_heal'){
@@ -2882,7 +2923,7 @@ function buildDagView(){
       }
       // Citation block on Writer + CitationTracker
       if(node.id==='a_cite'){
-        const cites = activeBranch()==='fail' ? CITATIONS_FAIL_ATTEMPT1 : CITATIONS;
+        const cites = [BREAK.HALLUCINATION,BREAK.NO_GATE].includes(activeBreak()) ? CITATIONS_FAIL_ATTEMPT1 : CITATIONS;
         const c=document.createElement('div'); c.className='cite-list';
         c.innerHTML='<div class="ttl">Citations attached · membership-checked</div>'+
           cites.map(ct=>{
@@ -2936,36 +2977,47 @@ function buildDagView(){
 
   // --- budget ---
   function computeBudget(t){
-    const branch=activeBranch();
-    // counterfactual: static dispatch adds $0.008
-    const staticPenalty = cfStatic.checked ? 0.008 : 0;
-    let cap=0.050;
-    // counterfactual: no-context-engineering inflates input tokens by 3.5x
-    const noctx = cfNoctx.checked ? 3.5 : 1.0;
-    let usd=0, tokens=0;
-    const rows=[];
+    const sc=activeBreak(), rows=[];
+    let spent=0, tokens=0;
     for(const n of A_NODES_BASE){
-      if(n.branch && n.branch!==branch) continue;
-      if(t<n.t0) continue;
-      const frac = t>=n.t1 ? 1 : (t-n.t0)/(n.t1-n.t0);
-      const cIn = n.cost.in_tokens*noctx;
-      const cOut = n.cost.out_tokens;
-      const cUsd = calcUsd({...n.cost, in_tokens:cIn, out_tokens:cOut});
-      const u=cUsd*frac, k=(cIn+cOut)*frac;
-      usd+=u; tokens+=k;
-      rows.push({name:n.name, model:n.cost.model, usd:u, tokens:k, active: t>=n.t0 && t<=n.t1});
+      if(!onPath(n,sc) || t<n.t0) continue;
+      const c=costOf(n,sc), frac=Math.min(1,(t-n.t0)/(n.t1-n.t0));
+      spent+=c.usd*frac; tokens+=(c.in_tokens+c.out_tokens)*frac;
+      rows.push({name:nodeMap[n.id].card.titleEl.textContent, model:c.model, usd:c.usd*frac, active:t<=n.t1});
     }
-    if(staticPenalty>0 && t>=A_NODES_BASE.find(n=>n.id==='a_writer1').t0){
-      usd += staticPenalty;
-      rows.push({name:'(static dispatch penalty)', model:'careful', usd:staticPenalty, tokens:0, active:false});
-    }
-    return {usd, tokens, cap, rows, breach: cfNoctx.checked && usd>cap};
+    return {usd:spent, tokens, cap:BUDGET_USD, rows, breach:spent>BUDGET_USD};
+  }
+  const learns = w => !(w.agent==='a_harvest' && activeBreak()===BREAK.NO_GATE);
+  const DECISIONS=/BALLOT|AWARD|EVAL_|INTERCEPTOR_POST|SELF_HEAL|CITATION_|COMPACTION|EXHAUSTED|HARVESTED/;
+  function applyPowers(t){
+    const sc=activeBreak(), b=computeBudget(t), seen=AUDIT.filter(e=>e.t<=t);
+    const x={sc, usd:b.usd, over:b.breach, events:seen.length, saved:seen.filter(e=>e.kind==='CHECKPOINT_WRITTEN').length,
+      badClaim:sc===BREAK.HALLUCINATION||sc===BREAK.NO_GATE};
+    const written=WIRES.filter(w=>w.type==='write' && learns(w)).reduce((sum,w)=>{
+      const n=A_NODES_BASE.find(m=>m.id===w.agent);
+      return sum+(onPath(n,sc) && t>=n.t0 ? Math.round(w.prov.add*Math.min(1,(t-n.t0)/(n.t1-n.t0))) : 0);
+    },0);
+    const set=(k,v)=>{ tally.querySelector('.'+k+' b').textContent=v; };
+    set('decisions',seen.filter(e=>DECISIONS.test(e.kind)).length); set('context',written.toLocaleString('en-US')); set('dollars',usd(b.usd));
+    tally.querySelector('.dollars span').textContent=`Spent of a ${usd(BUDGET_USD)} budget`;
+    tally.querySelector('.dollars').classList.toggle('over',b.breach);
+    const latest = b.breach && t>=END ? SUPERPOWERS.find(w=>w.name==='Budget guard')
+      : SUPERPOWERS.filter(w=>w.t<=t && w.t<END && (!w.only||w.only===sc)).sort((a,b)=>a.t-b.t).at(-1);
+    const isOff=latest?.off===sc, warns=!!latest?.alarm?.(x);
+    powerNow.className='power-now'+(latest?' show':'')+(isOff||warns?' off':'');
+    if(latest) powerNow.innerHTML=`<b>${latest.name}${isOff?' is off':''}</b><span>${isOff?latest.lost:warns?latest.now(x):latest.gives}</span>`;
+    SUPERPOWERS.forEach((w,i)=>{
+      const el=board.querySelector(`[data-power="${i}"]`), off=w.off===sc, reached=!w.at && t>=w.t && w.t<END;
+      const idle=w.only && w.only!==sc, alarm=reached && !off && w.alarm?.(x);
+      el.className = w.at ? 'recorded' : off ? 'off' : alarm ? 'alarm' : reached && !idle ? 'lit' : '';
+      el.querySelector('em').textContent = off ? 'Off: '+w.lost : w.at ? 'Recorded run: '+w.proof : idle ? 'on standby' : reached ? w.now(x) : w.t>=END ? 'never reached' : 'coming up';
+    });
   }
   function applyBudget(t){
     const b=computeBudget(t);
     const pct=Math.min(100, (b.usd/b.cap)*100);
-    budTotal.textContent='$'+b.usd.toFixed(4);
-    budCap.textContent=`/ $${b.cap.toFixed(3)} cap · ${Math.round(b.tokens)}t`;
+    budTotal.textContent=usd(b.usd);
+    budCap.textContent=`/ ${usd(b.cap)} cap · ${Math.round(b.tokens)}t`;
     budFill.style.width=pct.toFixed(1)+'%';
     budFill.classList.toggle('warn', pct>=85 || b.breach);
     budRows.innerHTML=b.rows.map(r=>
@@ -2978,11 +3030,12 @@ function buildDagView(){
     const branch=activeBranch();
     Object.values(nodeMap).forEach(({g,n,lane})=>{
       const offBranch = lane==='agent' && !!n.branch && n.branch!==branch;
-      if(cfNogate.checked && n.id==='a_gate'){ g.style.display='none'; return; }
       g.style.display='';
       g.classList.toggle('ghost', offBranch);
       g.classList.remove('active','done','skipped','failed');
       if(offBranch) return;
+      const sc=activeBreak();
+      if((sc===BREAK.NO_GATE && n.id==='a_gate') || (sc===BREAK.NO_CONTEXT && (n.isCompact || n.t0>=END))){ g.classList.add('skipped'); return; }
       if(t>=n.t1){ g.classList.add('done'); }
       else if(t>=n.t0){ g.classList.add('active'); }
     });
@@ -2996,8 +3049,10 @@ function buildDagView(){
       p.style.display='';
       p.classList.remove('active','done','skipped');
       const a=A_NODES_BASE.find(n=>n.id===e.s), b=A_NODES_BASE.find(n=>n.id===e.t);
-      if(t>=b.t0) p.classList.add('done');
-      else if(t>=a.t1) p.classList.add('active');
+      const leaves = e.t==='a_publish' ? b.t0-150 : a.t1;
+      if(leaves>=END) p.classList.add('skipped');
+      else if(t>=b.t0 && t>=leaves) p.classList.add('done');
+      else if(t>=leaves) p.classList.add('active');
     });
     edgeLabelEls.forEach(lt=>{
       const br=lt.dataset.branch, isAlt=lt.dataset.alt;
@@ -3013,7 +3068,7 @@ function buildDagView(){
       else if(t>=a.t1) p.classList.add('active');
     });
     wireEls.forEach(({p,hit,w})=>{
-      const branchOk = !(w.branch && w.branch!=='all' && w.branch!==branch);
+      const branchOk = !(w.branch && w.branch!=='all' && w.branch!==branch) && learns(w);
       if(!branchOk){ p.style.display='none'; if(hit) hit.style.display='none'; return; }
       p.style.display=''; if(hit) hit.style.display='';
       const a=A_NODES_BASE.find(n=>n.id===w.agent);
@@ -3027,7 +3082,8 @@ function buildDagView(){
       const frac = t>=n.t1 ? 1 : (t<n.t0 ? 0 : (t-n.t0)/Math.max(1,(n.t1-n.t0)));
       let tok = Math.round(n.tokens0 + (n.tokensFinal-n.tokens0)*frac);
       // c_research: post-compaction snap (compacted token count)
-      if(n.id==='c_research' && t>=5250 && t<7050){ tok = 420; }
+      const compacted = n.id==='c_research' && t>=5250 && t<7050 && activeBreak()!==BREAK.NO_CONTEXT;
+      if(compacted) tok = 420;
       const spans = o.card.metricsEl.querySelectorAll('span');
       if(n.isMemGroup){
         // L0/L1/L2 counts ramp in over the librarian fetch window
@@ -3041,15 +3097,13 @@ function buildDagView(){
           if(spans[i]) spans[i].textContent = `${lab}:${c}`;
         });
       } else {
-        if(spans[0]) spans[0].textContent = (n.id==='c_research' && t>=5250 && t<7050) ? `${tok}t (compacted)` : `${tok}t`;
+        if(spans[0]) spans[0].textContent = compacted ? `${tok}t (compacted)` : `${tok}t`;
         if(spans[1]) spans[1].textContent = `${Math.round(n.sources*frac)}src`;
         // spans[2] is the priority chip — set once at creation, no need to update
       }
     });
-    // Failure visual: gate node turns failed if force-fail
-    if(branch==='fail'){
-      const g=nodeMap['a_gate']; if(g && t>=g.n.t1) g.g.classList.add('failed');
-    }
+    const fails={cf_fail:['a_cite','a_gate'],cf_nogate:['a_cite','a_publish'],cf_noctx:['a_writer1'],cf_static:['a_writer1']}[activeBreak()]||[];
+    fails.map(id=>nodeMap[id]).filter(o=>t>=o.n.t1).forEach(o=>o.g.classList.add('failed'));
   }
 
   function applyHead(t){
@@ -3065,6 +3119,7 @@ function buildDagView(){
     applyTopology(tShow);
     applyHead(tShow);
     applyBudget(tShow);
+    applyPowers(tShow);
     if(previewT===null) emitAuditUpTo(elapsed);
     const a=activeAgentAt(tShow);
     let frac=1;
@@ -3074,7 +3129,7 @@ function buildDagView(){
     const branchNodes=A_NODES_BASE.filter(n=>!n.branch||n.branch===branch);
     const idx=branchNodes.findIndex(n=>n===a);
     const total=branchNodes.length;
-    if(elapsed>=T_TOTAL){
+    if(elapsed>=END){
       stepCounter.innerHTML=`Step ${total}/${total} — <b>complete</b> · branch=${branch}`;
     } else if(a){
       stepCounter.innerHTML=`Step ${idx+1}/${total} — <b>${a.name}</b> · branch=${branch}`;
@@ -3084,12 +3139,12 @@ function buildDagView(){
     // Plain-English narration — what is happening right now
     const narrText=document.getElementById('narrText');
     if(narrText){
-      if(elapsed>=T_TOTAL){
-        narrText.textContent = branch==='fail'
+      if(elapsed>=END){
+        narrText.textContent = ENDINGS[activeBreak()] || (branch==='fail'
           ? 'Run complete — recovered from a hallucination via self-heal, published with grounded citations.'
-          : 'Run complete — published with all 4 citations supported, blueprint harvested for reuse.';
+          : 'Run complete — published with all 4 citations supported, blueprint harvested for reuse.');
       } else if(a && NARRATIVE[a.id]){
-        narrText.textContent = NARRATIVE[a.id];
+        narrText.textContent = TWISTS[activeBreak()]?.[a.id] || NARRATIVE[a.id];
       } else {
         narrText.textContent = 'Waiting on the next ready node…';
       }
@@ -3100,7 +3155,7 @@ function buildDagView(){
   }
 
   function jumpToTime(t){
-    elapsed=Math.max(0,Math.min(T_TOTAL,t));
+    elapsed=Math.max(0,Math.min(END,t));
     if(elapsed < (AUDIT[auditCursor-1]?.t ?? -1)) rewindAuditTo(elapsed);
     else emitAuditUpTo(elapsed);
     applyAll();
@@ -3120,7 +3175,6 @@ function buildDagView(){
   // ---- investor-ready: status line, flashes, replay toast, accordion, run-output ----
   const slStep=document.getElementById('slStep');
   const slMeta=document.getElementById('slMeta');
-  const slSpend=document.getElementById('slSpend');
   let _flashTimer=0;
   function flashStatus(kind){
     const sl=document.getElementById('statusLine'); if(!sl) return;
@@ -3142,18 +3196,17 @@ function buildDagView(){
     const total=branchNodes.length;
     const a=activeAgentAt(elapsed);
     const idx=a?branchNodes.findIndex(n=>n===a):-1;
-    if(elapsed>=T_TOTAL){
-      slStep.textContent='Complete';
-      slMeta.textContent= branch==='fail' ? '· self-healed · published on attempt 2' : '· published';
+    if(elapsed>=END){
+      slStep.textContent=activeBreak()===BREAK.NO_CONTEXT?'Stopped by the budget guard':'Complete';
+      slMeta.textContent= activeBreak()===BREAK.NO_CONTEXT ? '· nothing published' : branch==='fail' ? '· self-healed · published on attempt 2' : '· published';
     } else if(a){
-      slStep.textContent=`Step ${idx+1}/${total} · ${a.name}`;
-      const c=a.cost;
-      slMeta.textContent= c ? `(${a.kind} · ${c.model} · ${c.in_tokens}in/${c.out_tokens}out · $${calcUsd(c).toFixed(4)})` : `(${a.kind})`;
+      slStep.textContent=`Step ${idx+1}/${total} · ${nodeMap[a.id].card.titleEl.textContent}`;
+      const c=costOf(a,activeBreak());
+      slMeta.textContent= c ? `(${nodeMap[a.id].g.querySelector('.card-eyebrow').textContent.toLowerCase()} · ${c.model} · ${c.in_tokens}in/${c.out_tokens}out · ${usd(c.usd)})` : `(${a.kind})`;
     } else {
       slStep.textContent='Ready'; slMeta.textContent='';
     }
-    const b=computeBudget(elapsed);
-    slSpend.textContent=`· $${b.usd.toFixed(4)} / $${b.cap.toFixed(3)} spent`;
+
     const loopEl=document.getElementById('slLoop');
     if(loopEl) loopEl.style.display = endHoldUntil ? 'inline' : 'none';
   }
@@ -3178,7 +3231,17 @@ function buildDagView(){
 
   function maybeShowRunOutput(){
     const out=document.getElementById('runOut'); if(!out) return;
-    out.classList.toggle('show', elapsed>=T_TOTAL);
+    const show=elapsed>=END, sc=activeBreak(); out.classList.toggle('show',show);
+    if(!show || out.dataset.sc===sc) return;
+    out.dataset.sc=sc;
+    const stopped=sc===BREAK.NO_CONTEXT, bad=sc===BREAK.NO_GATE, score=sc===BREAK.HALLUCINATION?'0.84':PASS_SCORE;
+    out.innerHTML=`<div class="ro-head"><span>Run output</span><span class="pill ${stopped||bad?'bad':''}">${stopped?'Stopped: over budget':bad?'Published with a made-up claim':'Passed and published'}</span></div>`+
+      (stopped ? '<p class="ro-body">Nothing was published.</p>' :
+      '<h4 class="ro-title">TLS 1.3 — practitioner brief</h4>'+
+      '<p class="ro-body">TLS 1.3 reduces the handshake to 1-RTT, a meaningful change for mobile and high-latency networks<sup>¹</sup>. Most major browsers shipped support by 2018<sup>²</sup>, with measured gains in production at Cloudflare<sup>³</sup>. '+
+      (bad ? '<mark>Performance gains were observed in field deployments [no source].</mark>' : '0-RTT carries replay risk on non-idempotent verbs<sup>⁴</sup>.')+'</p>'+
+      '<div class="ro-cites"><span class="c"><b>¹</b>rfc-8446</span><span class="c"><b>²</b>memory:research#3</span><span class="c"><b>³</b>cloudflare-2018</span>'+(bad?'':'<span class="c"><b>⁴</b>memory:research#7</span>')+'</div>'+
+      (bad ? '' : `<div class="ro-foot">Learned: research-publish-v4, scored ${score}, is ready for the next run</div>`));
   }
 
   // wire accordion — keyboard reachable, ARIA-correct
@@ -3213,8 +3276,8 @@ function buildDagView(){
           elapsed=0; auditList.innerHTML=''; auditEls.length=0; auditCursor=0;
         }
       } else {
-        elapsed=Math.min(T_TOTAL, elapsed+dt*speed);
-        if(elapsed>=T_TOTAL){
+        elapsed=Math.min(END, elapsed+dt*speed);
+        if(elapsed>=END){
           // auto-loop: pause briefly on final state, then restart from t=0
           endHoldUntil=ts+LOOP_HOLD_MS;
           speed=1.0;
@@ -3225,9 +3288,24 @@ function buildDagView(){
     requestAnimationFrame(loop);
   }
 
+  // ---- a superpower jumps to its moment, or to the recorded run that shows it ----
+  board.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-power]'); if(!b) return;
+    const w=SUPERPOWERS[+b.dataset.power];
+    if(w.step) stepButton(w.step)?.click();
+    if(w.at){ document.querySelector(w.at)?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'center'}); return; }
+    playing=false; btnPlay.textContent='Play'; btnPlay.classList.remove('active'); endHoldUntil=0;
+    const only=w.only && w.only!==activeBreak();
+    if(only){ cfStrip.querySelector(`[data-cf-strip="${w.only}"]`).click(); playing=false; btnPlay.textContent='Play'; }
+    jumpToTime(Math.min(END,w.t+20));
+    bar.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});
+    w.nodes.forEach(id=>{ const g=nodeMap[id].g; g.classList.add('pulse'); setTimeout(()=>g.classList.remove('pulse'),2400); });
+  });
+  const stepButton = n => document.querySelectorAll('#stepBtns button')[n-1];
+
   // ---- controls ----
   btnPlay.addEventListener('click',()=>{
-    if(elapsed>=T_TOTAL){ rewindAuditTo(0); elapsed=0; }
+    if(elapsed>=END){ rewindAuditTo(0); elapsed=0; }
     playing=!playing;
     btnPlay.textContent=playing?'Pause':'Play';
     btnPlay.classList.toggle('active',playing);
@@ -3239,13 +3317,13 @@ function buildDagView(){
     applyAll();
   });
   btnEnd.addEventListener('click',()=>{
-    elapsed=T_TOTAL; playing=false; speed=1.0;
+    elapsed=END; playing=false; speed=1.0;
     btnPlay.textContent='Play'; btnPlay.classList.remove('active');
-    emitAuditUpTo(T_TOTAL);
+    emitAuditUpTo(END);
     applyAll();
   });
   scrubEl.addEventListener('input',()=>{
-    const t=(scrubEl.value/1000)*T_TOTAL;
+    const t=Math.min(END,(scrubEl.value/1000)*T_TOTAL);
     if(t<elapsed) rewindAuditTo(t);
     elapsed=t; playing=false;
     btnPlay.textContent='Play'; btnPlay.classList.remove('active');
@@ -3257,9 +3335,9 @@ function buildDagView(){
   }));
 
   if(reducedMotion){
-    elapsed=T_TOTAL; playing=false; speed=1.0;
+    elapsed=END; playing=false; speed=1.0;
     btnPlay.textContent='Play'; btnPlay.classList.remove('active');
-    emitAuditUpTo(T_TOTAL);
+    emitAuditUpTo(END);
   }
   applyAll();
   requestAnimationFrame(loop);
