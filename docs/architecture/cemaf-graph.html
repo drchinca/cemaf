@@ -642,9 +642,9 @@
   #race .row{padding:9px 0;border-bottom:1px solid var(--line);} #race .row b{display:block;font-size:14px;color:#a9b5c9;font-weight:600;} #race .row.bad b{color:#ff9db6;}
   #race .letter{margin:14px 0;padding:14px 16px;border-radius:10px;background:#e9edf4;color:#141a26;} #race .letter p{white-space:pre-line;margin-top:4px;font-size:15px;} #race mark{background:#f4729b;color:#1a0610;padding:0 4px;border-radius:3px;}
   #race .end{margin-top:auto;padding:14px 16px;border-radius:10px;visibility:hidden;min-height:92px;} #race .end.show{visibility:visible;} #race .end b{display:block;font-size:clamp(19px,1.8vw,24px);line-height:1.2;margin-bottom:4px;} #race .end span{font-size:14.5px;}
-  #race .end.ok{background:#0f2f2c;color:#c9f5ee;} #race .end.no{background:#3a1022;color:#ffd0dc;} #race .price{margin-top:12px;min-height:1.5em;color:#b9c4d6;}
+  #race .end.ok{background:#0f2f2c;color:#c9f5ee;} #race .end.no{background:#3a1022;color:#ffd0dc;} #race .rate{max-width:85ch;margin-top:6px;} #race .price{margin-top:12px;min-height:1.5em;color:#b9c4d6;}
   .powers .groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;} .powers details{border:1px solid var(--line);border-radius:12px;background:#0e131d;transition:background .3s,border-color .3s;} .powers details[open]{grid-column:1/-1;}
-  .powers summary{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:16px;cursor:pointer;list-style:none;} .powers summary::-webkit-details-marker{display:none;} .powers summary b{font-size:19px;} .powers summary b::after{content:' +';color:#8fa0ba;} .powers [open] summary{height:auto;} .powers [open] summary b::after{content:' −';}
+  #dagView .powers summary{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:16px;font-weight:400;cursor:pointer;list-style:none;} .powers summary::-webkit-details-marker{display:none;} .powers summary b{font-size:19px;} .powers summary b::after{content:' +';color:#8fa0ba;} #dagView .powers [open] summary{height:auto;} .powers [open] summary b::after{content:' −';}
   .powers .working{background:#0f2f2c;border-color:#2dd4bf;} .powers .working summary em{color:#5eead4;} .powers .trouble{background:#3a1022;border-color:#f4729b;} .powers .trouble summary em{color:#ff9db6;} .powers details .grid{padding:0 16px 16px;} .powers summary:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px;}
   @media (max-width:1080px){.powers .groups{grid-template-columns:repeat(2,minmax(0,1fr));}} @media (max-width:760px){#race .lanes,.powers .groups{grid-template-columns:minmax(0,1fr);} #race article{min-height:0;}}
 </style>
@@ -3161,7 +3161,7 @@ function buildDagView(){
     });
     board.querySelectorAll('details').forEach(group=>{
       const cards=[...group.querySelectorAll('[data-power]')], live=cards.filter(c=>!c.classList.contains('recorded'));
-      const trouble=cards.find(c=>c.matches('.off,.alarm')), lit=live.filter(c=>c.classList.contains('lit')).length;
+      const trouble=cards.find(c=>c.matches('.off')) || cards.find(c=>c.matches('.alarm')), lit=live.filter(c=>c.classList.contains('lit')).length;
       group.className=trouble?'trouble':lit?'working':'';
       group.querySelector('summary em').textContent=trouble?`${trouble.querySelector('b').textContent}: ${trouble.querySelector('em').textContent}`:`${lit} of ${live.length} used so far`;
     });
