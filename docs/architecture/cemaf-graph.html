@@ -158,12 +158,12 @@
   #dagInner .lede{color:var(--soft);font-size:12.5px;margin:0 0 16px;line-height:1.55;max-width:780px;}
   .zone{background:rgba(18,23,35,.62);border:1px solid var(--line);border-radius:14px;padding:14px;}
   .zone h3{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
-  .zone h3 .sub{font-weight:500;letter-spacing:.04em;text-transform:none;color:#566;font-size:11px;}
+  .zone h3 .sub{font-weight:500;letter-spacing:0;text-transform:none;color:#9aa7bd;font-size:13px;}
 
   /* Row 1 — dual DAG hero */
   .dual-wrap{margin-bottom:14px;overflow:hidden;}
   .dual-scroll{overflow-x:auto;overflow-y:hidden;}
-  .dual-svg{display:block;width:100%;min-width:0;height:600px;}
+  .dual-svg{display:block;width:100%;min-width:1040px;height:auto;aspect-ratio:1560/740;}
   /* hoisted counterfactual strip — the investor weapon, above the DAG */
   .cf-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
     margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
@@ -192,8 +192,8 @@
   /* shared time axis */
   .tax-line{stroke:rgba(139,151,171,.18);stroke-width:1;}
   .tax-tick{stroke:rgba(139,151,171,.32);stroke-width:1;}
-  .tax-lbl{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;fill:#566;text-anchor:middle;}
-  .lane-lbl{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
+  .tax-lbl{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:#9aa7bd;text-anchor:middle;}
+  .lane-lbl{font-size:13px;fill:#9aa7bd;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
     fill:var(--soft);font-family:ui-sans-serif,-apple-system,sans-serif;}
   .lane-bg{fill:rgba(11,14,20,.45);stroke:rgba(255,255,255,.025);stroke-width:1;}
   /* unified node card system — every chart element shares this shape.
@@ -220,27 +220,24 @@
     transition:box-shadow .25s, border-color .25s, opacity .25s, transform .25s;}
   .card-stripe{width:4px;flex:none;background:var(--nc);border-radius:2px 0 0 2px;}
   .card-body{flex:1 1 auto;min-width:0;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow:hidden;justify-content:center;}
-  .card-title{font:700 13px/1.2 ui-monospace,Menlo,monospace;
+  .card-title{font:700 17px/1.2 ui-monospace,Menlo,monospace;
     color:color-mix(in oklab, var(--nc) 30%, white);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;}
-  .card-eyebrow{font:600 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;
+  .card-eyebrow{font:600 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;
     text-transform:uppercase;color:color-mix(in oklab, var(--nc) 65%, white);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .card-metrics{font:500 10.5px/1.2 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.66);
+  .card-metrics{font:500 13.5px/1.25 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.66);
     margin-top:auto;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow:hidden;
     white-space:nowrap;text-overflow:ellipsis;}
   .card-metrics span{overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .card-metrics i{color:rgba(255,255,255,.25);font-style:normal;flex:none;}
-  .card-metrics .chip{padding:0 4px;border-radius:3px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);font-size:9.5px;letter-spacing:.04em;flex:none;}
+  .card-metrics .chip{padding:0 4px;border-radius:3px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);font-size:12px;letter-spacing:.04em;flex:none;}
   .card-metrics .chip.p0{background:rgba(230,236,245,.16);color:#e6ecf5;}
   .card-metrics .chip.p1{background:rgba(20,184,166,.18);color:#5eead4;}
   .card-metrics .chip.p2{background:rgba(245,158,11,.18);color:#fbbf4d;}
   .card-metrics .chip.p3{background:rgba(85,102,102,.28);color:#9aa4b2;}
   /* compact event card variant — same anatomy, tighter type, dashed border */
   .card.compact{border-style:dashed;}
-  .card.compact .card-title{font-size:11px;}
-  .card.compact .card-eyebrow{font-size:8.5px;}
-  .card.compact .card-metrics{font-size:9.5px;}
   /* state — driven by parent .dnode classes for compatibility */
   .dnode.active .card{box-shadow:0 0 0 1px #fff inset, 0 0 16px rgba(251,191,77,.55);
     border-color:#fff;animation:card-breathe 2.2s ease-in-out infinite;}
@@ -252,13 +249,13 @@
   .dnode.done .card{border-color:#14b8a6;box-shadow:0 0 0 1px rgba(20,184,166,.35) inset;}
   .dnode.failed .card{border-color:#ec4899;box-shadow:0 0 0 1px rgba(236,72,153,.4) inset;}
   .dnode.skipped .card{opacity:.28;}
-  .dnode.ghost .card{opacity:.35;border-style:dashed;}
+  .dnode.ghost .card{opacity:.5;border-style:dashed;}
   .dedge.ghost{stroke:#566;stroke-dasharray:3 5;opacity:.32;}
   .dnode.pulse .card{animation:cardpulse 1.1s ease-in-out 2;}
   @keyframes cardpulse{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,0);}50%{box-shadow:0 0 0 2px #a855f7, 0 0 12px rgba(168,85,247,.6);}}
   /* Legacy SVG keyframe kept for edge dpulse animation references */
   @keyframes dpulse{0%,100%{stroke:#0b0e14;}50%{stroke:#a855f7;stroke-width:2.2;}}
-  .dedge{fill:none;stroke:#2b3650;stroke-width:1.6;transition:stroke .25s, opacity .25s;}
+  .dedge{fill:none;stroke:#52617f;stroke-width:2;transition:stroke .25s, opacity .25s;}
   .dedge.active{stroke:#fbbf4d;stroke-dasharray:4 6;animation:march .8s linear infinite;}
   .dedge.done{stroke:#14b8a6;}
   .dedge.failed{stroke:#ec4899;}
@@ -269,14 +266,14 @@
   .wire.write{stroke:#fbbf4d;}
   .wire.on{opacity:.85;animation:march .9s linear infinite;}
   @media (prefers-reduced-motion: reduce){.dedge.active,.wire.on{animation:none;stroke-dasharray:none;}.dnode.pulse rect{animation:none;}}
-  .elabel{font-family:ui-monospace,Menlo,monospace;font-size:9px;fill:var(--soft);text-anchor:middle;pointer-events:none;}
+  .elabel{font-family:ui-monospace,Menlo,monospace;font-size:12px;fill:#b9c4d6;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0d1119;stroke-width:6px;}
   /* checkpoint flags + scrub head */
   .ck-flag{cursor:pointer;}
   .ck-flag rect{fill:rgba(59,130,246,.10);stroke:#3b82f6;stroke-width:1;transition:stroke .15s, fill .15s;}
   .ck-flag:hover rect{stroke:#fbbf4d;fill:rgba(245,158,11,.12);}
-  .ck-flag text{font-family:ui-monospace,Menlo,monospace;font-size:10px;fill:var(--ink);pointer-events:none;}
+  .ck-flag text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink);pointer-events:none;}
   .ck-flag .ck-id{font-weight:700;fill:#6ba3ff;text-anchor:start;}
-  .ck-flag .ck-meta{font-size:9px;fill:var(--soft);text-anchor:end;}
+  .ck-flag .ck-meta{font-size:11px;fill:var(--soft);text-anchor:end;}
   .ck-flag .ck-tail{fill:#3b82f6;opacity:.7;}
   .ck-flag.pulse rect{stroke:#fbbf4d;animation:ck-pulse .9s ease-out;}
   @keyframes ck-pulse{0%{box-shadow:0 0 0 0 rgba(251,191,77,.6);}100%{box-shadow:0 0 0 12px rgba(251,191,77,0);}}
@@ -286,7 +283,7 @@
 
   /* Row 2 — 3-column inspector */
   .inspect{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 320px;gap:14px;align-items:stretch;}
-  @media (max-width:1080px){.inspect{grid-template-columns:1fr;}}
+  @media (max-width:1080px){.inspect{grid-template-columns:minmax(0,1fr);}}
   .col{display:flex;flex-direction:column;min-height:0;}
 
   /* Trace */
@@ -347,7 +344,7 @@
   .budget-fill{height:100%;background:linear-gradient(90deg,var(--t1),var(--t2));transition:width .3s ease;}
   .budget-fill.warn{background:linear-gradient(90deg,var(--t2),var(--t4));}
   .budget-rows{display:flex;flex-direction:column;gap:2px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;}
-  .budget-rows .r{display:grid;grid-template-columns:1fr 60px 50px;gap:6px;padding:2px 0;color:var(--soft);}
+  .budget-rows .r{display:grid;grid-template-columns:1fr 112px 56px;gap:6px;padding:2px 0;color:var(--soft);}
   .budget-rows .r b{color:var(--ink);font-weight:500;}
   .budget-rows .r.act{color:var(--ink);background:rgba(20,184,166,.06);border-radius:4px;padding:2px 5px;}
 
@@ -363,7 +360,7 @@
   .toggles{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--soft);margin-bottom:12px;}
   .toggles label{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;}
   .toggles input{accent-color:var(--t4);}
-  .ck-list{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;max-height:180px;overflow-y:auto;}
+  .ck-list{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;max-height:290px;overflow-y:auto;}
   .ck-row{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:5px 7px;
     background:#0b0e14;border:1px solid var(--line);border-radius:7px;cursor:pointer;
     transition:border-color .15s, background .15s;}
@@ -385,7 +382,6 @@
   @media (max-width:640px){
     #tabs{top:auto;bottom:12px;}
     #dagView{padding:18px 12px 80px;}
-    .dual-svg{height:560px;}
   }
 
   /* ---- v2 additions: headline, python card, tooltips, provenance, caps row ---- */
@@ -441,7 +437,7 @@
   .dedge.alt{stroke:#566;stroke-dasharray:2 5;opacity:.35;}
 
   /* Honesty footer */
-  .honesty{font-size:10px;color:#566;line-height:1.5;margin-top:6px;font-style:italic;}
+  .honesty{font-size:12px;color:#9aa7bd;line-height:1.5;margin-top:6px;font-style:italic;}
   .honesty b{color:var(--soft);font-style:normal;font-weight:500;}
   /* verify-the-demo block — investor proof that this maps to real code */
   .verify{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
@@ -626,6 +622,17 @@
   @media (max-width:860px){#live .duo{grid-template-columns:minmax(0,1fr);}#live .now{min-height:0;}#live .log{max-height:340px;}#live .facts{columns:1;}}
   @media (max-width:560px){#live .who{grid-template-columns:minmax(0,1fr);}}
 #live .who i{display:block;font-style:normal;font-weight:600;margin-top:4px;color:#cbd5e1}
+
+  .sim-head{margin:22px 0 14px;} .sim-head h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 4px;} .sim-head p{margin:0;color:#b9c4d6;font-size:15px;}
+  .cf-strip{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;} .cf-strip .cf-prompt{align-self:center;font-size:14px;}
+  .cf-strip button{text-align:left;padding:10px 14px;line-height:1.35;border-radius:10px;} .cf-strip button b{display:block;font-size:14.5px;} .cf-strip button span{display:block;margin-top:3px;font-size:12.5px;color:#a9b5c9;}
+  .cf-diff{font-size:14px;margin:12px 0;} .dual-wrap{margin-top:12px;} .budget-rows .r span{white-space:nowrap;} .trace-line .v{overflow-wrap:anywhere;}
+  .cf-diff .lbl{font-size:12px;letter-spacing:.08em;}
+  .dual-wrap .status-line{font-size:14px;} .dual-wrap .narr-line{font-size:18px;line-height:1.4;min-height:50px;color:var(--ink);margin:10px 2px 6px;}
+  .sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;} .sim-bar button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:#0b0e14;color:var(--ink);cursor:pointer;}
+  .sim-bar #ctlPlay{min-width:112px;background:#2dd4bf;border-color:#2dd4bf;color:#06201c;} .sim-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;} .sim-bar .scrub{flex:1 1 220px;width:auto;margin:0;}
+  @media (max-width:1080px){.cf-strip{grid-template-columns:repeat(2,minmax(0,1fr));} .cf-strip .cf-prompt{grid-column:1/-1;}}
+  @media (max-width:560px){.cf-strip{grid-template-columns:minmax(0,1fr);} .cf-diff.show{grid-template-columns:minmax(0,1fr);} .cf-diff .arr{display:none;}}
 </style>
 </head>
 <body data-tab="dag">
@@ -1818,7 +1825,7 @@ function buildDagView(){
   head.innerHTML='<span class="eyebrow-badge">CEMAF</span>'+
     '<p class="h-def">A Python framework for multi-agent systems with <b>context as a first-class artifact</b> and <b>glass-box observability</b>.</p>'+
     '<h1 class="h-big"><em>Every agent decision. Every context byte. Every dollar.</em></h1>'+
-    '<p class="h-sub">Press play to watch a shop’s refund desk run on CEMAF with a real AI model, word for word.</p>';
+    '<p class="h-sub">Press play to follow one run step by step, then switch parts of CEMAF off and see what breaks.</p>';
   hero.appendChild(head);
   const py=document.createElement('div'); py.className='py-card';
   py.innerHTML='<div class="py-head"><span class="ttl">The code behind step 7 ↓</span><button id="pyCopy" type="button">copy</button></div>'+
@@ -1837,7 +1844,6 @@ function buildDagView(){
     'result = <span class="kw">await</span> executor.<span class="fn">run</span>(dag=dag)</pre>';
   hero.appendChild(py);
   inner.appendChild(hero);
-  inner.appendChild(buildLiveRun());
 
   // ---- Live status line (the moving cursor) ----
   const statusLine=document.createElement('div'); statusLine.className='status-line'; statusLine.id='statusLine';
@@ -1848,9 +1854,7 @@ function buildDagView(){
     '<span class="corr"><span id="slLoop" style="color:var(--t1);margin-right:8px;display:none">↻ looping</span>trace=run-7af2</span>';
 
   // Plain-English narration of what's happening right now
-  const narrLine=document.createElement('div');
-  narrLine.id='narrLine';
-  narrLine.style.cssText='font-size:13px;color:var(--soft);line-height:1.5;margin:-4px 0 12px;padding:0 4px;min-height:1.5em;transition:color .25s;';
+  const narrLine=document.createElement('div'); narrLine.className='narr-line';
   narrLine.innerHTML='<span style="color:var(--t1)">●</span> <span id="narrText">Starting from a saved blueprint…</span>';
 
   // ---- Step ladder: real CEMAF traces, 7 progressive runs ----
@@ -1864,7 +1868,6 @@ function buildDagView(){
     '</span>'+
     '<div id="stepBtns" style="display:flex;gap:6px;flex-wrap:wrap;flex:1;"></div>'+
     '<span id="stepInfo" style="font-size:11.5px;color:var(--soft);font-family:ui-monospace,Menlo,monospace;"></span>';
-  inner.appendChild(ladder);
   const stepBtnsEl=ladder.querySelector('#stepBtns');
   const stepInfoEl=ladder.querySelector('#stepInfo');
 
@@ -1881,7 +1884,6 @@ function buildDagView(){
     '<div id="realAuditTeach" style="font-size:12.5px;color:var(--ink);line-height:1.5;margin:0 0 10px;padding:8px 10px;border-radius:7px;background:rgba(20,184,166,.06);border-left:3px solid var(--t1);"></div>'+
     '<div id="realAuditSummary" style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px;"></div>'+
     '<div id="realAuditList" style="font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.55;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;"></div>';
-  inner.appendChild(realAudit);
 
   // Step ladder reads from inlined TRACE_DATA so file:// works without a server
   let stepIndex=null, currentStep=null;
@@ -2046,31 +2048,17 @@ function buildDagView(){
   `;
   document.head.appendChild(ladStyle);
 
-  // ---- Section divider + narrative bridge between real run + demo composition ----
-  const divider=document.createElement('div');
-  divider.style.cssText='display:flex;align-items:center;gap:14px;margin:28px 0 10px;padding:0 4px;';
-  divider.innerHTML=
-    '<span style="height:1px;flex:1;background:linear-gradient(to right, transparent, var(--t2));opacity:.4;"></span>'+
-    '<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">'+
-      '<span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--t2);font-weight:700;">↓ Demo composition</span>'+
-    '</div>'+
-    '<span style="height:1px;flex:1;background:linear-gradient(to left, transparent, var(--t2));opacity:.4;"></span>';
-  inner.appendChild(divider);
 
-  // Narrative bridge — explains what the bottom half adds beyond the real traces above
   const bridge=document.createElement('div');
-  bridge.style.cssText='font-size:13px;color:var(--ink);line-height:1.55;margin:0 0 16px;padding:12px 14px;border-radius:9px;background:rgba(245,158,11,.06);border-left:3px solid var(--t2);';
-  bridge.innerHTML=
-    '<h2 style="margin:0 0 4px">One DAG run, narrated — the double DAG</h2>This is an illustration with example timings and prices. It composes every CEMAF primitive in a single DAG.';
+  bridge.className='sim-head';
+  bridge.innerHTML='<h2>One DAG run, narrated — the double DAG</h2><p>This is an illustration with example timings and prices. Recorded runs follow below.</p>';
   inner.appendChild(bridge);
-  inner.appendChild(statusLine);
-  inner.appendChild(narrLine);
 
   // ---- Counterfactual strip — hoisted above the DAG so it's the first eyeline ----
   const cfStrip=document.createElement('div'); cfStrip.className='cf-strip';
   cfStrip.innerHTML='<span class="cf-prompt">Try breaking it →</span>'+
     COUNTERFACTUALS.map(c=>
-      `<button data-cf-strip="${c.id}" title="${c.sub}"><span class="glyph">⚙</span>${c.label}</button>`
+      `<button data-cf-strip="${c.id}" aria-pressed="false"><b>${c.label}</b><span>${c.sub}</span></button>`
     ).join('');
   inner.appendChild(cfStrip);
   const cfDiff=document.createElement('div'); cfDiff.className='cf-diff'; cfDiff.id='cfDiff';
@@ -2078,11 +2066,11 @@ function buildDagView(){
 
   // ---- Row 1: dual DAG hero ----
   const dual=document.createElement('div'); dual.className='zone dual-wrap';
-  dual.innerHTML='<h3>Run topology <span class="sub">agent lane (top) · context lane (bottom) · shared time axis · <b style="color:var(--t2)">▶ press play in the right rail to animate</b></span></h3>';
+  dual.innerHTML='<h3>Run topology <span class="sub">agents on top, the context they read and write below, on one clock</span></h3>';
   const scroll=document.createElement('div'); scroll.className='dual-scroll';
   const svg=document.createElementNS(SVGNS_LOCAL,'svg');
   svg.setAttribute('class','dual-svg');
-  svg.setAttribute('viewBox','0 0 2000 600');
+  svg.setAttribute('viewBox','0 0 1560 740');
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   // local arrow marker (DAG view has its own)
   const defs=document.createElementNS(SVGNS_LOCAL,'defs');
@@ -2117,18 +2105,17 @@ function buildDagView(){
       ['Composition root',          'RuntimeServices · BYO-X protocols',             'src/cemaf/bootstrap.py'],
     ].map(([k,v,src])=>`<div class="vrow"><div class="vk">${k}</div><div class="vv">${v}</div><div class="vsrc"><code>${src}</code></div></div>`).join('')+
     '<div class="vrow" style="margin-top:6px;border-top:1px solid var(--line);padding-top:8px;"><div class="vk">Module graph</div><div class="vv">'+DATA.nodes.length+' modules · '+DATA.edges.reduce((a,e)=>a+e.w,0)+' imports · AST-exact</div><div class="vsrc">regenerate: <code>build_graph_data.py --check</code></div></div>';
-  dual.appendChild(verify);
   inner.appendChild(dual);
 
   // Layout constants
-  const PAD_L=92, PAD_R=24;
-  const AXIS_X0=PAD_L, AXIS_X1=2000-PAD_R;
+  const PAD_L=70, PAD_R=140;
+  const AXIS_X0=PAD_L, AXIS_X1=1560-PAD_R;
   const AXIS_W=AXIS_X1-AXIS_X0;
-  const Y_AGENT_TOP=28, Y_AGENT_BOT=240;
+  const Y_AGENT_TOP=28, Y_AGENT_BOT=382;
   const Y_AGENT_BAND_H=Y_AGENT_BOT-Y_AGENT_TOP;
-  const Y_CTX_TOP=330, Y_CTX_BOT=510;
+  const Y_CTX_TOP=438, Y_CTX_BOT=610;
   const Y_CTX_BAND_H=Y_CTX_BOT-Y_CTX_TOP;
-  const Y_TIMELINE=560;
+  const Y_TIMELINE=704;
 
   const tToX = t => AXIS_X0 + (t/T_TOTAL)*AXIS_W;
 
@@ -2137,7 +2124,7 @@ function buildDagView(){
     const bg=document.createElementNS(SVGNS_LOCAL,'rect');
     bg.setAttribute('class','lane-bg');
     bg.setAttribute('x',AXIS_X0-14); bg.setAttribute('y',y0-14);
-    bg.setAttribute('width',AXIS_W+28); bg.setAttribute('height',(y1-y0)+28);
+    bg.setAttribute('width',1560-AXIS_X0+8); bg.setAttribute('height',(y1-y0)+28);
     bg.setAttribute('rx',12);
     svg.appendChild(bg);
     const lt=document.createElementNS(SVGNS_LOCAL,'text');
@@ -2161,12 +2148,11 @@ function buildDagView(){
   // Subtle recover-lane tint — covers the two split recover sub-rows (heal,
   // writer2) which sit at absolute y=200 and y=268. Extends below the
   // nominal agent band; the area between agent and context bands is unused.
-  const recoverY = 162;
-  const recoverH = (268 + 32 + 6) - recoverY; // bottom of writer2 card + breathing room
+  const recoverX=1040, recoverY=262, recoverH=112;
   const recBand = document.createElementNS(SVGNS_LOCAL,'rect');
   recBand.setAttribute('id','recoverBand');
-  recBand.setAttribute('x',AXIS_X0-12); recBand.setAttribute('y',recoverY-4);
-  recBand.setAttribute('width',AXIS_W+24); recBand.setAttribute('height',recoverH+10);
+  recBand.setAttribute('x',recoverX); recBand.setAttribute('y',recoverY);
+  recBand.setAttribute('width',1550-recoverX); recBand.setAttribute('height',recoverH);
   recBand.setAttribute('rx',6);
   recBand.setAttribute('fill','rgba(236,72,153,.04)');
   recBand.setAttribute('stroke','rgba(236,72,153,.18)');
@@ -2174,11 +2160,11 @@ function buildDagView(){
   recBand.setAttribute('stroke-width','1');
   svg.appendChild(recBand);
   const recLbl = document.createElementNS(SVGNS_LOCAL,'text');
-  recLbl.setAttribute('x',AXIS_X0+4); recLbl.setAttribute('y',recoverY-2);
-  recLbl.setAttribute('text-anchor','start');
-  recLbl.setAttribute('font-size','9');
+  recLbl.setAttribute('x',recoverX-10); recLbl.setAttribute('y',recoverY+16);
+  recLbl.setAttribute('text-anchor','end');
+  recLbl.setAttribute('font-size','13');
   recLbl.setAttribute('letter-spacing','.18em');
-  recLbl.setAttribute('fill','rgba(236,72,153,.65)');
+  recLbl.setAttribute('fill','#f28bbd');
   recLbl.setAttribute('font-weight','600');
   recLbl.textContent='RECOVER · SELF-HEAL';
   svg.appendChild(recLbl);
@@ -2199,8 +2185,8 @@ function buildDagView(){
     if(s%2===0){
       const lb=document.createElementNS(SVGNS_LOCAL,'text');
       lb.setAttribute('class','tax-lbl');
-      lb.setAttribute('x',x); lb.setAttribute('y',Y_TIMELINE+16);
-      lb.textContent=(s*T_TOTAL/11000).toFixed(1)+'s';
+      lb.setAttribute('x',x); lb.setAttribute('y',Y_TIMELINE+22);
+      lb.textContent=(s*T_TOTAL/11000).toFixed(1)+' s';
       svg.appendChild(lb);
     }
   }
@@ -2209,43 +2195,19 @@ function buildDagView(){
   // Two-row alternating layout — eye reads left→right cleanly instead of zigzagging
   // across 5+ y-fractions. Inspired by topology.jsx (A_ROW = {0:16, 1:120}).
   // Heal lane uses a deeper third row so the recover band reads as separate.
-  const AGENT_Y_FRAC = {
-    a_bp:      0.22,  // top
-    a_lib:     0.58,  // bottom
-    a_research:0.22,  // top
-    a_council: 0.58,  // bottom
-    a_writer1: 0.22,  // top
-    a_cite:    0.58,  // bottom
-    a_gate:    0.22,  // top
-    a_publish: 0.22,  // top
-    a_harvest: 0.58,  // bottom
-    a_heal:    0.78,  // recover band — upper sub-row (split for clarity)
-    a_writer2: 0.92,  // recover band — lower sub-row
-  };
-  // Absolute y overrides (override the band-frac mapping). Used for the
-  // recover row, which needs more vertical separation than the agent band
-  // can give it once card height (64px) is honored.
-  const AGENT_Y_ABS = {
-    a_heal:    200,  // top edge 168, bottom 232
-    a_writer2: 268,  // top edge 236, bottom 300
+  const AGENT_Y = {
+    a_bp:70, a_research:70, a_writer1:70, a_gate:70, a_publish:70,
+    a_lib:200, a_council:200, a_cite:200, a_harvest:200,
+    a_heal:322, a_writer2:322,
   };
   // Same alternating rule for context — top row = "incoming knowledge",
   // bottom row = "produced artifacts" (rough heuristic, helps the read).
-  const CTX_Y_FRAC = {
-    c_blueprint:0.22,
-    c_kg:       0.22,
-    c_memory:   0.58,
-    c_research: 0.58,
-    c_compact:  0.22,
-    c_draft:    0.22,
-    c_citations:0.58,
-    c_session:  0.58,
+  const CTX_Y = {
+    c_blueprint:476, c_kg:476, c_compact:476, c_draft:476,
+    c_memory:572, c_research:572, c_citations:572, c_session:572,
   };
-  function agentY(n){
-    if(AGENT_Y_ABS[n.id]!==undefined) return AGENT_Y_ABS[n.id];
-    return Y_AGENT_TOP + Y_AGENT_BAND_H*(AGENT_Y_FRAC[n.id]||0.5);
-  }
-  function ctxY(n){   return Y_CTX_TOP   + Y_CTX_BAND_H*(CTX_Y_FRAC[n.id]||0.5); }
+  function agentY(n){ return AGENT_Y[n.id]; }
+  function ctxY(n){ return CTX_Y[n.id]; }
 
   // ---- Layout pre-pass with collision avoidance ------------------------
   // The width of a node is max(NODE_MIN_W, tToX(t1)-tToX(t0)). For nodes
@@ -2256,14 +2218,14 @@ function buildDagView(){
   // Edges/wires/checkpoint drops downstream consume LAYOUT[id].x and
   // LAYOUT[id].x + LAYOUT[id].w so they stay attached to the shifted
   // positions.
-  const NODE_H_AGENT=64, NODE_MIN_W=160, NODE_H_CTX=56, NODE_H_CTX_COMPACT=40;
-  const CTX_MIN_W=140, CTX_COMPACT_MIN_W=120;
+  const NODE_H_AGENT=84, NODE_MIN_W=208, NODE_H_CTX=76, NODE_H_CTX_COMPACT=76;
+  const CTX_MIN_W=190, CTX_COMPACT_MIN_W=182, CTX_RESEARCH_MIN_W=264;
   const ROW_GAP = 16; // min horizontal gap between cards on same row
   const LAYOUT = {};
 
   function nodeBaseLayout(n, lane, h){
     const x0 = tToX(n.t0), x1 = tToX(n.t1);
-    const minW = (lane==='context' && !n.isCompact) ? CTX_MIN_W : (n.isCompact ? CTX_COMPACT_MIN_W : NODE_MIN_W);
+    const minW = n.id==='c_research' ? CTX_RESEARCH_MIN_W : (lane==='context' && !n.isCompact) ? CTX_MIN_W : (n.isCompact ? CTX_COMPACT_MIN_W : NODE_MIN_W);
     const w = Math.max(minW, x1-x0);
     const y = (lane==='agent') ? agentY(n) : ctxY(n);
     return {x:x0, w, y, h, lane};
@@ -2309,19 +2271,31 @@ function buildDagView(){
     const mx=(x0+x1)/2;
     return `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
   }
-  // backward (alt) edges arc up over the lane to read as "this is a DAG, not a Gantt"
-  function arcBack(x0,y0,x1,y1){
-    // x1 is to the LEFT of x0 (re-fetch); pull control points up above the lane
-    const apex = Math.min(y0,y1) - 38;
-    const cmx = (x0+x1)/2;
-    return `M${x0},${y0} C${x0+10},${apex} ${cmx},${apex} ${x1},${y1}`;
+  // cards that overlap in time are joined top to bottom, so no arrow runs back through a card
+  function join(a,b,ya,yb,h){
+    const lo=Math.max(layoutLeft(a.id),layoutLeft(b.id)), hi=Math.min(layoutRight(a.id),layoutRight(b.id));
+    if(ya!==yb && hi-lo<24 && lo-hi<40){
+      const d=yb>ya?1:-1, xa=layoutRight(a.id)-24, xb=layoutLeft(b.id)+24;
+      return `M${xa},${ya+d*h/2} V${(ya+yb)/2} H${xb} V${yb-d*(h/2+2)}`;
+    }
+    if(ya===yb || hi-lo<24) return curve(layoutRight(a.id)+2,ya,layoutLeft(b.id)-2,yb);
+    const x=(lo+hi)/2, d=yb>ya?1:-1;
+    return `M${x},${ya+d*h/2} L${x},${yb-d*(h/2+2)}`;
   }
+  // arrows to an earlier card travel in the gap above or below the row
+  function arcBack(a,b,y){
+    const top=y-NODE_H_AGENT/2;
+    return `M${layoutMidX(a.id)},${top} C${layoutMidX(a.id)},${top-32} ${layoutMidX(b.id)},${top-32} ${layoutMidX(b.id)},${top-2}`;
+  }
+  const RETRY='a_writer2>a_cite', RETRY_Y=390;
   A_EDGES.forEach(e=>{
     const a=A_NODES_BASE.find(n=>n.id===e.s), b=A_NODES_BASE.find(n=>n.id===e.t);
     if(!a||!b) return;
-    const x0=layoutRight(a.id)+2, x1=layoutLeft(b.id)-2, y0=agentY(a), y1=agentY(b);
+    const y0=agentY(a), y1=agentY(b), key=e.s+'>'+e.t;
     const p=document.createElementNS(SVGNS_LOCAL,'path');
-    p.setAttribute('d', e.alt ? arcBack(x0,y0,x1,y1) : curve(x0,y0,x1,y1));
+    p.setAttribute('d', e.alt ? arcBack(a,b,y0)
+      : key===RETRY ? `M${layoutMidX(a.id)},${y0+42} V${RETRY_Y} H${layoutLeft(b.id)+40} V${y1+44}`
+      : join(a,b,y0,y1,NODE_H_AGENT));
     p.setAttribute('class','dedge'+(e.alt?' alt':''));
     p.setAttribute('marker-end','url(#darrow)');
     p.dataset.key=e.s+'>'+e.t;
@@ -2332,9 +2306,11 @@ function buildDagView(){
     if(e.label){
       const lt=document.createElementNS(SVGNS_LOCAL,'text');
       lt.setAttribute('class','elabel');
-      // alt-arc label sits at the apex of the backward arc, not the midpoint of a straight line
-      const ly = e.alt ? (Math.min(y0,y1) - 44) : ((y0+y1)/2 - 4);
-      lt.setAttribute('x',(x0+x1)/2); lt.setAttribute('y',ly);
+      const [lx,ly,anchor] = e.alt ? [(layoutMidX(a.id)+layoutMidX(b.id))/2-10,y0-74,'middle']
+        : key===RETRY ? [layoutLeft(b.id)+52,RETRY_Y-7,'start']
+        : e.branch==='fail' ? [layoutLeft(b.id)+62,(y0+y1)/2-2,'start']
+        : [layoutLeft(b.id)-8,y0-50,'middle'];
+      lt.setAttribute('x',lx); lt.setAttribute('y',ly); lt.style.textAnchor=anchor;
       lt.textContent=e.label;
       if(e.branch) lt.dataset.branch=e.branch;
       if(e.alt) lt.dataset.alt='1';
@@ -2345,9 +2321,9 @@ function buildDagView(){
   C_EDGES.forEach(e=>{
     const a=C_NODES_BASE.find(n=>n.id===e.s), b=C_NODES_BASE.find(n=>n.id===e.t);
     if(!a||!b) return;
-    const x0=layoutRight(a.id)+2, x1=layoutLeft(b.id)-2, y0=ctxY(a), y1=ctxY(b);
+    const y0=ctxY(a), y1=ctxY(b);
     const p=document.createElementNS(SVGNS_LOCAL,'path');
-    p.setAttribute('d',curve(x0,y0,x1,y1));
+    p.setAttribute('d',join(a,b,y0,y1,NODE_H_CTX));
     p.setAttribute('class','dedge');
     p.setAttribute('marker-end','url(#darrow)');
     p.dataset.key=e.s+'>'+e.t;
@@ -2360,9 +2336,9 @@ function buildDagView(){
   WIRES.forEach((w)=>{
     const a=A_NODES_BASE.find(n=>n.id===w.agent), c=C_NODES_BASE.find(n=>n.id===w.ctx);
     if(!a||!c) return;
-    const tx=layoutMidX(a.id);
-    const x0=tx, y0=agentY(a)+(w.type==='write'?24:-24);
-    const x1=tx, y1=ctxY(c)+(w.type==='write'?-20:20);
+    const shift=w.type==='write'?10:-10;
+    const x0=layoutMidX(a.id)+shift, y0=agentY(a)+NODE_H_AGENT/2;
+    const x1=Math.max(layoutLeft(c.id)+14,Math.min(layoutRight(c.id)-14,x0)), y1=ctxY(c)-NODE_H_CTX/2;
     const p=document.createElementNS(SVGNS_LOCAL,'path');
     p.setAttribute('d',`M${x0},${y0} L${x1},${y1}`);
     p.setAttribute('class','wire '+w.type);
@@ -2499,15 +2475,14 @@ function buildDagView(){
   // ---- checkpoint mini-strip ----
   // Promoted from a tiny flag to a labeled card with a dotted drop-line to
   // its producing agent — answers "where are the checkpoints?" at a glance.
-  const Y_CK_STRIP = Y_TIMELINE - 38;
-  const CK_W = 78, CK_H = 22;
+  const Y_CK_STRIP = Y_TIMELINE - 44;
+  const CK_W = 148, CK_H = 26;
   // Lane label for the strip
   const ckLbl=document.createElementNS(SVGNS_LOCAL,'text');
   ckLbl.setAttribute('class','lane-lbl');
-  ckLbl.setAttribute('x',AXIS_X0-12); ckLbl.setAttribute('y',Y_CK_STRIP+14);
+  ckLbl.setAttribute('x',1548); ckLbl.setAttribute('y',Y_CK_STRIP+17);
   ckLbl.setAttribute('text-anchor','end');
-  ckLbl.setAttribute('font-size','9'); ckLbl.setAttribute('opacity','.55');
-  ckLbl.textContent='CHECKPOINTS';
+  ckLbl.textContent='Checkpoints: click to replay';
   svg.appendChild(ckLbl);
   const ckEls={};
   CHECKPOINTS.forEach(ck=>{
@@ -2517,7 +2492,7 @@ function buildDagView(){
     // dotted vertical line from producing agent's bottom edge down to the chip top
     if(producer){
       const dropX = layoutRight(producer.id)-2;
-      const ay = agentY(producer) + 26; // ~bottom of agent box
+      const ay = agentY(producer) + NODE_H_AGENT/2; // ~bottom of agent box
       const drop=document.createElementNS(SVGNS_LOCAL,'path');
       drop.setAttribute('d',`M${dropX},${ay} L${dropX},${Y_CK_STRIP-2} L${x},${Y_CK_STRIP-2}`);
       drop.setAttribute('class','ck-drop');
@@ -2534,11 +2509,11 @@ function buildDagView(){
     r.setAttribute('width',CK_W); r.setAttribute('height',CK_H); r.setAttribute('rx',5);
     g.appendChild(r);
     const tid=document.createElementNS(SVGNS_LOCAL,'text');
-    tid.setAttribute('class','ck-id'); tid.setAttribute('x',8); tid.setAttribute('y',13);
+    tid.setAttribute('class','ck-id'); tid.setAttribute('x',8); tid.setAttribute('y',17);
     tid.textContent=ck.id;
     g.appendChild(tid);
     const tmeta=document.createElementNS(SVGNS_LOCAL,'text');
-    tmeta.setAttribute('class','ck-meta'); tmeta.setAttribute('x',CK_W-8); tmeta.setAttribute('y',13);
+    tmeta.setAttribute('class','ck-meta'); tmeta.setAttribute('x',CK_W-8); tmeta.setAttribute('y',17);
     tmeta.setAttribute('text-anchor','end');
     tmeta.textContent=`${ck.tokens} · $${ck.usd.toFixed(3)}`;
     g.appendChild(tmeta);
@@ -2632,7 +2607,7 @@ function buildDagView(){
 
   const colL=document.createElement('div'); colL.className='zone col';
   colL.innerHTML='<h3>Active step <span class="sub" id="hdrLane"></span></h3>'+
-    '<div id="traceBody" class="trace-block"><div class="trace-empty">press play, hover a node, or scrub.</div></div>';
+    '<div id="traceBody" class="trace-block"><div class="trace-empty">Press Play, or point at any card.</div></div>';
   insp.appendChild(colL);
 
   const colC=document.createElement('div'); colC.className='zone col';
@@ -2653,9 +2628,9 @@ function buildDagView(){
       '<h3><span class="chev">▾</span>Run</h3>'+
       '<div class="acc-body">'+
         '<div class="ctrls">'+
-          '<button id="ctlRestart" title="restart">⏮</button>'+
-          '<button id="ctlPlay" title="play/pause">▶</button>'+
-          '<button id="ctlEnd" title="jump to end">⏭</button>'+
+          '<button id="ctlRestart">Restart</button>'+
+          '<button id="ctlPlay">Play</button>'+
+          '<button id="ctlEnd">Skip to end</button>'+
         '</div>'+
         '<input type="range" min="0" max="1000" value="0" class="scrub" id="scrub" aria-label="scrub run">'+
         '<div class="step-counter" id="stepCounter">Step 0/0 — idle</div>'+
@@ -2671,11 +2646,11 @@ function buildDagView(){
         '</div>'+
       '</div>'+
     '</div>'+
-    '<div class="acc-sec collapsed" data-acc="ck">'+
+    '<div class="acc-sec" data-acc="ck">'+
       '<h3><span class="chev">▾</span>Checkpoints <span class="sub">FileCheckpointer · 5 saved</span></h3>'+
       '<div class="acc-body"><div class="ck-list" id="ckList"></div></div>'+
     '</div>'+
-    '<div class="acc-sec collapsed" data-acc="caps">'+
+    '<div class="acc-sec" data-acc="caps">'+
       '<h3><span class="chev">▾</span>Capabilities <span class="sub">12 · hover to pulse</span></h3>'+
       '<div class="acc-body"><div class="caps-ribbon" id="capsList"></div></div>'+
     '</div>';
@@ -2695,6 +2670,7 @@ function buildDagView(){
     '</div>'+
     '<div class="ro-foot">▸ blueprint harvested · research-publish-v4 · score 0.86 · added to library</div>';
   inner.appendChild(runOut);
+  inner.append(verify, buildLiveRun(), ladder, realAudit);
 
   root.innerHTML='';
   root.appendChild(inner);
@@ -2724,6 +2700,12 @@ function buildDagView(){
   const cfStatic=colR.querySelector('#cf_static');
   const cfNogate=colR.querySelector('#cf_nogate');
   const cfNoctx=colR.querySelector('#cf_noctx');
+
+  // the player sits on the diagram it drives; the rail keeps checkpoints and capabilities
+  const bar=document.createElement('div'); bar.className='sim-bar';
+  bar.append(btnPlay,btnRestart,btnEnd,scrubEl);
+  scroll.before(statusLine,bar,narrLine);
+  colR.querySelectorAll('[data-acc="run"],[data-acc="cf"]').forEach(section=>section.remove());
 
   // checkpoint list — compact 5 rows
   CHECKPOINTS.forEach(ck=>{
@@ -2786,7 +2768,7 @@ function buildDagView(){
   cfStrip.querySelectorAll('button[data-cf-strip]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const id=btn.dataset.cfStrip;
-      const cb=colR.querySelector('#'+id);
+      const cb={cf_fail:cfFail,cf_static:cfStatic,cf_nogate:cfNogate,cf_noctx:cfNoctx}[id];
       if(!cb) return;
       cb.checked=!cb.checked;
       cb.dispatchEvent(new Event('change',{bubbles:true}));
@@ -2810,13 +2792,13 @@ function buildDagView(){
     // reset transient run state — without this, toggling a counterfactual
     // during the 1.6s end-of-loop hold leaves the run frozen at t=0
     endHoldUntil=0; previewT=null; lastTraceKey=''; lastT=0;
-    btnPlay.textContent='⏸'; btnPlay.classList.add('active');
+    btnPlay.textContent='Pause'; btnPlay.classList.add('active');
     // reflect on cf labels
     [['cf_fail',cfFail],['cf_static',cfStatic],['cf_nogate',cfNogate],['cf_noctx',cfNoctx]].forEach(([id,el])=>{
       const lbl=colR.querySelector(`label[data-cf="${id}"]`);
       if(lbl) lbl.classList.toggle('on',el.checked);
       const btn=cfStrip.querySelector(`button[data-cf-strip="${id}"]`);
-      if(btn) btn.classList.toggle('on',el.checked);
+      if(btn){ btn.classList.toggle('on',el.checked); btn.setAttribute('aria-pressed',el.checked); }
     });
     renderCfDiff();
     applyAll();
@@ -2841,7 +2823,7 @@ function buildDagView(){
   // --- trace render ---
   let lastTraceKey='';
   function renderTrace(node, frac){
-    if(!node){ traceBody.innerHTML='<div class="trace-empty">idle</div>'; hdrLane.textContent=''; return; }
+    if(!node){ traceBody.innerHTML='<div class="trace-empty">Press Play, or point at any card.</div>'; hdrLane.textContent=''; return; }
     const key=node.id+'|'+activeBranch();
     if(key!==lastTraceKey){
       lastTraceKey=key;
@@ -2995,11 +2977,11 @@ function buildDagView(){
   function applyTopology(t){
     const branch=activeBranch();
     Object.values(nodeMap).forEach(({g,n,lane})=>{
-      const offBranch = (lane==='agent' && n.branch && n.branch!==branch);
+      const offBranch = lane==='agent' && !!n.branch && n.branch!==branch;
       if(cfNogate.checked && n.id==='a_gate'){ g.style.display='none'; return; }
       g.style.display='';
       g.classList.toggle('ghost', offBranch);
-      g.classList.remove('active','done','skipped');
+      g.classList.remove('active','done','skipped','failed');
       if(offBranch) return;
       if(t>=n.t1){ g.classList.add('done'); }
       else if(t>=n.t0){ g.classList.add('active'); }
@@ -3075,6 +3057,7 @@ function buildDagView(){
     headG.querySelector('line').setAttribute('x1',x);
     headG.querySelector('line').setAttribute('x2',x);
     headG.querySelector('circle').setAttribute('cx',x);
+    if(previewT===null && scroll.scrollWidth>scroll.clientWidth) scroll.scrollLeft=x/1560*scroll.scrollWidth-scroll.clientWidth/2;
   }
 
   function applyAll(){
@@ -3126,7 +3109,7 @@ function buildDagView(){
   function replayFrom(t){
     rewindAuditTo(t);
     elapsed=t; speed=1.3; playing=true;
-    btnPlay.textContent='⏸'; btnPlay.classList.add('active');
+    btnPlay.textContent='Pause'; btnPlay.classList.add('active');
     lastT=0;
     // find which checkpoint we just replayed from
     const ck=CHECKPOINTS.find(c=>c.t===t) || CHECKPOINTS.reduce((p,c)=>(c.t<=t&&c.t>(p?.t??-1))?c:p,null);
@@ -3163,11 +3146,11 @@ function buildDagView(){
       slStep.textContent='Complete';
       slMeta.textContent= branch==='fail' ? '· self-healed · published on attempt 2' : '· published';
     } else if(a){
-      slStep.textContent=`▶ Running · step ${idx+1}/${total} · ${a.name}`;
+      slStep.textContent=`Step ${idx+1}/${total} · ${a.name}`;
       const c=a.cost;
       slMeta.textContent= c ? `(${a.kind} · ${c.model} · ${c.in_tokens}in/${c.out_tokens}out · $${calcUsd(c).toFixed(4)})` : `(${a.kind})`;
     } else {
-      slStep.textContent='▶ Ready'; slMeta.textContent='';
+      slStep.textContent='Ready'; slMeta.textContent='';
     }
     const b=computeBudget(elapsed);
     slSpend.textContent=`· $${b.usd.toFixed(4)} / $${b.cap.toFixed(3)} spent`;
@@ -3246,18 +3229,18 @@ function buildDagView(){
   btnPlay.addEventListener('click',()=>{
     if(elapsed>=T_TOTAL){ rewindAuditTo(0); elapsed=0; }
     playing=!playing;
-    btnPlay.textContent=playing?'⏸':'▶';
+    btnPlay.textContent=playing?'Pause':'Play';
     btnPlay.classList.toggle('active',playing);
     lastT=0;
   });
   btnRestart.addEventListener('click',()=>{
     rewindAuditTo(0); elapsed=0; speed=1.0; playing=true;
-    btnPlay.textContent='⏸'; btnPlay.classList.add('active'); lastT=0;
+    btnPlay.textContent='Pause'; btnPlay.classList.add('active'); lastT=0;
     applyAll();
   });
   btnEnd.addEventListener('click',()=>{
     elapsed=T_TOTAL; playing=false; speed=1.0;
-    btnPlay.textContent='▶'; btnPlay.classList.remove('active');
+    btnPlay.textContent='Play'; btnPlay.classList.remove('active');
     emitAuditUpTo(T_TOTAL);
     applyAll();
   });
@@ -3265,7 +3248,7 @@ function buildDagView(){
     const t=(scrubEl.value/1000)*T_TOTAL;
     if(t<elapsed) rewindAuditTo(t);
     elapsed=t; playing=false;
-    btnPlay.textContent='▶'; btnPlay.classList.remove('active');
+    btnPlay.textContent='Play'; btnPlay.classList.remove('active');
     emitAuditUpTo(t);
     applyAll();
   });
@@ -3275,7 +3258,7 @@ function buildDagView(){
 
   if(reducedMotion){
     elapsed=T_TOTAL; playing=false; speed=1.0;
-    btnPlay.textContent='▶'; btnPlay.classList.remove('active');
+    btnPlay.textContent='Play'; btnPlay.classList.remove('active');
     emitAuditUpTo(T_TOTAL);
   }
   applyAll();

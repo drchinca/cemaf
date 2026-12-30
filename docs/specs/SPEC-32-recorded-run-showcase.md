@@ -57,6 +57,8 @@ entries are written by the demo's agents and rules: `model.asked`, `model.answer
 5. `WHEN a run fails its rule check three times, THE System SHALL send nothing.`
 6. The double DAG SHALL be labelled as an illustration with example timings.
 7. The page SHALL work from `file://` with no network, and at 390 px width.
+8. The double DAG SHALL come first, with one set of break buttons and its player on the diagram.
+9. A card SHALL look finished only when its step has ended, and SHALL NOT flicker while the run plays.
 
 ## 4. Acceptance Criteria (BDD)
 

@@ -102,3 +102,11 @@ def test_page_says_the_reviewers_read_the_order_file(recording: dict[str, Any]) 
         assert len(votes) == 3
         assert all(run["order_file"] in vote["user"] and run["policy"] in vote["user"] for vote in votes)
     assert "Given to reviewers" in SHOWCASE_HTML.read_text(encoding="utf-8")
+
+
+def test_simulation_leads_and_has_one_set_of_controls() -> None:
+    html = SHOWCASE_HTML.read_text(encoding="utf-8")
+    mounted = html[html.index("function buildDagView()") :]
+    assert mounted.index("scroll.before(statusLine,bar,narrLine)") > 0
+    assert mounted.index("inner.appendChild(dual)") < mounted.index("inner.append(verify, buildLiveRun()")
+    assert """[data-acc="run"],[data-acc="cf"]').forEach(section=>section.remove())""" in mounted
