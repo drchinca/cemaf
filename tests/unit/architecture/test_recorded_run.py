@@ -138,3 +138,34 @@ def test_simulation_auction_uses_the_selector_weights() -> None:
 
     assert formula is not None
     assert [float(value) for value in formula.groups()] == weights
+
+
+def asked(run: dict[str, Any], *, purpose: str) -> list[dict[str, Any]]:
+    entries = [entry["data"] for entry in run["events"] if entry["kind"] == "model.asked"]
+    return [entry for entry in entries if entry["purpose"] == purpose]
+
+
+def test_race_sides_differ_only_in_protections(recording: dict[str, Any]) -> None:
+    for unprotected in recording["unprotected"]:
+        protected = run_of(recording, case_id=unprotected["id"])
+        assert unprotected["case"] == protected["case"]
+        assert asked(unprotected, purpose="vote") == asked(protected, purpose="vote")
+
+        theirs, ours = (asked(run, purpose="draft")[0] for run in (unprotected, protected))
+        assert theirs["system"] == ours["system"]
+        extra = set(theirs["user"].splitlines()) - set(ours["user"].splitlines())
+        assert len(extra) == 1 and "Card on file" in extra.pop()
+
+
+def test_unprotected_runs_skip_the_gate_and_see_the_card(recording: dict[str, Any]) -> None:
+    for run in recording["unprotected"]:
+        assert not any(entry["kind"] == "gate.checked" for entry in run["events"])
+        assert run["prompts_with_card"] == 1
+        assert not run_of(recording, case_id=run["id"])["card_in_prompts"]
+
+
+def test_race_tells_how_often_the_unprotected_side_fails(recording: dict[str, Any]) -> None:
+    html = SHOWCASE_HTML.read_text(encoding="utf-8")
+    assert len(recording["repeats"]) == 18
+    assert "LIVE_RUNS.repeats" in html
+    assert "of ${all.length} letters broke at least one" in html

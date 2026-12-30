@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/architecture/cemaf-graph.html` opens with a race: the same customer, agents and model with CEMAF's gate and
+  clearance on and off, from recorded runs, with the failure rate over 18 repeats (CEMAF-050).
 - A superpowers board in `docs/architecture/cemaf-graph.html` lights up with the double DAG, and each break now changes
   the cards, counters and output. Costs, bids and scores come from one model (CEMAF-050).
 - The double DAG in `docs/architecture/cemaf-graph.html` leads the DAG process tab, with larger cards, its player on the

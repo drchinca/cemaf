@@ -48,3 +48,11 @@ async def test_replay_names_the_run_that_drifted(recorder: ModuleType, recording
     changed = copy.deepcopy(recording)
     run_of(changed, case_id="fixed")["events"].pop()
     assert await recorder.find_drift(recording=changed) == ["Maya's run: entries differs"]
+
+
+async def test_replay_names_the_unprotected_run_that_drifted(
+    recorder: ModuleType, recording: dict[str, Any]
+) -> None:
+    changed = copy.deepcopy(recording)
+    changed["unprotected"][0]["events"].pop()
+    assert await recorder.find_drift(recording=changed) == ["Maya's unprotected run: entries differs"]

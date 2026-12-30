@@ -32,12 +32,15 @@ flowchart LR
 
 ```bash
 record_refund_runs.py --record   # needs Ollama; writes traces/refund-desk.json, then inlines it
+record_refund_runs.py --record-unprotected   # needs Ollama; records only the right side of the race
+record_refund_runs.py --record-repeats       # needs Ollama; records only the unprotected repeats
 record_refund_runs.py --inline   # rewrites the LIVE_RUNS block from traces/refund-desk.json
 record_refund_runs.py --check    # no model: replays the recorded answers through today's engine
 ```
 
 ```text
-LIVE_RUNS = { cemaf: str, model: str, clearance: {case: {internal: [key], confidential: [key]}}, runs: [Run] }
+LIVE_RUNS = { cemaf: str, model: str, clearance: {case: {internal: [key], confidential: [key]}}, runs: [Run], unprotected: [Run],
+              repeats: [{ id, seed, sent, sent_checks }] }
 Run   = { id, case, order_file, policy, status, run_id, started, total_ms, events: [Entry],
           sent: str | null, prompts_checked: int, card_in_prompts: bool, evidence: Evidence | absent }
 Entry = { t: ms, kind: str, origin: "engine" | "recorder", data: object }
@@ -57,11 +60,16 @@ entries are written by the demo's agents and rules: `model.asked`, `model.answer
 5. `WHEN a run fails its rule check three times, THE System SHALL send nothing.`
 6. The double DAG SHALL be labelled as an illustration with example timings.
 7. The page SHALL work from `file://` with no network, and at 390 px width.
-8. The double DAG SHALL come first, with one set of break buttons and its player on the diagram.
+8. The race SHALL come first and the double DAG next, with one set of break buttons and its player on the diagram.
 9. A card SHALL look finished only when its step has ended, and SHALL NOT flicker while the run plays.
 10. Costs, tokens, bids and scores in the double DAG SHALL be computed from one model, so no two places disagree.
 11. `WHEN a break is on, THE System SHALL show its effect on the cards, the counters, the superpowers board and the output.`
 12. Each superpower SHALL name a source file that exists, and SHALL light only when the run reaches it.
+13. The race SHALL compare runs that differ only in the rule gate and the clearance limit: same customers, agents,
+    prompts, model and seed, with no planted mistake.
+14. The race SHALL show both outcomes as recorded, including when the unprotected side does well.
+15. An unprotected `Run` SHALL carry `prompts_with_card` and `sent_checks`, the shop's rules applied to what was sent.
+16. The race SHALL state how often the unprotected side broke a rule across `repeats`, and how often a made-up amount recurred.
 
 ## 4. Acceptance Criteria (BDD)
 
@@ -96,6 +104,12 @@ Feature: Recorded run in the showcase
     Then spend passes the budget at the writer
     And the budget guard stops the run before the next step
     And nothing is published
+
+  Scenario: The same customer without protections
+    Given the rule gate is off and the agents are cleared for CONFIDENTIAL
+    When Maya's email goes through the same agents and model
+    Then the first draft is sent as written
+    And the card number is in the writer's request
 
   Scenario: The engine changes behaviour
     Given a recording made with an earlier engine
