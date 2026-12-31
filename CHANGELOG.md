@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-31
+
+Run records, the audit log, citations and patch history are now accurate when a run is cancelled, a write fails or
+data is edited later. One call seals a finished run as evidence, and the architecture page races recorded runs with
+and without CEMAF's protections. **The license changes from MIT to MITNC-1.0 with additional terms.**
+
 ### Added
 
 - `docs/architecture/cemaf-graph.html` opens with a race: the same customer, agents and model with CEMAF's gate and
@@ -824,7 +830,8 @@ For complete documentation, see [README.md](README.md) and [docs/](docs/).
 
 ---
 
-[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.1...HEAD
+[4.4.1]: https://github.com/drchinca/cemaf/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/drchinca/cemaf/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/drchinca/cemaf/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/drchinca/cemaf/compare/v4.1.0...v4.2.0
