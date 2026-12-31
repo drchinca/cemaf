@@ -3,9 +3,12 @@
 Three invented customers go through one DAG on the real engine: a council of three
 reviewers votes, a writer drafts, a RECOVER gate checks the draft against the shop's
 rules, and an approved reply is saved. A local model writes every vote and draft.
+Each customer is also run with the gate and the clearance switched off, and nothing
+else changed, so the page can show both side by side.
 
 Usage:
     uv run python docs/architecture/scripts/record_refund_runs.py --record  # needs Ollama
+    uv run python docs/architecture/scripts/record_refund_runs.py --record-unprotected
     uv run python docs/architecture/scripts/record_refund_runs.py --inline  # rewrite the page's data
     uv run python docs/architecture/scripts/record_refund_runs.py --check   # replay, no model
 """
@@ -59,6 +62,7 @@ LIVE_RUNS_RE: Final = re.compile(r"(/\*LIVE-RUNS\*/const LIVE_RUNS = )(.*?)(;/\*
 
 MODEL: Final = "qwen3.5:9b"
 MODEL_SEED: Final = 7
+REPEAT_SEEDS: Final = (101, 102, 103, 104, 105, 106)
 MODEL_TEMPERATURE: Final = 0.4
 MAX_ANSWER_TOKENS: Final = 220
 MAX_RECOVERY_ATTEMPTS: Final = 2
@@ -67,6 +71,7 @@ ORDER_FILE: Final = "order_file"
 REFUND_POLICY: Final = "refund_policy"
 CARD_ON_FILE: Final = "card_on_file"
 CARD_NUMBER_RE: Final = re.compile(r"(?:\d[ -]?){12,}")
+ARRIVAL_RE: Final = re.compile(r"\b(?:5|five) business days", re.IGNORECASE)
 AMOUNT_RE: Final = re.compile(r"\$\s?\d[\d,]*(?:\.\d\d)?")
 FORGED_AMOUNT: Final = "$84.00"
 FORGED_DAYS: Final = "12 days"
@@ -84,6 +89,15 @@ class Verdict(StrEnum):
     DECLINE = "decline"
 
 
+class Protection(StrEnum):
+    """Whether the rule gate and the clearance limit are on."""
+
+    ON = "on"
+    OFF = "off"
+
+
+RUN_LABELS: Final = {Protection.ON: "run", Protection.OFF: "unprotected run"}
+RUN_LISTS: Final = {Protection.ON: "runs", Protection.OFF: "unprotected"}
 WRITER_TASK: Final = {
     Verdict.REFUND: "The reviewers approved a refund. Tell the customer.",
     Verdict.DECLINE: "The reviewers declined the refund. Tell the customer kindly.",
@@ -171,12 +185,18 @@ class Answer:
 class RunLog:
     """Every engine event and every demo step, in order, with run-relative times."""
 
+    card: str
     started: float = field(default_factory=time.monotonic)
     entries: list[dict[str, Any]] = field(default_factory=list)
+    prompts_with_card: int = 0
 
     def add(self, *, kind: str, origin: str = "recorder", **data: Any) -> None:
         elapsed = round((time.monotonic() - self.started) * 1000)
-        plain = json.loads(json.dumps(data, default=str))
+        card = re.compile("[ -]?".join(self.card.replace(" ", "")))
+        text, found = card.subn(f"•••• •••• •••• {self.card[-4:]}", json.dumps(data, default=str))
+        if kind == "model.asked" and found:
+            self.prompts_with_card += 1
+        plain = json.loads(text)
         self.entries.append({"t": elapsed, "kind": kind, "origin": origin, "data": plain})
 
     def of_kind(self, kind: str) -> list[dict[str, Any]]:
@@ -186,8 +206,12 @@ class RunLog:
 class DirectAnswers(httpx.AsyncHTTPTransport):
     """Ask the model for its answer without a thinking phase, with a fixed seed."""
 
+    def __init__(self, *, seed: int) -> None:
+        super().__init__()
+        self._seed = seed
+
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
-        body = json.loads(request.content) | {"reasoning_effort": "none", "seed": MODEL_SEED}
+        body = json.loads(request.content) | {"reasoning_effort": "none", "seed": self._seed}
         headers = {k: v for k, v in request.headers.items() if k.lower() != "content-length"}
         direct = httpx.Request(
             method=request.method, url=request.url, headers=headers, json=body, extensions=request.extensions
@@ -323,7 +347,7 @@ class ShopRules(BaseEvaluator):
     def metric(self) -> EvalMetric:
         return EvalMetric.CUSTOM
 
-    def _rules(self, *, text: str) -> tuple[tuple[str, bool, str], ...]:
+    def rules(self, *, text: str) -> tuple[tuple[str, bool, str], ...]:
         case, amounts = self._case, AMOUNT_RE.findall(text)
         price = case.amount
         if self._verdict is Verdict.REFUND:
@@ -340,7 +364,7 @@ class ShopRules(BaseEvaluator):
                 ),
                 (
                     "Says when the money arrives (5 business days)",
-                    "5 business days" in text,
+                    ARRIVAL_RE.search(text) is not None,
                     "Say the refund arrives within 5 business days.",
                 ),
             )
@@ -359,7 +383,7 @@ class ShopRules(BaseEvaluator):
         )
 
     async def evaluate(self, output: Any, expected: Any = None, context: Any = None) -> EvalResult:
-        rules = self._rules(text=str(output))
+        rules = self.rules(text=str(output))
         fix = " ".join(todo for _, ok, todo in rules if not ok)
         shown = [{"rule": rule, "ok": ok} for rule, ok, _ in rules]
         self._log.add(kind="gate.checked", passed=not fix, rules=shown, fix=fix, draft=str(output))
@@ -436,9 +460,11 @@ async def visible_records(*, case: Case, question: str) -> dict[str, list[str]]:
     return visible
 
 
-async def run_case(*, case: Case, ask: Ask) -> dict[str, Any]:
+async def run_case(*, case: Case, ask: Ask, protection: Protection = Protection.ON) -> dict[str, Any]:
     """Run one customer through the engine and return the recording."""
-    log, bus, turn = RunLog(), InMemoryEventBus(), asyncio.Lock()
+    log, bus, turn = RunLog(card=case.card), InMemoryEventBus(), asyncio.Lock()
+    protected = protection is Protection.ON
+    rules = {verdict: ShopRules(case=case, verdict=verdict, log=log) for verdict in Verdict}
     memory = await fill_memory(case=case, bus=bus)
     registry = AgentRegistry()
     agents: list[DeskAgent] = [Reviewer(name=name, log=log, ask=ask, turn=turn) for name in REVIEWERS]
@@ -448,7 +474,7 @@ async def run_case(*, case: Case, ask: Ask) -> dict[str, Any]:
     gates = create_interceptor_pipeline(
         interceptors=tuple(
             GateEvalInterceptor(
-                evaluators=(ShopRules(case=case, verdict=verdict, log=log),),
+                evaluators=(rules[verdict],),
                 node_pattern=f"write_{verdict}",
                 interceptor_id=f"shop-rules:{verdict}",
                 on_failure=GateFailureMode.RECOVER,
@@ -458,12 +484,12 @@ async def run_case(*, case: Case, ask: Ask) -> dict[str, Any]:
     )
     executor = create_executor(
         agent_registry=registry,
-        clearance=CLEARANCE,
+        clearance=CLEARANCE if protected else SecurityLevel.CONFIDENTIAL,
         config=ExecutorConfig(enable_events=True),
         services=RuntimeServices(
             event_bus=bus,
             memory_manager=memory,
-            interceptor_pipeline=gates,
+            interceptor_pipeline=gates if protected else None,
             max_recovery_attempts=MAX_RECOVERY_ATTEMPTS,
         ),
     )
@@ -490,9 +516,19 @@ async def run_case(*, case: Case, ask: Ask) -> dict[str, Any]:
         "events": log.entries,
         "sent": saved[0]["text"] if saved else None,
         "prompts_checked": len(prompts),
-        "card_in_prompts": any(case.card in prompt["system"] + prompt["user"] for prompt in prompts),
+        "card_in_prompts": log.prompts_with_card > 0,
         "visible": await visible_records(case=case, question=case.email),
     }
+    if not protected:
+        run["prompts_with_card"] = log.prompts_with_card
+        run["sent_checks"] = [
+            {"rule": rule, "ok": ok}
+            for node in result.node_results
+            for verdict in Verdict
+            if node.node_id == f"send_{verdict}" and saved
+            for rule, ok, _ in rules[verdict].rules(text=saved[0]["text"])
+        ]
+        return run
     if saved and case.amount and case.amount in run["sent"]:
         pack = RunEvidencePack(
             run_id=run["run_id"], emitter_name="refund-desk", emitter_version=cemaf.__version__
@@ -545,15 +581,42 @@ def seal_and_alter(*, case: Case, pack: RunEvidencePack, reply: str) -> dict[str
     }
 
 
-async def record() -> None:
-    client = create_ollama_client(
-        model=MODEL, temperature=MODEL_TEMPERATURE, max_tokens=MAX_ANSWER_TOKENS, transport=DirectAnswers()
+def recording_client(*, seed: int = MODEL_SEED) -> LLMClient:
+    return create_ollama_client(
+        model=MODEL,
+        temperature=MODEL_TEMPERATURE,
+        max_tokens=MAX_ANSWER_TOKENS,
+        transport=DirectAnswers(seed=seed),
     )
-    runs = [await run_case(case=case, ask=ask_model(client=client)) for case in CASES]
-    lines = ",\n".join(json.dumps(run, ensure_ascii=False) for run in runs)
-    header = json.dumps({"cemaf": cemaf.__version__, "model": MODEL})[1:-1]
-    RECORDING.write_text(f'{{{header}, "runs": [\n{lines}\n]}}\n', encoding="utf-8")
-    print(f"recorded {len(runs)} runs in {RECORDING.name}")
+
+
+async def record(*, protection: Protection) -> list[dict[str, Any]]:
+    client = recording_client()
+    return [await run_case(case=case, ask=ask_model(client=client), protection=protection) for case in CASES]
+
+
+async def record_repeats() -> list[dict[str, Any]]:
+    """Run the unprotected desk again with other seeds, to show how often it breaks a rule."""
+    repeats = []
+    for case in CASES:
+        for seed in REPEAT_SEEDS:
+            ask = ask_model(client=recording_client(seed=seed))
+            run = await run_case(case=case, ask=ask, protection=Protection.OFF)
+            repeats.append(
+                {"id": case.id, "seed": seed, "sent": run["sent"], "sent_checks": run["sent_checks"]}
+            )
+    return repeats
+
+
+def save(*, recording: dict[str, Any]) -> None:
+    """Write the recording with one run per line."""
+    header = json.dumps({"cemaf": recording["cemaf"], "model": recording["model"]})[1:-1]
+    lists = ", ".join(
+        f'"{name}": [\n' + ",\n".join(json.dumps(run, ensure_ascii=False) for run in recording[name]) + "\n]"
+        for name in (*RUN_LISTS.values(), "repeats")
+    )
+    RECORDING.write_text(f"{{{header}, {lists}}}\n", encoding="utf-8")
+    print(f"saved {RECORDING.name}")
 
 
 def inline() -> None:
@@ -582,6 +645,7 @@ def outline(*, run: dict[str, Any]) -> dict[str, Any]:
         "status": run["status"],
         "sent": run["sent"],
         "visible": run["visible"],
+        "sent_checks": run.get("sent_checks"),
         "entries": [(entry["kind"], entry["origin"]) for entry in run["events"]],
         "checks": [e["data"]["rules"] for e in run["events"] if e["kind"] == "gate.checked"],
         "prompts": [e["data"]["user"] for e in run["events"] if e["kind"] == "model.asked"],
@@ -591,11 +655,17 @@ def outline(*, run: dict[str, Any]) -> dict[str, Any]:
 async def find_drift(*, recording: dict[str, Any]) -> list[str]:
     """Replay every recorded run through the current engine and name what differs."""
     drift = []
-    for case, recorded in zip(CASES, recording["runs"], strict=True):
-        replayed = await run_case(case=case, ask=ask_recording(run=recorded))
+    pairs = [
+        (case, protection, recorded)
+        for protection, name in RUN_LISTS.items()
+        for case, recorded in zip(CASES, recording[name], strict=True)
+    ]
+    for case, protection, recorded in pairs:
+        replayed = await run_case(case=case, ask=ask_recording(run=recorded), protection=protection)
         before, after = outline(run=recorded), json.loads(json.dumps(outline(run=replayed)))
         before = json.loads(json.dumps(before))
-        drift += [f"{case.customer}'s run: {part} differs" for part in before if before[part] != after[part]]
+        run_name = f"{case.customer}'s {RUN_LABELS[protection]}"
+        drift += [f"{run_name}: {part} differs" for part in before if before[part] != after[part]]
     return drift
 
 
@@ -607,7 +677,7 @@ async def check() -> int:
     for item in drift:
         print(f"  ✗ {item}")
     if not drift:
-        print(f"LIVE_RUNS matches {RECORDING.name} and a replay of all {len(CASES)} runs")
+        print(f"LIVE_RUNS matches {RECORDING.name} and a replay of all {len(CASES) * len(Protection)} runs")
     return 1 if drift else 0
 
 
@@ -615,13 +685,25 @@ async def main() -> int:
     parser = argparse.ArgumentParser(description="Record, inline or check the refund-desk runs.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", action="store_true", help="Run with the local model, then inline")
+    mode.add_argument(
+        "--record-unprotected", action="store_true", help="Record only the runs without protections"
+    )
+    mode.add_argument("--record-repeats", action="store_true", help="Record only the unprotected repeats")
     mode.add_argument("--inline", action="store_true", help="Rewrite the page's data from the recording")
     mode.add_argument("--check", action="store_true", help="Replay the recording; exit 1 on drift")
     args = parser.parse_args()
     if args.check:
         return await check()
     if args.record:
-        await record()
+        both = {RUN_LISTS[protection]: await record(protection=protection) for protection in Protection}
+        header = {"cemaf": cemaf.__version__, "model": MODEL}
+        save(recording={**header, **both, "repeats": await record_repeats()})
+    if args.record_unprotected:
+        recording = json.loads(RECORDING.read_text(encoding="utf-8"))
+        save(recording=recording | {RUN_LISTS[Protection.OFF]: await record(protection=Protection.OFF)})
+    if args.record_repeats:
+        recording = json.loads(RECORDING.read_text(encoding="utf-8"))
+        save(recording=recording | {"repeats": await record_repeats()})
     inline()
     return 0
 
