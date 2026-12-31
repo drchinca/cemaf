@@ -66,6 +66,9 @@ jobs:
       - name: Verify inlined showcase traces match on-disk JSONs
         run: uv run python docs/architecture/scripts/produce_dag_trace.py --check
 
+      - name: Replay the showcase's recorded refund-desk runs
+        run: uv run python docs/architecture/scripts/record_refund_runs.py --check
+
       - name: Check public documentation voice
         run: uv run python docs/architecture/scripts/check_doc_voice.py
 

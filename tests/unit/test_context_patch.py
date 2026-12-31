@@ -389,3 +389,35 @@ class TestContextDiff:
         patches = ctx.diff(ctx)
 
         assert len(patches) == 0
+
+
+class TestPatchHistoryCannotBeEdited:
+    """A recorded patch keeps its own copy of the value it was given."""
+
+    def test_changing_the_original_object_after_apply_leaves_the_history_unchanged(self) -> None:
+        claim = {"claim": "the cap is 40 units", "citations": ["doc-1"]}
+        context = Context().apply(ContextPatch.set(path="answer", value=claim, reason="drafted"))
+
+        claim["claim"] = "tampered"
+        claim["citations"].append("FABRICATED")
+
+        recorded = context.patch_history[0].value
+        assert recorded == {"claim": "the cap is 40 units", "citations": ["doc-1"]}
+        assert context.get("answer") == recorded
+
+    def test_a_patch_built_directly_also_keeps_its_own_copy(self) -> None:
+        rows = [{"id": 1}]
+        patch = ContextPatch(path="rows", operation=PatchOperation.APPEND, value=rows)
+
+        rows[0]["id"] = 99
+        rows.append({"id": 2})
+
+        assert patch.value == [{"id": 1}]
+
+    def test_a_patch_read_back_from_a_dict_does_not_share_the_dict(self) -> None:
+        stored = ContextPatch.set(path="answer", value={"n": 1}).to_dict()
+        patch = ContextPatch.from_dict(stored)
+
+        stored["value"]["n"] = 2
+
+        assert patch.value == {"n": 1}

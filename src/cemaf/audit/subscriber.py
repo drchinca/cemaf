@@ -88,9 +88,9 @@ class EventBusAuditLog:
                 type=audit_type,
                 run_id=event.payload.get("run_id", event.correlation_id or "unknown"),
                 source=event.source or "system",
-                payload=dict(event.payload),
+                payload=event.payload,
                 correlation_id=event.correlation_id,
-                metadata=dict(event.metadata),
+                metadata=event.metadata,
                 actor=_resolve_actor(event=event),
             )
             self._entries.append(entry)

@@ -109,7 +109,7 @@ class TestRunRecord:
 
         assert record.run_id == "run-123"
         assert record.dag_name == "test_dag"
-        assert record.success is True
+        assert record.success is False  # not a success until end_run says so
         assert record.total_tool_calls == 0
 
     def test_record_with_calls(self) -> None:

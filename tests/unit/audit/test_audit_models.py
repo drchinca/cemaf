@@ -46,6 +46,24 @@ class TestAuditEntry:
         with pytest.raises(FrozenInstanceError):
             entry.run_id = "run_xyz"  # type: ignore[misc]
 
+    def test_changing_the_original_payload_after_create_leaves_the_entry_unchanged(self) -> None:
+        payload = {"node_id": "draft", "citations": ["doc-1"]}
+        metadata = {"workspace": "w1"}
+        entry = AuditEntry.create(
+            type=AuditEntryType.NODE_EXECUTED,
+            run_id="run-1",
+            source="test",
+            payload=payload,
+            metadata=metadata,
+        )
+
+        payload["citations"].append("FABRICATED")
+        payload["node_id"] = "other"
+        metadata["workspace"] = "w2"
+
+        assert entry.payload == {"node_id": "draft", "citations": ["doc-1"]}
+        assert entry.metadata == {"workspace": "w1"}
+
     def test_create_generates_id(self) -> None:
         """Factory generates an id with 'audit' prefix."""
         entry = AuditEntry.create(

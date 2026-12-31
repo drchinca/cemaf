@@ -39,7 +39,25 @@ The pack holds digests, sizes, spans and identifiers. Source text, quotes and
 the output are hashed, never written. `run_id`, `locator` and `detail` are free
 text you choose, so keep content and personal data out of them.
 
-From a CEMAF run, `cemaf.run_evidence.from_run` fills the pack:
+From a CEMAF run, one call seals the finished run:
+
+```python
+from cemaf.run_evidence.from_run import retrieved_content, seal_run
+
+result = await executor.run(dag=dag)
+sealed = seal_run(
+    result=result,
+    signer=signer,
+    output=answer_bytes,
+    citations=tracker.registry.get_all_citations(),
+    source_content=retrieved_content(results=search_results),
+    gate_ids_by_node={"answer": ("gate_eval:answer",)},
+)
+```
+
+A node that a gate rejected is always recorded as a failed check. A gate that
+accepted is recorded only when you name it for its node. The same pieces are
+available one at a time:
 
 ```python
 from cemaf.run_evidence.from_run import add_tracked_citations, record_gate_results, retrieved_content

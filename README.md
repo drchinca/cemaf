@@ -2,11 +2,10 @@
 
 **Context Engineering Multi-Agent Framework**
 
-[![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red?style=flat-square)](https://opensource.org)
 [![Project Status: 3.1](https://img.shields.io/badge/Status-3.1-green?style=flat-square)](https://github.com/drchinca/cemaf)
 [![Discord](https://img.shields.io/badge/Discord-Join_Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/C8ZXAbD8)
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](https://opensource.org/licenses/MIT)
+[![License](https://img.shields.io/badge/License-MITNC--1.0%20%2B%20additional%20terms-red?style=flat-square)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-4000+_Passing-success?style=flat-square&logo=pytest&logoColor=white)](.)
 [![Coverage](https://img.shields.io/badge/Coverage-80%25-brightgreen?style=flat-square)](.)
 [![CI](https://img.shields.io/github/actions/workflow/status/drchinca/cemaf/ci.yml?branch=main&style=flat-square&logo=github&label=CI)](https://github.com/drchinca/cemaf/actions/workflows/ci.yml)
@@ -28,7 +27,7 @@
 | Operator promise | Budgeted, auditable, replayable agent execution with provenance |
 | Python | 3.14+ |
 
-**Open source** context engineering infrastructure for multi-agent systems. Use CEMAF as the execution substrate, or compose its modules into an existing stack without inheriting a second application framework.
+**Source-available** context engineering infrastructure for multi-agent systems. Use CEMAF as the execution substrate, or compose its modules into an existing stack without inheriting a second application framework.
 
 [Open Knowledge Format support](docs/okf.md) connects portable Markdown knowledge
 to budgeted context, graph queries, citations, and reviewable agent proposals.
@@ -37,7 +36,7 @@ compact directory catalogs and load selected documents into each turn.
 
 > **See it run — 60 seconds.** Open [`docs/architecture/cemaf-graph.html`](docs/architecture/cemaf-graph.html) in a browser. Two tabs:
 > - **Module graph** — every module in `src/cemaf/` as a node, every `import` as an edge, AST-exact (regenerate with [`docs/architecture/build_graph_data.py`](docs/architecture/build_graph_data.py)).
-> - **DAG process** — 7 progressive runs (`hello → chain → parallel → council → auction → gate → full flow`) showing real `EventBus` output from actual `executor.run(dag)` calls. Regenerate and re-inline them with `make demo` ([`produce_dag_trace.py --inline`](docs/architecture/scripts/produce_dag_trace.py)).
+> - **DAG process** — press play on a real refund-desk run told in plain English: who voted, what the model wrote, what CEMAF blocked ([SPEC-32](docs/specs/SPEC-32-recorded-run-showcase.md)). Then 7 progressive runs (`hello → chain → parallel → council → auction → gate → full flow`) showing real `EventBus` output from actual `executor.run(dag)` calls. Regenerate and re-inline them with `make demo` ([`produce_dag_trace.py --inline`](docs/architecture/scripts/produce_dag_trace.py)).
 >
 > Deeper read: [`docs/architecture/deep-architecture.md`](docs/architecture/deep-architecture.md) · [`docs/architecture/cemaf-architecture.html`](docs/architecture/cemaf-architecture.html) (interactive atlas) · [`docs/architecture/spec-module-map.md`](docs/architecture/spec-module-map.md).
 
@@ -75,7 +74,7 @@ readiness and wider adoption require measured evidence.
 | "How do I get N agents to agree?" | Council node-kind: deliberative vote with pluggable `VoteAggregator` (majority / weighted / quorum / unanimous) and a persisted ballot trail. | [SPEC-10](docs/specs/SPEC-10-agent-council.md) |
 | "How do I stop two concurrent agents from clobbering the same context?" | `CollisionCoordinator`: TCAS-style risk over intended `ContextPatch` write paths (overlap + KG dependency + tree proximity, noisy-OR). At resolution level the lower-priority agent steers (defers), the higher holds — deterministic, surfaced as a `CONTEXT_CONFLICT` event. | [SPEC-12](docs/specs/SPEC-12-agent-collision-avoidance.md) |
 | "What happens when an LLM call fails the eval?" | `RECOVER` budget (`max_recovery_attempts ≤ 2`), `AutoHealManager` mutates the goal with `FailureSignal` context, agent re-runs with a patched goal. | [SPEC-08](docs/specs/SPEC-08-failure-feedback-loop.md) |
-| "How do I observe this in production?" | OTel GenAI-shape events on the `EventBus` (`gen_ai.request.model`, `usage.input_tokens`, `cost_usd`, `span`), `correlation_id` propagation, structured logs, Prometheus metrics. | [observability.md](docs/observability.md) |
+| "How do I observe this in production?" | Typed `EventBus` events per run and node; a run record holding every model call (`model`, `input_tokens`, `output_tokens`, `cost_usd`, `duration_ms`), tool call and context patch when you supply a `RunLogger`; `cemaf.llm.*` metrics; `cemaf.dag.run` spans when you supply a tracer; `correlation_id` propagation, structured logs, Prometheus metrics. The names are CEMAF's own, not the OpenTelemetry GenAI conventions. | [observability.md](docs/observability.md) |
 | "How do I integrate with my existing stack?" | Every integration is a `@runtime_checkable` `Protocol` (LLM client, vector store, embedding provider, memory backend, agent selector, vote aggregator, …). **BYO-X** — structural typing, no inheritance. | [patterns.md](docs/patterns.md) |
 | "How do I scale a successful run into a reusable template?" | `BlueprintHarvesterEngine` subscribes to `EVAL_COMPLETED`, distills high-quality runs into reusable `Blueprint`s, persists them via `create_blueprint_harvester(library, ...)`, and exposes them via `BlueprintLibrary.search(...)`. The flywheel is a Protocol-driven engine, not a script. | [SPEC-03](docs/specs/SPEC-03-blueprint-as-llm-input.md) |
 | "How do I stop one project's learned blueprints from polluting another's?" | Harvested blueprints carry `project_id` + `scope`; `ProjectScopedRecipeDistiller` namespaces entries per project (no cross-project clobber), and `evaluate_promotion` only lifts a blueprint to `GLOBAL` once it's proven in ≥2 distinct projects at mean confidence ≥0.8. | [SPEC-13](docs/specs/SPEC-13-scoped-blueprint-harvest.md) |
@@ -345,7 +344,7 @@ The agentic AI ecosystem is commonly described as 8 layers — the same way a we
 | Stack layer | Standard-taxonomy examples | CEMAF module | What it actually does here |
 |---|---|---|---|
 | **1. Inference providers** | Groq, AWS Bedrock, Together AI, Fireworks | `llm/` | `LLMClient` Protocol + `llm_registry`; adapters for Groq/Bedrock/Together/HuggingFace/Gemini/Ollama behind one `LLMBackend` enum (see above) |
-| **2. AI dev & evaluation** | LangSmith, Arize Phoenix, Ragas, Deepchecks | `evals/`, `observability/`, `citation/` | `HierarchicalJudge` (deterministic → semantic → LLM-judge), `QualityPolice` rolling-window anomaly detection, OTel GenAI-shape spans, `CitationTracker` + `GateEvalInterceptor` blocking a DAG node whose citations point to sources that were not retrieved (a membership check, not a faithfulness score) |
+| **2. AI dev & evaluation** | LangSmith, Arize Phoenix, Ragas, Deepchecks | `evals/`, `observability/`, `citation/` | `HierarchicalJudge` (deterministic → semantic → LLM-judge), `QualityPolice` rolling-window anomaly detection, OpenTelemetry spans for DAG runs (`cemaf.dag.run`), `CitationTracker` + `GateEvalInterceptor` blocking a DAG node whose citations point to sources that were not retrieved (a membership check, not a faithfulness score) |
 | **4. Agent frameworks** | LangChain/LangGraph, DSPy, LlamaIndex, AutoGen | `orchestration/`, `agents/` | `DAGExecutor` + `ContextNodeExecutor` — the planner/search/database/LLM loop from the standard diagram, but every step is a typed `Node` with provenance, not an implicit chain |
 | **5. Vector databases** | Pinecone, Qdrant, Weaviate, pgvector | `retrieval/` | `VectorStore` + `EmbeddingProvider` Protocols — CEMAF ships zero vendor SDKs here on purpose; bring Qdrant/pgvector/Pinecone behind the Protocol |
 | **7. Data ingestion** | Firecrawl, LlamaParse, Docling | `ingestion/` | Adapters (`ChunkAdapter` and friends) that turn raw data into token-budgeted `ContextSource` objects — CEMAF's ingestion is about the *context window*, not document parsing; pair it with Firecrawl/Docling upstream for PDF/HTML/OCR |
@@ -851,7 +850,10 @@ CEMAF operates as an **open startup**: roadmap, decisions, metrics, and tradeoff
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+CEMAF uses [MIT + NO CLAUDE (MITNC-1.0)](https://github.com/the-shop/mitnc) with [additional terms in §2(e)](LICENSE).
+It excludes Anthropic and OpenAI from the license grant and prohibits other AI labs from training
+models on CEMAF or data derived from it. Independent users may choose their tools, including Claude
+and ChatGPT, for permitted work. Redistributors must preserve the exclusions and training restrictions.
 
 ---
 

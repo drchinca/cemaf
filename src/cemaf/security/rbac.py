@@ -8,6 +8,8 @@ RBACMemoryStore: decorator that enforces RBAC on any MemoryStore.
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from cemaf.core.enums import MemoryScope
@@ -35,6 +37,9 @@ _ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     ROLE_SCOPE_ADMIN: frozenset({"read", "write", "delete", "list", "admin"}),
     ROLE_SYSTEM: frozenset({"read", "write", "delete", "list", "admin", "bypass"}),
 }
+
+
+logger = logging.getLogger(__name__)
 
 
 @runtime_checkable
@@ -214,6 +219,8 @@ class RBACMemoryStore(MemoryStore):
         self._enforcer = enforcer
         self._principal_id = principal_id
         self._audit_log = audit_log
+        # Held so an audit write in flight is not garbage-collected and its failure is seen.
+        self._recording: set[asyncio.Task[None]] = set()
 
         # Propagate inner store's redaction hook if present
         if inner._redaction_hook is not None:
@@ -277,12 +284,19 @@ class RBACMemoryStore(MemoryStore):
                 scope=scope.value,
             )
 
+    def _denial_recorded(self, task: asyncio.Task[None]) -> None:
+        """Drop the finished audit write, logging it if it failed."""
+        self._recording.discard(task)
+        if task.cancelled():
+            return
+        error = task.exception()
+        if error is not None:
+            logger.error("Recording an access-denied audit entry failed: %s", error, exc_info=error)
+
     def _record_denial(self, action: str, scope: MemoryScope, key: str) -> None:
         """Append an ACCESS_DENIED audit entry (fire-and-forget, sync-safe)."""
         if self._audit_log is None:
             return
-
-        import asyncio  # noqa: PLC0415
 
         # Import lazily to avoid potential circular at module parse time.
         from cemaf.audit.models import AuditEntry, AuditEntryType  # noqa: PLC0415
@@ -306,13 +320,18 @@ class RBACMemoryStore(MemoryStore):
             loop = None
 
         if loop is not None and loop.is_running():
-            loop.create_task(self._audit_log.append(entry))
+            task = loop.create_task(self._audit_log.append(entry))
+            self._recording.add(task)
+            task.add_done_callback(self._denial_recorded)
         else:
             # Best-effort synchronous path (tests without a running loop)
             import threading  # noqa: PLC0415
 
             def _run() -> None:
-                asyncio.run(self._audit_log.append(entry))  # type: ignore[union-attr]
+                try:
+                    asyncio.run(self._audit_log.append(entry))  # type: ignore[union-attr]
+                except Exception:
+                    logger.exception("Recording an access-denied audit entry failed")
 
             t = threading.Thread(target=_run, daemon=True)
             t.start()

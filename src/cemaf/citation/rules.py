@@ -23,6 +23,21 @@ from cemaf.validation.protocols import (
 _CITATION_ID_REPR_RE = re.compile(r"(?<![a-z_])id=['\"]([^'\"]*)['\"]")
 _SOURCE_ID_REPR_RE = re.compile(r"source_id=['\"]([^'\"]*)['\"]")
 
+# The tag CEMAF's own synthesis prompts ask a model to cite with: `[SOURCE: <id>]`.
+SOURCE_TAG_RE = re.compile(r"\[SOURCE:\s*([^\]]+)\]")
+_SOURCE_TAG_CITATION_ID = "<source tag>"
+NO_CITATIONS_FOUND = "NO_CITATIONS_FOUND"
+UNINSPECTABLE_OUTPUT = "UNINSPECTABLE_OUTPUT"
+
+
+class _Uninspectable(Exception):
+    """A value could not be turned into data to look for citations in."""
+
+
+def cited_source_ids_in_text(text: str) -> frozenset[str]:
+    """Every source id cited in the text with a `[SOURCE: <id>]` tag."""
+    return frozenset(match.strip() for match in SOURCE_TAG_RE.findall(text))
+
 
 @dataclass(frozen=True)
 class _CitationRef:
@@ -60,6 +75,10 @@ def _source_refs_from_string(data: str) -> list[_CitationRef]:
     for idx, source_id in enumerate(source_ids):
         citation_id = citation_ids[idx] if idx < len(citation_ids) else "<unknown>"
         refs.append(_CitationRef(citation_id=citation_id, source_id=source_id))
+    refs.extend(
+        _CitationRef(citation_id=_SOURCE_TAG_CITATION_ID, source_id=source_id)
+        for source_id in sorted(cited_source_ids_in_text(data))
+    )
     return refs
 
 
@@ -344,9 +363,22 @@ class CitationMembershipRule:
         Returns:
             ValidationResult that fails when any source_id is unrecognized.
         """
-        # Import here to avoid circular imports
         errors: list[ValidationError] = []
-        for citation_ref in self._collect_source_refs(data):
+        try:
+            citation_refs = self._collect_source_refs(data)
+        except _Uninspectable as error:
+            return ValidationResult.failure(
+                errors=(
+                    ValidationError(
+                        code=UNINSPECTABLE_OUTPUT,
+                        message=f"The output could not be inspected for citations: {error}",
+                        field="output",
+                        value=None,
+                        suggestion="Return data the gate can read: text, a mapping, a list or a model",
+                    ),
+                )
+            )
+        for citation_ref in citation_refs:
             source_id = citation_ref.source_id
             if not isinstance(source_id, str) or not source_id or not self._registry.is_known(source_id):
                 errors.append(
@@ -361,6 +393,15 @@ class CitationMembershipRule:
 
         if errors:
             return ValidationResult.failure(errors=tuple(errors))
+        if not citation_refs:
+            return ValidationResult.success(
+                warnings=(
+                    ValidationWarning(
+                        code=NO_CITATIONS_FOUND,
+                        message="No citations were found, so there was nothing to check",
+                    ),
+                )
+            )
         return ValidationResult.success()
 
     def _collect_source_refs(self, data: Any, seen: set[int] | None = None) -> list[_CitationRef]:
@@ -428,8 +469,10 @@ class CitationMembershipRule:
 
             try:
                 dumped = model_dump()
-            except (TypeError, ValueError, RecursionError):
-                return []
+            except Exception as error:
+                raise _Uninspectable(
+                    f"{type(data).__name__}.model_dump() raised {type(error).__name__}"
+                ) from error
             return self._collect_source_refs(dumped, seen)
 
         if is_dataclass(data) and not isinstance(data, type):

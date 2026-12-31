@@ -9,7 +9,7 @@ DAG node, not just report a validation result nobody enforces.
 from typing import Any
 
 from cemaf.citation.registry import SourceRegistry
-from cemaf.citation.rules import CitationMembershipRule
+from cemaf.citation.rules import NO_CITATIONS_FOUND, CitationMembershipRule
 from cemaf.core.types import JSON
 from cemaf.evals.protocols import BaseEvaluator, EvalConfig, EvalMetric, EvalResult
 
@@ -42,7 +42,9 @@ class CitationMembershipEvaluator(BaseEvaluator):
     ) -> EvalResult:
         result = await self._rule.check(output)
         if result.passed:
-            return self._make_result(score=1.0, reason="all cited sources known", actual=output)
+            nothing_cited = any(warning.code == NO_CITATIONS_FOUND for warning in result.warnings)
+            reason = "no citations found; nothing to check" if nothing_cited else "all cited sources known"
+            return self._make_result(score=1.0, reason=reason, actual=output)
 
         reason = "; ".join(error.message for error in result.errors)
         return self._make_result(score=0.0, reason=reason, actual=output)

@@ -7,6 +7,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-31
+
+Run records, the audit log, citations and patch history are now accurate when a run is cancelled, a write fails or
+data is edited later. One call seals a finished run as evidence, and the architecture page races recorded runs with
+and without CEMAF's protections. **The license changes from MIT to MITNC-1.0 with additional terms.**
+
+### Added
+
+- `docs/architecture/cemaf-graph.html` opens with a race: the same customer, agents and model with CEMAF's gate and
+  clearance on and off, from recorded runs, with the failure rate over 18 repeats (CEMAF-050).
+- A superpowers board in `docs/architecture/cemaf-graph.html` lights up with the double DAG, and each break now changes
+  the cards, counters and output. Costs, bids and scores come from one model (CEMAF-050).
+- The double DAG in `docs/architecture/cemaf-graph.html` leads the DAG process tab, with larger cards, its player on the
+  diagram and one set of break buttons. Finished cards no longer flicker (CEMAF-050).
+- `docs/architecture/cemaf-graph.html` plays three recorded refund-desk runs in plain English: every vote, prompt, draft and
+  rule check, and what was blocked (CEMAF-050).
+- `cemaf.run_evidence.from_run.seal_run`: one call seals a finished run into a run evidence pack. It binds the
+  tracked citations to the retrieved bytes, records the gate outcome of every node (a rejection always, an
+  acceptance when the gate is named) and the digest of the output (CEMAF-038).
+
+### Changed
+
+- MIT + NO CLAUDE (MITNC-1.0) with additional terms replaces MIT for this version.
+  It excludes Anthropic and OpenAI,
+  bars other AI labs from training on covered material, and preserves independent users’ choice of
+  tools. Both Python distributions carry the new terms (CEMAF-048).
+
+### Fixed
+
+- A run that is cancelled mid-node now leaves a closed run record with `success=False` and an error. It used to
+  leave the record open, with `success=True` and no completion time (CEMAF-039).
+- A run record no longer says a run succeeded before it has ended: `RunRecord.success` starts `False`, and a
+  record loaded without a `success` field is not a success (CEMAF-039).
+- When a subscriber raises on `dag.completed`, the run result and the run record now agree that the run failed.
+  The record used to say success while `run()` raised `RuntimeError: No run in progress` (CEMAF-039).
+- `AsyncEventBus` logs a failing handler when no `on_error` callback is set; the failure used to vanish
+  (CEMAF-039).
+- README and `docs/self-hosting.md` no longer claim OpenTelemetry GenAI attribute names (`gen_ai.*`); the code
+  emits its own names (`LLMCall` fields, `cemaf.llm.*` metrics, `cemaf.dag.run` spans) (CEMAF-040).
+- Audit entries for a node now name the agent or tool that ran it. The node event carried no `agent_id`, so
+  every `node.executed` entry was attributed to `system` (CEMAF-041).
+- A recorded `ContextPatch` and an `AuditEntry` keep their own copy of the value, payload and metadata they
+  were given. Changing the caller's object afterwards used to rewrite `patch_history` and the audit entry
+  (CEMAF-042).
+- The citation membership gate fails on output it cannot inspect (a `model_dump()` that raises used to count
+  as "no citations" and pass), checks the `[SOURCE: id]` tags CEMAF's own prompts ask for, and says "no citations
+  found" instead of "all cited sources known" when nothing was cited (CEMAF-043).
+- Citation events and access-denied audit writes are no longer dropped silently: the publish task is kept, a
+  failure is logged, and emitting a citation event with no running event loop logs a warning (CEMAF-044).
+- Signed audit entries cover the actor (when one is set), and the Postgres audit log stores it in a new nullable
+  `actor` column. Entries signed before this change still verify (CEMAF-045).
+- `PostgresAuditLog.verify_chain` verifies each row under the key its `signer_key_id` names and requires the
+  `ed25519` algorithm label, so a relabelled row fails. A damaged actor or a payload edited to a non-object fails
+  verification instead of raising or passing (CEMAF-045).
+- The signed form of an entry is the one it keeps through a database round trip: the timestamp is signed in UTC,
+  and floats that JSONB stores differently (`1e20`, `-0.0`) are signed as they come back. Such entries used to
+  fail verification with no tampering. Values with no single JSON form raise `UnsignablePayload` (CEMAF-045).
+- Appending an entry whose id is already stored with different content, or with a different signature, raises
+  `AuditEntryConflict`. The same entry again remains a no-op (CEMAF-045).
+- `PostgresAuditLog` runs no DDL when the table is already complete, so a role with only INSERT and SELECT can
+  use it and start-up no longer waits on open readers; creating or upgrading the table is serialised across
+  instances (CEMAF-045).
+
 ## [4.4.0] - 2026-12-01
 
 Run evidence: one signed file per agent run that anyone can check offline with a public key, with third-party
@@ -767,7 +830,8 @@ For complete documentation, see [README.md](README.md) and [docs/](docs/).
 
 ---
 
-[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/drchinca/cemaf/compare/v4.4.1...HEAD
+[4.4.1]: https://github.com/drchinca/cemaf/compare/v4.4.0...v4.4.1
 [4.4.0]: https://github.com/drchinca/cemaf/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/drchinca/cemaf/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/drchinca/cemaf/compare/v4.1.0...v4.2.0

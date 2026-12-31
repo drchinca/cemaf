@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 import pytest
@@ -254,3 +255,52 @@ async def test_rbac_store_propagates_redaction_hook() -> None:
     assert result is not None
     assert result.value["secret"] == "*****"
     assert result.value["public"] == "open"
+
+
+class _FailingAuditLog:
+    """An audit log whose append always fails, like a database that is down."""
+
+    async def append(self, entry: object) -> None:
+        raise ConnectionError("audit database is down")
+
+
+@pytest.mark.asyncio
+async def test_a_failed_denial_record_is_logged_and_access_is_still_denied(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    store = RBACMemoryStore(
+        inner=InMemoryStore(),
+        enforcer=RBACEnforcer(_make_provider([ROLE_READER])),
+        principal_id="principal",
+        audit_log=_FailingAuditLog(),
+    )
+
+    with caplog.at_level(logging.ERROR, logger="cemaf.security.rbac"), pytest.raises(PermissionDeniedError):
+        await store.set(make_item())
+    with caplog.at_level(logging.ERROR, logger="cemaf.security.rbac"):
+        await asyncio.gather(*store._recording, return_exceptions=True)
+        await asyncio.sleep(0)
+
+    assert "audit database is down" in caplog.text
+    assert store._recording == set()
+
+
+@pytest.mark.asyncio
+async def test_a_denial_recorded_on_a_running_loop_lands_in_the_audit_log() -> None:
+    from cemaf.audit.models import AuditEntryType  # noqa: PLC0415
+    from cemaf.audit.subscriber import EventBusAuditLog  # noqa: PLC0415
+
+    audit_log = EventBusAuditLog()
+    store = RBACMemoryStore(
+        inner=InMemoryStore(),
+        enforcer=RBACEnforcer(_make_provider([ROLE_READER])),
+        principal_id="principal",
+        audit_log=audit_log,
+    )
+
+    with pytest.raises(PermissionDeniedError):
+        await store.set(make_item())
+    await asyncio.gather(*store._recording)
+
+    (entry,) = await audit_log.query(entry_type=AuditEntryType.ACCESS_DENIED)
+    assert entry.payload["action"] == "write"

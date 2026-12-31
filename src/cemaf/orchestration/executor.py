@@ -79,6 +79,9 @@ _correlation_id_var: ContextVar[str] = ContextVar(
 )
 
 
+_STOPPED_BEFORE_FINISHING = "the run was cancelled or stopped before it finished"
+
+
 class HaltReason(StrEnum):
     """Why a DAG execution was halted mid-flight.
 
@@ -441,6 +444,15 @@ class DAGExecutor:
     def _should_halt(self) -> bool:
         """Bool adapter over _halt_signal() for the NodeHandlerContext.should_halt callback."""
         return self._halt_signal() is not None
+
+    def _end_run_if_still_open(self, *, run_id: RunID, final_context: Context, error: str) -> None:
+        """Close this run's record as a failure unless it was already closed."""
+        if self._run_logger is None:
+            return
+        current = self._run_logger.get_current_record()
+        if current is None or current.run_id != str(run_id) or current.completed_at is not None:
+            return
+        self._run_logger.end_run(final_context=final_context, success=False, error=error)
 
     async def _emit_event(self, event_type: EventType, payload: JSON) -> None:
         """Emit event if bus is configured."""
@@ -1027,6 +1039,15 @@ class DAGExecutor:
                     "run_id": str(run_id),
                     "workspace_id": _workspace_scope,
                 }
+                # Name who did the work, so the audit entry is attributed to the agent
+                # or tool instead of the framework.
+                _agent_id = result.metadata.get("agent_id") or (
+                    node.ref_id if node.type == NodeType.AGENT else ""
+                )
+                if isinstance(_agent_id, str) and _agent_id:
+                    _payload["agent_id"] = _agent_id
+                elif node.type == NodeType.TOOL and node.ref_id:
+                    _payload["tool_id"] = node.ref_id
                 if _recovery_attempts is not None:
                     _payload["recovery_attempts"] = _recovery_attempts
                 if _gate_rejected:
@@ -1221,13 +1242,6 @@ class DAGExecutor:
                         ),
                     )
 
-            # End run logging - success
-            if self._run_logger:
-                self._run_logger.end_run(
-                    final_context=context,
-                    success=True,
-                )
-
             if self._checkpointer is not None:
                 await self._save_runtime_checkpoint(
                     run_id=run_id,
@@ -1268,6 +1282,11 @@ class DAGExecutor:
                 },
             )
 
+            # Close the record as a success only once nothing else can fail the run,
+            # so the record and the returned result always agree.
+            if self._run_logger:
+                self._run_logger.end_run(final_context=context, success=True)
+
             return ExecutionResult(
                 run_id=run_id,
                 dag_name=dag.name,
@@ -1280,13 +1299,7 @@ class DAGExecutor:
             )
 
         except Exception as e:
-            # End run logging - exception
-            if self._run_logger:
-                self._run_logger.end_run(
-                    final_context=context,
-                    success=False,
-                    error=str(e),
-                )
+            self._end_run_if_still_open(run_id=run_id, final_context=context, error=str(e))
 
             if self._checkpointer is not None:
                 await self._save_runtime_checkpoint(
@@ -1340,6 +1353,9 @@ class DAGExecutor:
             )
 
         finally:
+            # A cancelled run reaches here with its record still open; close it as a failure.
+            self._end_run_if_still_open(run_id=run_id, final_context=context, error=_STOPPED_BEFORE_FINISHING)
+
             # Dispose memory session regardless of outcome
             if self._session_manager:
                 try:

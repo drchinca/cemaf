@@ -46,7 +46,9 @@ class InMemoryEventBus(_BaseEventBus):
     """
     Simple in-memory event bus.
 
-    Executes handlers in order, awaiting async handlers.
+    Executes handlers in order, awaiting async handlers. A handler that raises stops
+    delivery and the exception reaches the publisher: a run whose subscriber fails is
+    failed, never silently continued. Use AsyncEventBus to isolate handlers instead.
     """
 
     async def publish(self, event: Event) -> None:
@@ -101,3 +103,5 @@ class AsyncEventBus(_BaseEventBus):
             except Exception as e:
                 if self._on_error:
                     self._on_error(e, event)
+                else:
+                    logger.exception("Event handler %r failed on %s", handler, event.type)

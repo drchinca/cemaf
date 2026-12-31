@@ -30,11 +30,23 @@ from cemaf.core.types import AgentID, NodeID
 from cemaf.interceptors import GateEvalInterceptor, create_interceptor_pipeline
 from cemaf.orchestration.dag import DAG, Node
 from cemaf.orchestration.executor import ExecutorConfig
-from cemaf.orchestration.results import NodeResult
+from cemaf.orchestration.results import ExecutionResult, NodeResult
 from cemaf.orchestration.services import RuntimeServices
 from cemaf.retrieval.protocols import Document, SearchResult
-from cemaf.run_evidence import CheckVerdict, Ed25519PackSigner, RunEvidencePack, SealedPack
-from cemaf.run_evidence.from_run import add_tracked_citations, record_gate_results, retrieved_content
+from cemaf.run_evidence import (
+    CheckVerdict,
+    Ed25519PackSigner,
+    RunEvidencePack,
+    SealedPack,
+    verify_run_evidence,
+)
+from cemaf.run_evidence.from_run import (
+    MissingSourceContent,
+    add_tracked_citations,
+    record_gate_results,
+    retrieved_content,
+    seal_run,
+)
 from cemaf.run_evidence.reading import read_statement
 
 POLICY_TEXT = "The cap is 40 units per day. Requests above the cap need written approval."
@@ -74,7 +86,7 @@ class _Answer:
         return AgentResult.ok(output=payload, state=AgentState())
 
 
-async def _run_gated_answer(*, cited: list[Citation]) -> NodeResult:
+async def _run_gated(*, cited: list[Citation]) -> ExecutionResult:
     registry = AgentRegistry()
     registry.register_agent(agent_instance=_Answer(cited), goal_type=_AnswerGoal)
     gate = GateEvalInterceptor(
@@ -91,9 +103,13 @@ async def _run_gated_answer(*, cited: list[Citation]) -> NodeResult:
         services=RuntimeServices(interceptor_pipeline=create_interceptor_pipeline(interceptors=(gate,))),
     )
     node = Node.agent(id="answer", name="answer", agent_id="answer", output_key="final")
-    run = await executor.run(
+    return await executor.run(
         dag=DAG(name="gated_answer", nodes=(node,), edges=(), entry_node=NodeID("answer"))
     )
+
+
+async def _run_gated_answer(*, cited: list[Citation]) -> NodeResult:
+    run = await _run_gated(cited=cited)
     return next(result for result in run.node_results if result.node_id == NodeID("answer"))
 
 
@@ -251,3 +267,75 @@ async def test_a_rejected_gate_is_recorded_as_a_failed_check() -> None:
     assert evidence.checks[0].check_id == f"answer:{GATE_ID}"
     assert "never-retrieved" in evidence.checks[0].detail
     assert [citation.citation_id for citation in evidence.citations] == [citation.id for citation in tracked]
+
+
+@pytest.mark.asyncio
+async def test_one_call_seals_a_finished_run_and_the_verifier_trusts_it() -> None:
+    tracker = CitationTracker()
+    tracked = tracker.track_search_results(list(RETRIEVED))
+    run = await _run_gated(cited=tracked)
+    answer = _output_bytes(run.node_results[0])
+    signer = Ed25519PackSigner.generate()
+
+    sealed = seal_run(
+        result=run,
+        signer=signer,
+        output=answer,
+        citations=tracker.registry.get_all_citations(),
+        source_content=retrieved_content(results=RETRIEVED),
+        gate_ids_by_node={"answer": (GATE_ID,)},
+    )
+
+    evidence = read_statement(payload=sealed.payload)
+    assert evidence.run_id == str(run.run_id)
+    assert [check.check_id for check in evidence.checks] == [f"answer:{GATE_ID}"]
+    assert [check.verdict for check in evidence.checks] == [CheckVerdict.PASS]
+    assert sorted(source.source_id for source in evidence.sources) == ["memo-12", "policy-7"]
+    report = verify_run_evidence(
+        pack=sealed.to_json(),
+        public_key=signer.public_key,
+        sources=retrieved_content(results=RETRIEVED),
+        output=answer,
+    )
+    assert report.trusted
+    assert {finding.check.value: finding.status.value for finding in report.findings} == {
+        "signature": "verified",
+        "statement": "verified",
+        "citation_binding": "verified",
+        "source_bytes": "verified",
+        "output": "verified",
+        "recorded_checks": "not_checked",
+        "anchor": "not_checked",
+    }
+
+
+@pytest.mark.asyncio
+async def test_sealing_a_rejected_run_records_the_failure_without_being_told_the_gate() -> None:
+    tracker = CitationTracker()
+    tracked = tracker.track_search_results(list(RETRIEVED))
+    fabricated = Citation(id="cite-made-up", source_id="never-retrieved", source_type="document", title="x")
+    run = await _run_gated(cited=[*tracked, fabricated])
+    assert run.node_results[0].success is False
+
+    sealed = seal_run(result=run, signer=Ed25519PackSigner.generate(), output=b"")
+
+    evidence = read_statement(payload=sealed.payload)
+    assert [(check.check_id, check.verdict) for check in evidence.checks] == [
+        (f"answer:{GATE_ID}", CheckVerdict.FAIL)
+    ]
+    assert evidence.sources == ()
+
+
+@pytest.mark.asyncio
+async def test_sealing_with_citations_but_no_retrieved_bytes_is_refused() -> None:
+    tracker = CitationTracker()
+    tracked = tracker.track_search_results(list(RETRIEVED))
+    run = await _run_gated(cited=tracked)
+
+    with pytest.raises(MissingSourceContent):
+        seal_run(
+            result=run,
+            signer=Ed25519PackSigner.generate(),
+            output=b"x",
+            citations=tracker.registry.get_all_citations(),
+        )

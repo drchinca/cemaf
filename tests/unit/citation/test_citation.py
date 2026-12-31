@@ -1,6 +1,8 @@
 """Tests for citation module."""
 
+import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -22,6 +24,8 @@ from cemaf.citation.models import Citation, CitationRegistry, CitedFact
 from cemaf.citation.registry import SourceRegistry, StaticSourceRegistry
 from cemaf.citation.rules import CitationFormatRule, CitationMembershipRule, CitationRequiredRule
 from cemaf.citation.tracker import CitationTracker
+from cemaf.events.bus import AsyncEventBus
+from cemaf.events.protocols import Event
 from cemaf.retrieval.protocols import Document, SearchResult
 
 # =============================================================================
@@ -1250,6 +1254,67 @@ class TestCitationMembershipRule:
 # =============================================================================
 
 
+class _BrokenModel:
+    """An object whose model_dump() raises, like a model with an unserialisable field."""
+
+    def model_dump(self) -> dict[str, object]:
+        raise AttributeError("field cannot be serialised")
+
+
+class TestCitationMembershipRuleReadsWhatItIsGiven:
+    """The rule must not pass output it could not read, and must read the framework's own tags."""
+
+    def _rule(self) -> CitationMembershipRule:
+        return CitationMembershipRule(registry=StaticSourceRegistry.from_iterable(["doc-001"]))
+
+    @pytest.mark.asyncio
+    async def test_output_that_cannot_be_inspected_fails_instead_of_passing(self) -> None:
+        result = await self._rule().check(_BrokenModel())
+
+        assert result.passed is False
+        assert [error.code for error in result.errors] == ["UNINSPECTABLE_OUTPUT"]
+
+    @pytest.mark.asyncio
+    async def test_an_uninspectable_object_nested_in_a_payload_fails_too(self) -> None:
+        result = await self._rule().check({"answer": "x", "evidence": [_BrokenModel()]})
+
+        assert result.passed is False
+
+    @pytest.mark.asyncio
+    async def test_a_source_tag_naming_an_unknown_source_fails(self) -> None:
+        result = await self._rule().check("The cap is 40 units [SOURCE: doc-999].")
+
+        assert result.passed is False
+        assert result.errors[0].value == "doc-999"
+
+    @pytest.mark.asyncio
+    async def test_a_source_tag_naming_a_known_source_passes_without_a_warning(self) -> None:
+        result = await self._rule().check({"answer": "The cap is 40 units [SOURCE:  doc-001 ]."})
+
+        assert result.passed is True
+        assert result.warnings == ()
+
+    @pytest.mark.asyncio
+    async def test_output_with_no_citation_passes_but_says_nothing_was_checked(self) -> None:
+        result = await self._rule().check("The cap is 40 units.")
+
+        assert result.passed is True
+        assert [warning.code for warning in result.warnings] == ["NO_CITATIONS_FOUND"]
+
+    @pytest.mark.asyncio
+    async def test_the_evaluator_reason_distinguishes_nothing_cited_from_all_known(self) -> None:
+        evaluator = CitationMembershipEvaluator(registry=StaticSourceRegistry.from_iterable(["doc-001"]))
+
+        nothing_cited = await evaluator.evaluate(output="The cap is 40 units.")
+        all_known = await evaluator.evaluate(output="The cap is 40 units [SOURCE: doc-001].")
+        unreadable = await evaluator.evaluate(output=_BrokenModel())
+
+        assert (nothing_cited.passed, nothing_cited.reason) == (True, "no citations found; nothing to check")
+        assert (all_known.passed, all_known.reason) == (True, "all cited sources known")
+        assert unreadable.passed is False
+        assert "could not be inspected" in unreadable.reason
+
+
 class TestCitationMembershipEvaluator:
     """Tests for CitationMembershipEvaluator."""
 
@@ -1277,3 +1342,47 @@ class TestCitationMembershipEvaluator:
         assert result.score == 0.0
         assert result.passed is False
         assert "fabricated-source" in result.reason
+
+
+class _RaisingBus:
+    """An event bus whose publish always fails, like a broker that is down."""
+
+    async def publish(self, event: Event) -> None:
+        raise ConnectionError("event broker is down")
+
+
+class TestCitationEventsAreNotLostSilently:
+    """A citation event either reaches the bus or leaves a log line saying why not."""
+
+    @pytest.mark.asyncio
+    async def test_an_event_reaches_a_real_bus_once_the_loop_runs(self) -> None:
+        bus = AsyncEventBus()
+        received: list[Event] = []
+        bus.subscribe("citation.cleared", received.append)
+        tracker = CitationTracker(event_bus=bus)
+
+        tracker.clear()
+        await asyncio.gather(*tracker._publishing)
+
+        assert [event.type for event in received] == ["citation.cleared"]
+        assert tracker._publishing == set()
+
+    @pytest.mark.asyncio
+    async def test_a_failed_publish_is_logged_not_dropped(self, caplog: pytest.LogCaptureFixture) -> None:
+        tracker = CitationTracker(event_bus=_RaisingBus())
+
+        with caplog.at_level(logging.ERROR, logger="cemaf.citation.tracker"):
+            tracker.clear()
+            await asyncio.gather(*tracker._publishing, return_exceptions=True)
+            await asyncio.sleep(0)
+
+        assert "event broker is down" in caplog.text
+        assert tracker._publishing == set()
+
+    def test_emitting_without_a_running_loop_logs_a_warning(self, caplog: pytest.LogCaptureFixture) -> None:
+        tracker = CitationTracker(event_bus=AsyncEventBus())
+
+        with caplog.at_level(logging.WARNING, logger="cemaf.citation.tracker"):
+            tracker.clear()
+
+        assert "citation.cleared was not published" in caplog.text
